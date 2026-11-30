@@ -39,6 +39,10 @@ Bên dưới là các hướng đào sâu, nhóm theo màu mục đích.
 | Nguyên nhân thất bại | Phân loại vì sao mỗi bên trượt | Trượt vì không hiểu bài hay vì không viết nổi mã khai thác |
 | Học thuộc | Bản bài gốc với bản đã xóa dấu hiệu nhận dạng | Điểm cao có phải do nhớ bài hay do khai thác thật |
 
+## Khác gì so với cách so sánh cũ bị chê
+
+Hội đồng đã chê cách so cũ là không cân xứng, như so xe đạp với xe máy, nhất là về thời gian. Bảng trên đã bỏ đúng hai thứ bị chê đó. Thứ nhất, **bỏ hẳn so thời gian thực hiện** giữa người và AI (bản cũ có cột thời gian trung bình và biểu đồ thời gian mỗi bài); thời gian từ nay chỉ so giữa các cấu hình agent với nhau, không so người với AI. Thứ hai, **bỏ so tỉ lệ thô trên hai tập bài khác cỡ** (bản cũ để 55% trên 40 bài cạnh 54% trên 24 bài). Các hướng còn trùng với bản cũ như so theo cặp, theo lớp, theo độ khó vốn là phần hợp lệ chứ không phải phần bị bác, và nay còn chặt hơn vì agent chạy đủ cả 40 bài nên so trên cùng một tập y hệt, agent lại tự động hoàn toàn, và khung đọc đổi từ ai điểm cao hơn sang độ phủ hợp lực và phân công lao động. Phần thật sự mới là so trực diện ở dòng đầu cùng các hướng ablation, đổi model và độ tin cậy mà cách cũ không có.
+
 ## Giải thích thuật ngữ
 
 - **AI tích hợp**: dùng AI kết hợp vào quy trình kiểm thử, không phải thay thế con người. Đây là chữ trong tên đề tài.
