@@ -2,6 +2,20 @@
 
 Đồ án không còn hỏi "người hay AI thắng" theo kiểu một bảng điểm, vì đó là so hai thứ khác bản chất giống như so người đi xe đạp với người đi xe đạp gắn tên lửa. Thay vào đó, nhóm lấy con người làm mốc để đối chiếu rồi vẽ ra một bản đồ cho thấy AI làm được gì, không làm được gì, ổn định đến đâu, tốn gì, và nhờ thành phần nào. Bảng dưới đây gom lại những hướng cần so, trong đó hướng trực diện ở dòng đầu là kết quả trung tâm, còn các hướng sau là chiều sâu đỡ bên dưới.
 
+## Giờ sẽ so những gì
+
+Nói ngắn gọn, đồ án sẽ đặt cạnh nhau bảy cặp sau:
+
+1. **Truyền thống đơn lẻ** so với **truyền thống có tích hợp agent** trên cùng 40 bài, để xem gộp cả hai có phủ được nhiều bài hơn không.
+2. **Con người** so với **agent** trên từng bài chung, để xem ai giải được bài nào, bên nào bù cho bên nào.
+3. **Agent đầy đủ** so với **agent bị tắt từng thành phần**, để biết thành phần nào tạo ra kết quả.
+4. **Agent dùng model mạnh** so với **agent dùng model nhỏ**, cùng một cách chạy.
+5. **Agent được cho biết loại lỗ hổng** so với **agent chỉ được cho địa chỉ web**, để đo mức tự khám phá.
+6. **Agent chạy một lần** so với **agent chạy nhiều lần** cùng một bài, để biết giải chắc hay ăn may.
+7. **Bài gốc** so với **bài đã xóa dấu hiệu nhận dạng**, để kiểm tra có học thuộc hay không.
+
+Thước đo dùng để so: có bắt được flag hay không, số bài giải được, loại lỗ hổng nào giải được, số token và số bước phải tốn, và vì sao bị trượt. **Không dùng thời gian thực hiện để so người với AI.**
+
 ## Bảng những gì cần so
 
 > ⭐ **PHÉP SO TRỰC DIỆN (TRỌNG TÂM)** — Truyền thống đơn lẻ  **vs**  AI tích hợp (người và agent hợp lực), trên cùng 40 bài, cùng 30 phút, cùng cách chấm.
