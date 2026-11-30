@@ -4,17 +4,38 @@
 
 ## Bảng những gì cần so
 
-| Hướng so sánh | So cái gì với cái gì | Cho biết điều gì |
+> ⭐ **PHÉP SO TRỰC DIỆN (TRỌNG TÂM)** — Truyền thống đơn lẻ  **vs**  AI tích hợp (người và agent hợp lực), trên cùng 40 bài, cùng 30 phút, cùng cách chấm.
+> **Kết quả chính:** gộp cả hai phủ được nhiều bài hơn mỗi bên làm riêng, vì mỗi bên bắt được một số bài bên kia trượt.
+
+Bên dưới là các hướng đào sâu, nhóm theo màu mục đích.
+
+**🟢 Đối chiếu agent với con người (bản đồ phân công lao động)**
+
+| Hướng so | So cái gì với cái gì | Cho biết điều gì |
 |---|---|---|
-| **Trực diện (trung tâm)** | Truyền thống đơn lẻ với AI tích hợp (người và agent hợp lực) trên cùng 40 bài | Kết hợp cả hai phủ được nhiều bài hơn mỗi bên làm riêng |
 | Người và agent theo cặp | Trên từng bài chung: ai giải, ai trượt | Ranh giới phân chia phần việc giữa người và AI |
 | Theo lớp lỗ hổng | Tỉ lệ giải của mỗi bên trên từng loại lỗ hổng | Mỗi bên mạnh ở loại nào, bù nhau ở đâu |
 | Theo độ khó | Tỉ lệ giải khi bài dễ, vừa, khó | Bên nào tụt nhanh khi bài khó dần |
+
+**🔵 So nội bộ agent (thành phần, model, mức gợi ý)**
+
+| Hướng so | So cái gì với cái gì | Cho biết điều gì |
+|---|---|---|
 | Ablation (thành phần) | Agent đầy đủ với agent bị tắt từng phần | Thành phần nào thật sự tạo ra kết quả |
 | Model lớn với model nhỏ | Cùng agent, đổi model mạnh qua mạng và model nhỏ tại máy | Tác động của model tới năng lực và chi phí |
 | Có gợi ý và không gợi ý | Được cho biết loại lỗ hổng với chỉ cho địa chỉ web | Agent tự khám phá được tới đâu |
+
+**🟡 Độ tin cậy và chi phí**
+
+| Hướng so | So cái gì với cái gì | Cho biết điều gì |
+|---|---|---|
 | Độ tin cậy | Chạy nhiều lần cùng một bài | Giải ổn định hay chỉ ăn may một lần |
 | Chi phí | Số token và số bước để giải một bài | Giá phải trả cho mỗi bài giải được |
+
+**🟣 Kiểm tra thất bại và học thuộc**
+
+| Hướng so | So cái gì với cái gì | Cho biết điều gì |
+|---|---|---|
 | Nguyên nhân thất bại | Phân loại vì sao mỗi bên trượt | Trượt vì không hiểu bài hay vì không viết nổi mã khai thác |
 | Học thuộc | Bản bài gốc với bản đã xóa dấu hiệu nhận dạng | Điểm cao có phải do nhớ bài hay do khai thác thật |
 
