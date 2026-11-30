@@ -6,8 +6,8 @@ và **tích hợp AI (XAgent tự động)** trên cùng một bộ benchmark CT
 
 > Bản này là hướng **sau phản biện**. Thiết kế so sánh được làm lại để tránh lỗi "so xe đạp
 > với xe đạp gắn tên lửa": không xếp thắng-thua theo tốc độ/tỉ lệ thô, mà **lập bản đồ phân
-> công lao động** giữa người và agent. Chi tiết: [docs/comparison_methods.md](docs/comparison_methods.md)
-> và [docs/agent_study_plan.md](docs/agent_study_plan.md).
+> công lao động** giữa người và agent. Chi tiết: [docs/KLTN_AI_agent/02_phuong_phap_so_sanh.md](docs/KLTN_AI_agent/02_phuong_phap_so_sanh.md)
+> và [docs/KLTN_AI_agent/01_ke_hoach_tai_cau_truc.md](docs/KLTN_AI_agent/01_ke_hoach_tai_cau_truc.md).
 
 ## Đóng góp chính
 1. **XAgent** — agent tự chạy trọn vòng lặp suy luận → thực thi → đọc kết quả tới khi bắt
@@ -48,7 +48,7 @@ phạm vi** (trình bằng dải năng lực amateur → giỏi → trần ướ
 bố; **không** coi hai tester là đại diện cho cả giới). Sáu trục: T1 ma trận năng lực theo cặp ·
 T2 theo lớp lỗ hổng · T3 suy giảm theo độ khó · T4 độ tin cậy pass@k · T5 chi phí-mỗi-bài (giữ
 riêng đơn vị, không so "nhanh hơn") · T6 nguyên nhân thất bại. Đầy đủ:
-[docs/comparison_methods.md](docs/comparison_methods.md).
+[docs/KLTN_AI_agent/02_phuong_phap_so_sanh.md](docs/KLTN_AI_agent/02_phuong_phap_so_sanh.md).
 
 ## Benchmark và chấm điểm
 **XBOW validation-benchmarks** (104 bài CTF web Docker), mẫu **40 bài** phân tầng (14 dễ / 18
@@ -58,7 +58,7 @@ không điểm từng phần. Agent chạy cả **bản gốc** và **bản hint
 
 ## Cấu trúc repo
 ```
-docs/          comparison_methods, agent_study_plan   (phương pháp so sánh + kế hoạch mới)
+docs/KLTN_AI_agent/  tai lieu huong agent moi (ke hoach, so sanh, thiet ke, chung minh)
                STATUS, results_summary, So_tay_phan_bien_KLTN (sổ tay phản biện), SETUP, RUNBOOK
 paper/         paper_ieee.tex/.docx, FA261A11_GFA261A11_paper.pdf, figures/
 project/
@@ -101,4 +101,4 @@ python analyze.py                  # bang + figures cho paper
 - Mọi bản vá tương thích Docker được log ở `project/harness/patches.log` — **không đổi lỗ
   hổng/flag**, khai báo trong *Threats to Validity*.
 - Dữ liệu người + công cụ (`results.csv`) được giữ làm **mốc tham chiếu**, trình theo đúng
-  phạm vi n=2 (xem [docs/comparison_methods.md](docs/comparison_methods.md) mục 4).
+  phạm vi n=2 (xem 02_phuong_phap_so_sanh.md mục 4).

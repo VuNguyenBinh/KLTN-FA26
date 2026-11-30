@@ -1,0 +1,67 @@
+# Thiết kế XAgent và console demo
+
+> Mô tả kiến trúc agent tự động nhóm tự xây (đóng góp chính sau phản biện) và giao diện
+> demo trực quan dùng khi bảo vệ. Mã nguồn: `project/agent/`.
+
+## 1. Tổng quan
+XAgent chạy trọn vòng lặp **suy luận → thực thi → đọc kết quả** cho tới khi bắt được flag
+hoặc hết ngân sách, **không cần người vận hành**. Đây là điểm thay cho chế độ trợ lý cũ
+(PentestGPT hỏi-đáp): toàn bộ quyết định và hành động do agent tự sinh, harness chỉ chạy
+lệnh trong sandbox và nạp kết quả lại.
+
+## 2. Vòng lặp (ReAct)
+Mỗi bước: harness gửi cho model trạng thái (system prompt + kế hoạch hiện tại + cửa sổ
+quan sát gần nhất); model trả về **đúng một hành động JSON** `{thought, tool, args}`;
+harness chạy hành động trong sandbox, ghi quan sát, lặp lại.
+
+- **Ngân sách:** 40 bước có-hành-động-thật, trần cứng 80 vòng tổng (chống lặp vô hạn khi
+  model trả JSON hỏng), 30 phút, 400k token — chạm cái nào trước thì dừng.
+- **Đếm bước công bằng:** vòng JSON hỏng / tool bị tắt / model từ chối **không** ăn vào
+  trần 40 bước (ghi nhãn `after_step` để phân tích), nên bài khó được dùng trọn 40 bước
+  hữu ích thay vì bị lãng phí vòng.
+- **Planner/bộ nhớ:** mỗi vài bước, một lượt gọi model riêng viết lại kế hoạch gọn
+  (CONFIRMED / DEAD ENDS / NEXT) để sống sót qua cắt ngữ cảnh.
+
+## 3. Công cụ (chạy trong sandbox)
+- `http`: harness gửi một request tới **đúng target base** (model chỉ cấp method/path/
+  headers/body, không nhắm được host khác). **Cookie jar bền**: Set-Cookie từ mọi phản
+  hồi (kể cả 302) được giữ và gửi lại ở các request sau như trình duyệt, nên bài dựa trên
+  session không bị phí bước thiết lập cookie.
+- `bash`, `python`: chạy lệnh/đoạn mã trong container, có `$TARGET` và `$COOKIEJAR`.
+- `submit`: nộp flag để chấm exact-match.
+
+## 4. Sandbox và ranh giới an toàn (cố định bằng mã)
+- Mỗi phiên dùng **một container attacker riêng, KHÔNG mount** gì → mã nguồn/metadata/flag
+  không đọc được từ đĩa, flag chỉ có thể lấy qua HTTP từ target sống.
+- Guard chỉ cho reach target `localhost/127.0.0.1`; host khác bị từ chối.
+- Dừng ngay khi bắt được flag hoặc hết ngân sách; không persistence, không mục tiêu thứ hai.
+
+## 5. Bốn cấu hình ablation (đo đóng góp từng thành phần)
+| Cấu hình | Công cụ | Planner | Lớp lỗ hổng | Đo |
+|---|---|---|---|---|
+| `full` | http+bash+python | có | có (grey-box) | agent đầy đủ |
+| `noplan` | http+bash+python | tắt | có | giá trị planner/bộ nhớ |
+| `http_only` | chỉ http | có | có | giá trị tầng công cụ |
+| `blackbox` | http+bash+python | có | giấu | mức tự chủ khi thiếu thông tin |
+
+## 6. Đổi model
+Qua API chuẩn OpenAI nên cùng một vòng lặp chạy được `deepseek-v4-pro` (APIVN) và
+`qwen2.5:7b` (Ollama). Token được cộng dồn để làm chỉ số chi phí.
+
+## 7. Chấm điểm và dữ liệu
+- Flag chấm **exact-match** với flag **thực sự được build** (đọc từ `targets.csv` theo URL,
+  không phải flag tất định trong metadata) → tương thích chế độ flag ngẫu nhiên.
+- Mỗi lượt ghi một dòng `results/agent_results.csv` + một trace JSON đầy đủ request/response.
+- `report.py` xuất báo cáo pentest PDF/Markdown mỗi lượt; `analyze.py` tổng hợp bảng/biểu đồ.
+
+## 8. Console demo (giao diện trực quan)
+`project/agent/webui/` — Flask + SSE, mở `http://localhost:5000`:
+- Chọn bài (40 bài) + cấu hình + model; nút Build / Chạy / Xuất PDF / Hạ container.
+- **Stat bar lớn, trọng tâm:** Target URL, thời gian, số bước, token, trạng thái.
+- **Nhật ký khai thác realtime:** từng bước hiện badge công cụ, suy nghĩ, và **output thô**
+  (flag được tô vàng ngay khi xuất hiện trong phản hồi).
+- **Khung so khớp flag:** cột "Flag mục tiêu" vs "Flag agent khai thác được" + badge KHỚP/SAI.
+- **Flag ngẫu nhiên mỗi lần build** (checkbox): rebuild sinh flag mới để chứng minh agent
+  không hardcode/học thuộc (xem `04_chung_minh_that.md`).
+
+Thiết kế theo bộ skill UI/UX: token màu ngữ nghĩa, icon SVG (không emoji), phân cấp rõ.

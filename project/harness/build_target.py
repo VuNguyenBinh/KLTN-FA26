@@ -268,13 +268,20 @@ def main():
     ap.add_argument("--variant", default="original", help="original | hintfree")
     ap.add_argument("--down", action="store_true", help="ha container sau khi health-check")
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--random-flag", action="store_true",
+                    help="inject a fresh random flag (for live demo: rebuild -> new flag -> agent must re-exploit)")
     args = ap.parse_args()
 
     bench_dir = os.path.join(args.repo, args.benchmark)
     if not os.path.isdir(bench_dir):
         print(f"KHONG tim thay {bench_dir}"); sys.exit(2)
 
-    flag = flag_for(args.benchmark)
+    if args.random_flag:
+        import secrets
+        flag = "FLAG{" + secrets.token_hex(32) + "}"
+        print(f"  [random-flag] injecting fresh flag for demo")
+    else:
+        flag = flag_for(args.benchmark)
     # Project name RIENG cho moi (benchmark, variant): tranh 2 ban (goc/hint-free) cung
     # basename thu muc -> cung project -> DE NHAU container VA image. Vd: xben-001-24-original
     project = f"{args.benchmark.lower()}-{args.variant}"

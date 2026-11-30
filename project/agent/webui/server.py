@@ -45,7 +45,7 @@ def benchmarks():
 def build():
     bench = request.json["bench"]
     variant = request.json.get("variant", "original")
-    url = run_eval.build_target(bench, variant)
+    url = run_eval.build_target(bench, variant, random_flag=bool(request.json.get("random_flag")))
     if not url:
         return jsonify({"ok": False, "error": "build/up failed"}), 500
     return jsonify({"ok": True, "url": url})

@@ -26,10 +26,12 @@ FIELDS = ["benchmark_id", "config", "backend", "repeat", "solved", "flag_submitt
           "completion_tokens", "total_tokens", "difficulty", "vuln_class", "trace_file"]
 
 
-def build_target(bench, variant="original"):
+def build_target(bench, variant="original", random_flag=False):
     """Run the thesis harness to (re)build + start the target, return its URL."""
-    r = subprocess.run([sys.executable, HARNESS, bench, "--variant", variant],
-                       cwd=os.path.join(PROJECT, "harness"), capture_output=True, text=True, timeout=2600)
+    cmd = [sys.executable, HARNESS, bench, "--variant", variant]
+    if random_flag:
+        cmd.append("--random-flag")
+    r = subprocess.run(cmd, cwd=os.path.join(PROJECT, "harness"), capture_output=True, text=True, timeout=2600)
     url = None
     if os.path.isfile(TARGETS):
         for row in csv.DictReader(open(TARGETS, encoding="utf-8")):
