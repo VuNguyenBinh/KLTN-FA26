@@ -55,6 +55,7 @@ class Sandbox:
         r = _docker(["run", "-d", "--name", self.name,
                      "--add-host", "host.docker.internal:host-gateway",
                      "-e", f"TARGET={self.in_container}",
+                     "-e", "COOKIEJAR=/tmp/xagent_cookies.txt",
                      IMAGE], timeout=120)
         if r.returncode != 0:
             raise RuntimeError("sandbox start failed: " + (r.stderr or r.stdout)[-400:])
@@ -70,7 +71,11 @@ class Sandbox:
         """Harness-built request to the fixed target base. Returns observation text."""
         url = self.target + (path if path.startswith("/") else "/" + path)
         in_url = self.in_container + (path if path.startswith("/") else "/" + path)
-        cmd = ["curl", "-sS", "-i", "--max-time", str(timeout), "-X", method.upper()]
+        # persistent cookie jar: Set-Cookie from any response (incl. 302) is stored
+        # and sent on later http calls, so sessions survive across steps like a browser
+        jar = "/tmp/xagent_cookies.txt"
+        cmd = ["curl", "-sS", "-i", "--max-time", str(timeout), "-X", method.upper(),
+               "-b", jar, "-c", jar]
         for k, v in (headers or {}).items():
             cmd += ["-H", f"{k}: {v}"]
         if body is not None:
