@@ -14,6 +14,7 @@ nhận xét của hội đồng: (1) phép so sánh cũ "xe đạp vs xe đạp 
 | [04_chung_minh_that.md](04_chung_minh_that.md) | Cách chứng minh agent thực sự pentest (không dàn dựng) + chế độ flag ngẫu nhiên |
 | [05_ke_hoach_chay.md](05_ke_hoach_chay.md) | Bài nào chạy, phương pháp nào, ma trận tier + token, thứ tự thực thi, lệnh chạy |
 | [06_bang_tom_gon.md](06_bang_tom_gon.md) | Bảng tóm gọn những gì cần so + giải thích thuật ngữ + luận điểm bảo vệ (văn phong liền mạch) |
+| [07_nhanh_truyen_thong_luot2.md](07_nhanh_truyen_thong_luot2.md) | Runbook bàn giao nhánh truyền thống lượt 2 (dựng Docker, 40 bài, chuẩn hóa quy trình, báo cáo + log) |
 
 ## Mã nguồn liên quan
 - `project/agent/` — XAgent (agent, sandbox, llm, run_eval, report, analyze) + `webui/` console demo.
