@@ -1,5 +1,7 @@
 # Quy trình chạy thí nghiệm (ĐÃ KIỂM CHỨNG trên máy)
 
+> 🗄️ **LEGACY (hướng cũ 3 nhánh).** Mô tả quy trình chạy nhánh người và PentestGPT; một số liên kết trỏ tới nhật ký đã xóa. Quy trình chạy agent tự động mới xem `docs/KLTN_AI_agent/05_ke_hoach_chay.md`.
+
 > 📊 **Sơ đồ tổng thể (flowchart):** `docs/workflow_image.md`.
 
 
