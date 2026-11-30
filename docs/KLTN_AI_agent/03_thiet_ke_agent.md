@@ -19,6 +19,10 @@ harness chạy hành động trong sandbox, ghi quan sát, lặp lại.
 - **Đếm bước công bằng:** vòng JSON hỏng / tool bị tắt / model từ chối **không** ăn vào
   trần 40 bước (ghi nhãn `after_step` để phân tích), nên bài khó được dùng trọn 40 bước
   hữu ích thay vì bị lãng phí vòng.
+- **Luật dừng khi bế tắc:** dừng sớm với `stop_reason="stuck"` khi gặp **3 bước bế tắc liên
+  tiếp**, trong đó một bước bế tắc = lặp lại hành động vừa thử (cùng công cụ + tham số) hoặc
+  kết quả rỗng/timeout. Phản hồi HTTP lỗi (404...) có nội dung nên không tính là bế tắc, tránh
+  báo nhầm lúc recon. Đây là tín hiệu "cạn nỗ lực" của agent, đối xứng với trần 60 phút của người.
 - **Planner/bộ nhớ:** mỗi vài bước, một lượt gọi model riêng viết lại kế hoạch gọn
   (CONFIRMED / DEAD ENDS / NEXT) để sống sót qua cắt ngữ cảnh.
 
