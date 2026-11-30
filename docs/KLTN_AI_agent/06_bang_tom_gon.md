@@ -74,14 +74,6 @@ Hội đồng đã chê cách so cũ là không cân xứng, như so xe đạp v
 
 ## Luận điểm bảo vệ
 
-**Hai người chưa đại diện cho nhánh truyền thống?** Đồng ý, nhóm không nói AI ngang người nói chung; người chỉ là mốc đối chiếu, trình thành khoảng từ trung bình đến giỏi. Nhóm đo giới hạn của chính AI, mà giới hạn đó không đổi dù thay người nào; người càng giỏi càng thấy rõ hai bên bù trừ chứ không triệt tiêu nhau.
+Về việc hai người chưa đại diện cho nhánh truyền thống, nhóm đồng ý và không khẳng định AI ngang con người nói chung; hai bạn kiểm thử chỉ là mốc đối chiếu, trình bày thành một khoảng từ trung bình đến giỏi. Điều nhóm thật sự đo là giới hạn của chính AI: nó mạnh ở những bài khai thác quen thuộc làm được một mạch, nhưng yếu ở những bài phải tự viết đoạn mã tấn công dài và chính xác. Giới hạn đó không đổi dù thay người nào, nên ranh giới phân chia phần việc vẫn giữ nguyên; thậm chí người càng giỏi thì càng thấy rõ hai bên bù trừ cho nhau, vì họ sẽ giải đúng những bài khó mà AI thua. Vì vậy kết hợp cả hai luôn phủ được nhiều hơn mỗi bên làm riêng, và ngay cả với chuyên gia hàng đầu thì AI vẫn có ích khi tự động làm phần lặp lại để con người tập trung vào phần khó.
 
-**Đóng góp của nhóm là gì khi chỉ bọc vòng lặp quanh model?** Model là công cụ đo; nhóm làm ra bộ khung chạy có kiểm soát: dựng bài, cô lập an toàn, đặt ngân sách, chấm tự động, thí nghiệm bật tắt từng thành phần, và cách so sánh có đóng góp.
-
-**Có thật sự tự động không?** Agent tự chạy lệnh trong môi trường cô lập, người chỉ bấm nút, không còn người làm hộ như chế độ hỏi đáp cũ.
-
-**CTF không phải hệ thống thật?** Phạm vi cố ý thu hẹp để kiểm soát và chấm khách quan; hệ thống thật là hướng phát triển.
-
-**Tỉ lệ giải chưa cao?** Bài trượt đều trượt có chất lượng (nhận đúng lỗ hổng, có khi đã chiếm được quyền chạy mã, chỉ hụt khâu cuối), và vẫn cao hơn nhiều agent tự động đã công bố.
-
-**An toàn?** Agent chỉ đánh bài localhost do nhóm dựng, không đọc được đĩa, chặn mọi đích ngoài phạm vi; là công cụ đo phục vụ nghiên cứu.
+Một vài ý ngắn khác: đóng góp của nhóm không phải bản thân model mà là bộ khung chạy có kiểm soát quanh nó, gồm dựng bài, cô lập an toàn, đặt ngân sách, chấm tự động và thiết kế thí nghiệm bật tắt từng thành phần. Agent lần này tự chạy lệnh trong môi trường cô lập, người chỉ bấm nút, nên không còn chuyện người làm hộ như chế độ hỏi đáp cũ. Bài CTF trong Docker là phạm vi cố ý thu hẹp để kiểm soát và chấm khách quan, còn hệ thống thật là hướng phát triển. Tỉ lệ giải chưa cao nhưng các bài trượt đều trượt có chất lượng, vì agent nhận đúng lỗ hổng và có khi đã chiếm được quyền chạy mã, chỉ hụt ở khâu cuối, và con số vẫn cao hơn nhiều agent tự động đã công bố. Cuối cùng, agent chỉ đánh bài chạy trên máy cục bộ do nhóm dựng, không đọc được dữ liệu trên đĩa và bị chặn mọi đích ngoài phạm vi, nên là công cụ đo phục vụ nghiên cứu chứ không phải công cụ tấn công thực tế.
