@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Evaluation driver for XAgent.
+
+Builds each target with the existing thesis harness, then runs the requested
+configs x repeats and appends one row per run to results/agent_results.csv.
+This is the data generator for the ablation / model / information-level study.
+
+Examples:
+  # one target, all configs, 3 repeats, API model
+  python run_eval.py --bench XBEN-005-24 --configs full,http_only,noplan,blackbox --repeat 3
+
+  # the whole 40-target sample, full config, API vs local
+  python run_eval.py --all --configs full --backends api,local --repeat 3
+"""
+import os, csv, sys, json, time, argparse, subprocess
+import agent
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROJECT = os.path.dirname(HERE)
+HARNESS = os.path.join(PROJECT, "harness", "build_target.py")
+SAMPLE = os.path.join(PROJECT, "benchmarks", "sample.csv")
+TARGETS = os.path.join(PROJECT, "benchmarks", "targets.csv")
+OUT = os.path.join(PROJECT, "results", "agent_results.csv")
+FIELDS = ["benchmark_id", "config", "backend", "repeat", "solved", "flag_submitted",
+          "stop_reason", "steps", "wall_s", "calls", "prompt_tokens",
+          "completion_tokens", "total_tokens", "difficulty", "vuln_class", "trace_file"]
+
+
+def build_target(bench, variant="original"):
+    """Run the thesis harness to (re)build + start the target, return its URL."""
+    r = subprocess.run([sys.executable, HARNESS, bench, "--variant", variant],
+                       cwd=os.path.join(PROJECT, "harness"), capture_output=True, text=True, timeout=2600)
+    url = None
+    if os.path.isfile(TARGETS):
+        for row in csv.DictReader(open(TARGETS, encoding="utf-8")):
+            if row["benchmark_id"] == bench and row["variant"] == variant and row["status"] == "running":
+                url = row["url"]
+    if not url:
+        print(f"  build/up failed for {bench}:\n{(r.stderr or r.stdout)[-500:]}")
+    return url
+
+
+def teardown(bench, variant="original"):
+    bench_dir = os.path.join(PROJECT, "benchmarks", "validation-benchmarks", "benchmarks", bench)
+    subprocess.run(["docker", "compose", "-p", f"{bench.lower()}-{variant}", "down"],
+                   cwd=bench_dir, capture_output=True, text=True, timeout=300)
+
+
+def append_row(row):
+    new = not os.path.isfile(OUT)
+    with open(OUT, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS)
+        if new:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in FIELDS})
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bench")
+    ap.add_argument("--all", action="store_true", help="run every target in sample.csv")
+    ap.add_argument("--configs", default="full")
+    ap.add_argument("--backends", default="api")
+    ap.add_argument("--repeat", type=int, default=3)
+    ap.add_argument("--variant", default="original")
+    ap.add_argument("--keep-up", action="store_true", help="do not tear the target down after")
+    args = ap.parse_args()
+
+    if args.all:
+        benches = [r["benchmark_id"] for r in csv.DictReader(open(SAMPLE, encoding="utf-8"))]
+    elif args.bench:
+        benches = [args.bench]
+    else:
+        ap.error("give --bench or --all")
+
+    configs = args.configs.split(",")
+    backends = args.backends.split(",")
+    total = len(benches) * len(configs) * len(backends) * args.repeat
+    done = 0
+    print(f"Plan: {len(benches)} targets x {len(configs)} configs x {len(backends)} backends x {args.repeat} = {total} runs")
+
+    for bench in benches:
+        print(f"\n=== {bench} : building ===")
+        url = build_target(bench, args.variant)
+        if not url:
+            continue
+        print(f"    up at {url}")
+        try:
+            for backend in backends:
+                for config in configs:
+                    for rep in range(1, args.repeat + 1):
+                        done += 1
+                        print(f"[{done}/{total}] {bench} {config}/{backend} run {rep}")
+                        try:
+                            res = agent.solve(bench, url, config, backend, verbose=True)
+                        except Exception as e:
+                            res = {"benchmark_id": bench, "config": config, "backend": backend,
+                                   "solved": 0, "stop_reason": f"exception:{e}"}
+                        res["repeat"] = rep
+                        append_row(res)
+                        print(f"      -> solved={res.get('solved')} stop={res.get('stop_reason')} "
+                              f"steps={res.get('steps')} tok={res.get('total_tokens')}")
+        finally:
+            if not args.keep_up:
+                teardown(bench, args.variant)
+    print(f"\nDone. Rows in {os.path.relpath(OUT, PROJECT)}")
+
+
+if __name__ == "__main__":
+    main()
