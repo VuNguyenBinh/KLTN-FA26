@@ -112,5 +112,5 @@ def teardown():
 
 
 if __name__ == "__main__":
-    print("XAgent demo UI -> http://localhost:5000")
+    print("NoleAI demo UI -> http://localhost:5000")
     app.run(host="127.0.0.1", port=5000, threaded=True, debug=False)
