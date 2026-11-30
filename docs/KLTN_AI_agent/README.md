@@ -12,6 +12,7 @@ nhận xét của hội đồng: (1) phép so sánh cũ "xe đạp vs xe đạp 
 | [02_phuong_phap_so_sanh.md](02_phuong_phap_so_sanh.md) | Phương pháp so sánh với nhánh người: khung "bản đồ phân công lao động", 6 trục, xử lý n=2 |
 | [03_thiet_ke_agent.md](03_thiet_ke_agent.md) | Kiến trúc XAgent, ngân sách, công cụ, sandbox an toàn, 4 cấu hình ablation, console demo |
 | [04_chung_minh_that.md](04_chung_minh_that.md) | Cách chứng minh agent thực sự pentest (không dàn dựng) + chế độ flag ngẫu nhiên |
+| [05_ke_hoach_chay.md](05_ke_hoach_chay.md) | Bài nào chạy, phương pháp nào, ma trận tier + token, thứ tự thực thi, lệnh chạy |
 
 ## Mã nguồn liên quan
 - `project/agent/` — XAgent (agent, sandbox, llm, run_eval, report, analyze) + `webui/` console demo.

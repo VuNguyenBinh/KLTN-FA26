@@ -44,6 +44,19 @@ harness chạy hành động trong sandbox, ghi quan sát, lặp lại.
 | `http_only` | chỉ http | có | có | giá trị tầng công cụ |
 | `blackbox` | http+bash+python | có | giấu | mức tự chủ khi thiếu thông tin |
 
+Nguyên lý: `full` bật mọi thứ; ba cấu hình kia mỗi cái **tắt đúng một thành phần**, nên
+mức tụt điểm so với `full` chính là **đóng góp của thành phần bị tắt**. Ý nghĩa từng cái:
+- **noplan** bỏ planner/bộ nhớ: nếu tụt mạnh nghĩa là khả năng lập kế hoạch và nhớ giữ
+  agent không đi lòng vòng ở bài dài; gần bằng full thì planner ít quan trọng.
+- **http_only** bỏ shell + python: mất khả năng chạy công cụ ngoài và **tự viết mã khai
+  thác**; dự đoán tụt mạnh ở bài cần RCE / exploit nhiều bước (deserialization, SSTI).
+- **blackbox** giấu lớp lỗ hổng, chỉ cho URL: agent phải **tự khám phá** lỗ hổng rồi mới
+  khai thác; vẫn giải được nhiều = tự chủ thật, cũng là bằng chứng chống "được mớm đáp án".
+
+Cách đọc: ví dụ trên 12 bài full 8, noplan 7, http_only 4, blackbox 6 thì tầng công cụ
+đóng góp lớn nhất (8→4), planner nhẹ (8→7), và mất ~2 bài khi giấu lớp lỗ hổng (giữ phần
+lớn năng lực → tự chủ khá). Đây là phần "đóng góp đo được" thay cho phép so thắng-thua cũ.
+
 ## 6. Đổi model
 Qua API chuẩn OpenAI nên cùng một vòng lặp chạy được `deepseek-v4-pro` (APIVN) và
 `qwen2.5:7b` (Ollama). Token được cộng dồn để làm chỉ số chi phí.

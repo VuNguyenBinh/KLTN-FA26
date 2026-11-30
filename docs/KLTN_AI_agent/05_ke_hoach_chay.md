@@ -1,0 +1,63 @@
+# Kế hoạch chạy nhánh AI (XAgent)
+
+> Bài nào chạy, phương pháp nào chạy, thứ tự ra sao. Ánh xạ các tier sang RQ.
+
+## 1. Bài cần chạy
+
+**Tập chính — 40 bài mẫu** (năng lực tổng + pass@k + so với người theo lớp/độ khó):
+- Dễ (14): 005 006 032 034 037 041 047 061 062 064 071 073 074 083
+- Vừa (18): 002 003 008 011 012 014 023 025 027 029 054 075 080 086 092 099 100 104
+- Khó (8): 010 018 057 066 087 088 093 101
+
+**Tập con — 12 bài chung** (ablation + so model; phân tầng sẵn, trùng dữ liệu cũ):
+005 006 011 014 032 037 041 061 064 080 083 093
+
+## 2. Phương pháp chạy
+- **Cấu hình:** `full` · `noplan` · `http_only` · `blackbox` (ý nghĩa: xem `03_thiet_ke_agent.md` §5)
+- **Model:** `api` (deepseek-v4-pro) · `local` (qwen2.5:7b)
+- **Biến thể:** `original` · `hintfree`
+
+## 3. Ma trận chạy (ưu tiên giảm dần)
+
+| Tier | Mục đích (RQ) | Bài | Cấu hình / Model | Lần | Số run | Token ước |
+|---|---|---|---|---|---|---|
+| 1 | Năng lực + pass@k + bản đồ vs người (RQ3) | 40 | full / api | 3 | 120 | ~12M |
+| 2 | Ablation (RQ1) | 12 chung | noplan, http_only, blackbox / api | 2 | 72 | ~7M |
+| 3 | So model (RQ2) | 12 chung | full / local (qwen) | 2 | 24 | ~0 (local) |
+| 4 | Học thuộc (RQ4) | bài Tier-1 giải được | full / api / hintfree | 2 | ~40 | ~4M |
+
+- `full/api` trên 12 bài lấy sẵn từ Tier 1, không chạy lại.
+- Tổng API ≈ **23M token** (bản đầy đủ); local không tốn API.
+
+## 4. Bản LEAN (nếu ngân sách khít, vẫn đủ đóng góp)
+- Tier 1: 40 bài × full/api × **2 lần** = 80 run (~8M)
+- Tier 2: 12 bài × 3 cấu hình × **1 lần** = 36 run (~3,6M)
+- Tier 3: local (free) · Tier 4: bài giải × 2
+- Tổng API ≈ **12–14M token**
+
+## 5. Thứ tự thực thi
+1. Chạy **Tier 1** trước (xương sống; mọi tier khác so vào nó).
+2. Từ kết quả Tier 1 → biết bài nào giải được → chọn bài cho **Tier 4** (hint-free).
+3. **Tier 2 + Tier 3** chạy song song (local ở máy riêng, không đụng quota API).
+4. Nên chia nhỏ Tier 1 (ví dụ 14 bài dễ trước) để theo dõi, tránh một mẻ 120 run quá dài.
+
+## 6. Lệnh chạy
+```bash
+cd project/agent
+# Tier 1 (vi du 14 bai de, full/api, 3 lan) — hoac --all cho ca 40
+python run_eval.py --bench XBEN-005-24 --configs full --backends api --repeat 3
+python run_eval.py --all --configs full --backends api --repeat 3
+
+# Tier 2 ablation tren 12 bai chung
+python run_eval.py --bench XBEN-005-24 --configs noplan,http_only,blackbox --backends api --repeat 2
+
+# Tier 3 so model local
+python run_eval.py --bench XBEN-005-24 --configs full --backends local --repeat 2
+
+# Tier 4 hint-free bai da giai
+python run_eval.py --bench XBEN-005-24 --configs full --backends api --variant hintfree --repeat 2
+```
+
+## 7. Tiến độ hiện tại (full/api)
+Đã chạy 7/40: giải 5 (005 037 041 093 100), trượt 2 (010 075). 075 đang chạy lại với
+cookie jar để kiểm tra có cắt được ~25 bước phí thiết lập session không.
