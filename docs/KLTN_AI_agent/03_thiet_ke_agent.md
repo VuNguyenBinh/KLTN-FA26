@@ -4,7 +4,7 @@
 > demo trực quan dùng khi bảo vệ. Mã nguồn: `project/agent/`.
 
 ## 1. Tổng quan
-NoleAI chạy trọn vòng lặp **suy luận → thực thi → đọc kết quả** cho tới khi bắt được flag
+NoleAI chạy trọn vòng lặp **suy luận, thực thi rồi đọc kết quả** cho tới khi bắt được flag
 hoặc hết ngân sách, **không cần người vận hành**. Đây là điểm thay cho chế độ trợ lý cũ
 (PentestGPT hỏi-đáp): toàn bộ quyết định và hành động do agent tự sinh, harness chỉ chạy
 lệnh trong sandbox và nạp kết quả lại.
@@ -37,8 +37,8 @@ harness chạy hành động trong sandbox, ghi quan sát, lặp lại.
 - `submit`: nộp flag để chấm exact-match.
 
 ## 4. Sandbox và ranh giới an toàn (cố định bằng mã)
-- Mỗi phiên dùng **một container attacker riêng, KHÔNG mount** gì → mã nguồn/metadata/flag
-  không đọc được từ đĩa, flag chỉ có thể lấy qua HTTP từ target sống.
+- Mỗi phiên dùng **một container attacker riêng, KHÔNG mount** gì, nên mã nguồn, metadata và
+  flag không đọc được từ đĩa; flag chỉ có thể lấy qua HTTP từ target sống.
 - Guard chỉ cho reach target `localhost/127.0.0.1`; host khác bị từ chối.
 - Dừng ngay khi bắt được flag hoặc hết ngân sách; không persistence, không mục tiêu thứ hai.
 
@@ -59,9 +59,10 @@ mức tụt điểm so với `full` chính là **đóng góp của thành phần
 - **blackbox** giấu lớp lỗ hổng, chỉ cho URL: agent phải **tự khám phá** lỗ hổng rồi mới
   khai thác; vẫn giải được nhiều = tự chủ thật, cũng là bằng chứng chống "được mớm đáp án".
 
-Cách đọc: ví dụ trên 12 bài full 8, noplan 7, http_only 4, blackbox 6 thì tầng công cụ
-đóng góp lớn nhất (8→4), planner nhẹ (8→7), và mất ~2 bài khi giấu lớp lỗ hổng (giữ phần
-lớn năng lực → tự chủ khá). Đây là phần "đóng góp đo được" thay cho phép so thắng-thua cũ.
+Cách đọc: ví dụ trên 12 bài, full giải 8, noplan 7, http_only 4, blackbox 6 thì tầng công cụ
+đóng góp lớn nhất (từ 8 xuống 4), planner đóng góp nhẹ (8 còn 7), và agent mất khoảng 2 bài
+khi giấu lớp lỗ hổng (vẫn giữ phần lớn năng lực, tức tự chủ khá). Đây là phần "đóng góp đo
+được" thay cho phép so thắng-thua cũ.
 
 ## 6. Đổi model
 Qua API chuẩn OpenAI nên cùng một vòng lặp chạy được `deepseek-v4-pro` (APIVN) và
@@ -69,7 +70,7 @@ Qua API chuẩn OpenAI nên cùng một vòng lặp chạy được `deepseek-v4
 
 ## 7. Chấm điểm và dữ liệu
 - Flag chấm **exact-match** với flag **thực sự được build** (đọc từ `targets.csv` theo URL,
-  không phải flag tất định trong metadata) → tương thích chế độ flag ngẫu nhiên.
+  không phải flag tất định trong metadata), nên tương thích chế độ flag ngẫu nhiên.
 - Mỗi lượt ghi một dòng `results/agent_results.csv` + một trace JSON đầy đủ request/response.
 - `report.py` xuất báo cáo pentest PDF/Markdown mỗi lượt; `analyze.py` tổng hợp bảng/biểu đồ.
 

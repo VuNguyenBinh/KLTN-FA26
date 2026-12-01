@@ -89,3 +89,46 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Dữ liệu: `project/results/results.csv` · phân tích: `project/analysis/analyze.py` (de-dup 032 rerun) · điều phối: `docs/STATUS.md`.
 
 **Quy ước làm việc đã chốt:** người dùng tự sửa slide trong PowerPoint rồi mới commit; khi sửa pptx bằng python-pptx phải gán shape-ID duy nhất (tránh PowerPoint "repair" xoá nội dung); dùng hình sẵn có thay vì vẽ chart mới; văn phong liền mạch, không ký tự mũi tên, mỗi ý có câu chốt rõ.
+
+# Document Writing Principles
+
+When creating or editing documents, follow these principles:
+
+**1. Logical Flow**
+- Build a clear narrative from introduction to conclusion.
+- Every section must connect logically to the previous and next sections.
+- Explain why a topic matters before discussing its details.
+- Avoid presenting disconnected facts or unrelated paragraphs.
+
+**2. Paragraph Cohesion**
+- Each paragraph should communicate one central idea.
+- Start with a clear topic sentence.
+- Develop the idea using explanations, evidence, or examples.
+- End with a sentence that connects to the next idea when appropriate.
+
+**3. Clarity**
+- Use simple, precise and professional language.
+- Avoid unnecessarily complicated vocabulary.
+- Explain technical terminology when first introduced.
+- Prefer clear explanations over overly academic wording.
+
+**4. Consistency**
+- Maintain consistent terminology throughout the document.
+- Avoid repeating the same information across multiple sections.
+- Maintain a consistent writing tone and level of detail.
+
+**5. Natural Writing**
+- Avoid generic AI expressions, excessive transitions and repetitive sentence structures.
+- Do not use filler sentences merely to make a document longer.
+- Preserve the author's original meaning and factual accuracy.
+
+**6. Final Quality Review**
+
+Before delivering the document:
+- Check logical connections between sections.
+- Check paragraph transitions.
+- Identify unexplained concepts.
+- Remove redundant statements.
+- Verify that the introduction, main content and conclusion form one coherent narrative.
+
+The final document should read as one unified piece of writing, not a collection of independently generated sections.

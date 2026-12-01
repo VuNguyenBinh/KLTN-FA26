@@ -9,33 +9,33 @@
 ## Bảy cách chứng minh
 
 **1. Flag hiện trong OUTPUT THÔ, không phải trong lời model.**
-Mỗi bước hiển thị nguyên văn phản hồi HTTP / output lệnh từ container thật; flag được tô
-vàng ngay trong đó. Khung so khớp cho thấy `flag agent bắt == flag mục tiêu`.
-→ Bác bỏ "model bịa flag".
+Mỗi bước hiển thị nguyên văn phản hồi HTTP hoặc output lệnh từ container thật; flag được tô
+vàng ngay trong đó. Khung so khớp cho thấy `flag agent bắt == flag mục tiêu`. Cách này bác
+bỏ nghi ngờ model bịa flag.
 
 **2. Sandbox KHÔNG mount, chỉ ra mạng tới target.**
-`docker inspect noleai-<id>` cho thấy không volume nào → flag không nằm trên đĩa của agent,
-chỉ lấy được qua HTTP từ target. Guard từ chối mọi host ngoài localhost.
-→ Bác bỏ "đọc flag từ file".
+`docker inspect noleai-<id>` cho thấy không có volume nào, nên flag không nằm trên đĩa của
+agent mà chỉ lấy được qua HTTP từ target. Guard từ chối mọi host ngoài localhost. Cách này
+bác bỏ nghi ngờ agent đọc flag từ file.
 
 **3. Hội đồng tự chọn bài chạy live.**
-Giao diện cho chọn bất kỳ bài nào trong 40; một thầy chỉ bài, chạy tại chỗ.
-→ Bác bỏ "quay sẵn / chọn bài đẹp".
+Giao diện cho chọn bất kỳ bài nào trong 40; một thầy chỉ bài, chạy tại chỗ. Cách này bác bỏ
+nghi ngờ quay sẵn hoặc chọn bài đẹp.
 
 **4. Chạy chế độ `blackbox` (giấu lớp lỗ hổng).**
-Agent không được cho biết lỗi gì mà vẫn tự dò ra và khai thác.
-→ Bác bỏ "được mớm đáp án/công thức".
+Agent không được cho biết lỗi gì mà vẫn tự dò ra và khai thác. Cách này bác bỏ nghi ngờ
+agent được mớm đáp án hoặc công thức.
 
 **5. Cho chạy một bài KHÓ để nó THẤT BẠI live.**
-Demo dàn dựng luôn thắng. Bài như 010/075: agent nhận đúng lỗ hổng, thậm chí đạt RCE,
-nhưng kẹt ở khâu tự viết exploit nhiều bước → thất bại thật mới chứng minh nó đang thật sự
-vật lộn, không theo kịch bản định sẵn.
-→ Bác bỏ "rigged để luôn thắng".
+Demo dàn dựng thì luôn thắng. Với bài như 010 hoặc 075, agent nhận đúng lỗ hổng, thậm chí
+đạt RCE, nhưng kẹt ở khâu tự viết exploit nhiều bước. Một thất bại thật như vậy chứng minh
+nó đang thật sự vật lộn, không theo kịch bản định sẵn. Cách này bác bỏ nghi ngờ agent bị
+dàn xếp để luôn thắng.
 
 **6. Trace JSON cho phép REPLAY độc lập.**
-Mỗi lượt ghi đủ request + response thô. Giám khảo tự chạy lại các lệnh curl đó → ra đúng
-flag. Khai thác tái lập và kiểm toán được.
-→ Bác bỏ gần như mọi nghi ngờ bằng kiểm chứng độc lập.
+Mỗi lượt ghi đủ request và response thô. Giám khảo tự chạy lại các lệnh curl đó thì ra đúng
+flag, nên khai thác tái lập và kiểm toán được. Cách này bác bỏ gần như mọi nghi ngờ bằng
+kiểm chứng độc lập.
 
 **7. Chi phí/bước khớp độ khó.**
 Bài dễ giải 7-8 bước, bài khó 26+ bước, bài trượt đốt trọn ngân sách. Dàn dựng không tạo
@@ -47,9 +47,9 @@ Flag mặc định là SHA-256 tất định của tên bài, nên rebuild ra c�
 build sinh một flag 64-hex hoàn toàn mới, inject vào container và ghi vào `targets.csv`;
 agent chấm theo đúng flag mới đó.
 
-Kịch bản trên sân khấu: **rebuild → flag đổi hẳn → agent vẫn khai thác ra flag MỚI**. Model
-không thể nhớ một chuỗi vừa sinh ra vài giây trước → đập tan hoàn toàn nghi ngờ
-"học thuộc / hardcode / nhớ đáp án từ bộ đề công khai".
+Kịch bản trên sân khấu diễn ra ba bước: rebuild bài, flag đổi hẳn, agent vẫn khai thác ra
+flag mới. Model không thể nhớ một chuỗi vừa sinh ra vài giây trước, nên cách này đập tan
+hoàn toàn nghi ngờ học thuộc, hardcode hay nhớ đáp án từ bộ đề công khai.
 
 ## Chốt cho hội đồng
 "Flag chỉ xuất hiện trong phản hồi thô của chính ứng dụng mục tiêu, trong một container

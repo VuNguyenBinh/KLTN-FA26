@@ -1,27 +1,37 @@
 # Bảng tóm gọn phương pháp so sánh và luận điểm bảo vệ
 
-Đồ án không còn hỏi "người hay AI thắng" theo kiểu một bảng điểm, vì đó là so hai thứ khác bản chất giống như so người đi xe đạp với người đi xe đạp gắn tên lửa. Thay vào đó, nhóm lấy con người làm mốc để đối chiếu rồi vẽ ra một bản đồ cho thấy AI làm được gì, không làm được gì, ổn định đến đâu, tốn gì, và nhờ thành phần nào. Bảng dưới đây gom lại những hướng cần so, trong đó hướng trực diện ở dòng đầu là kết quả trung tâm, còn các hướng sau là chiều sâu đỡ bên dưới.
+Đồ án không còn hỏi "người hay AI thắng" theo kiểu một bảng điểm, vì đó là so hai thứ khác bản chất giống như so người đi xe đạp với người đi xe đạp gắn tên lửa. Sau buổi báo cáo, nhóm đổi trục chính sang đúng khung hội đồng gợi ý: đặt **nhiều vế** cạnh nhau trên **cùng một tập bài**, chấm bằng **kết quả giải được**, không bằng thời gian. Năm vế là: công cụ truyền thống không-AI (ví dụ sqlmap với script thủ công), NoleAI tự chạy, người cộng AI, model mạnh so model nhỏ, và người thủ công làm một vế tham chiếu có biên. Từ các vế đó, nhóm vẽ một bản đồ cho thấy mỗi cách làm được gì, không làm được gì, ổn định đến đâu, tốn gì, và nhờ thành phần nào. Bảng dưới đây gom lại những hướng cần so, trong đó hướng trực diện ở dòng đầu là kết quả trung tâm, còn các hướng sau là chiều sâu đỡ bên dưới. (Đối chiếu đầy đủ với từng ý phản biện: `08_doi_chieu_phan_bien.md`.)
 
 ## Giờ sẽ so những gì
 
-Nói ngắn gọn, đồ án sẽ đặt cạnh nhau bảy cặp sau:
+Nói ngắn gọn, đồ án sẽ đặt cạnh nhau tám cặp sau:
 
-1. **Truyền thống đơn lẻ** so với **truyền thống có tích hợp agent** trên cùng 40 bài, để xem gộp cả hai có phủ được nhiều bài hơn không.
-2. **Con người** so với **agent** trên từng bài chung, để xem ai giải được bài nào, bên nào bù cho bên nào.
-3. **Agent đầy đủ** so với **agent bị tắt từng thành phần**, để biết thành phần nào tạo ra kết quả.
-4. **Agent dùng model mạnh** so với **agent dùng model nhỏ**, cùng một cách chạy.
-5. **Agent được cho biết loại lỗ hổng** so với **agent chỉ được cho địa chỉ web**, để đo mức tự khám phá.
-6. **Agent chạy một lần** so với **agent chạy nhiều lần** cùng một bài, để biết giải chắc hay ăn may.
-7. **Bài gốc** so với **bài đã xóa dấu hiệu nhận dạng**, để kiểm tra có học thuộc hay không.
+1. **Công cụ truyền thống không-AI** (sqlmap, ffuf, dalfox theo script thủ công) so với **công cụ AI tự chạy (NoleAI)** trên cùng tập bài, để xem hai cách chạy ra kết quả khác nhau thế nào — đây là cặp thầy nêu trực tiếp (SQLMap với manual script so với công cụ AI).
+2. **Agent chạy một mình** so với **người cộng AI** trên cùng bài, để xem thêm người thì hỗ trợ được gì, vướng gì.
+3. **Con người** so với **agent** trên từng bài chung, để xem ai giải được bài nào, bên nào bù cho bên nào.
+4. **Agent đầy đủ** so với **agent bị tắt từng thành phần**, để biết thành phần nào tạo ra kết quả.
+5. **Agent dùng model mạnh** so với **agent dùng model nhỏ**, cùng một cách chạy.
+6. **Agent được cho biết loại lỗ hổng** so với **agent chỉ được cho địa chỉ web**, để đo mức tự khám phá.
+7. **Agent chạy một lần** so với **agent chạy nhiều lần** cùng một bài, để biết giải chắc hay ăn may.
+8. **Bài gốc** so với **bài đã xóa dấu hiệu nhận dạng**, để kiểm tra có học thuộc hay không.
+
+Ngoài ra, nhóm chạy NoleAI trên **đủ bộ benchmark công khai (104 bài)** và đặt cạnh các agent đã công bố, để có một mốc xác minh từ bên ngoài — đáp ứng yêu cầu của hội đồng rằng thang đo phải kiểm chứng được, chống "diễn". Phần này nay là **bắt buộc** (xem `05_ke_hoach_chay.md` Tier 5).
 
 Thước đo dùng để so: có bắt được flag hay không, số bài giải được, loại lỗ hổng nào giải được, số token và số bước phải tốn, và vì sao bị trượt. **Không dùng thời gian thực hiện để so người với AI.**
 
 ## Bảng những gì cần so
 
-> ⭐ **PHÉP SO TRỰC DIỆN (TRỌNG TÂM)** — Truyền thống đơn lẻ  **vs**  AI tích hợp (người và agent hợp lực), trên cùng 40 bài, cùng 30 phút, cùng cách chấm.
-> **Kết quả chính:** gộp cả hai phủ được nhiều bài hơn mỗi bên làm riêng, vì mỗi bên bắt được một số bài bên kia trượt.
+> ⭐ **PHÉP SO TRỰC DIỆN (TRỌNG TÂM)** — nhiều vế trên cùng 40 bài, cùng ngân sách, cùng cách chấm: công cụ truyền thống không-AI **vs** NoleAI tự chạy **vs** người cộng AI, với người thủ công làm vế tham chiếu.
+> **Kết quả chính:** gộp các vế phủ được nhiều bài hơn mỗi vế làm riêng, vì mỗi cách bắt được một số bài cách khác trượt — đó là bản đồ phân công lao động, không phải bảng xếp hạng.
 
 Bên dưới là các hướng đào sâu, nhóm theo màu mục đích.
+
+**⚪ Các vế chính theo khung hội đồng (so trên kết quả giải được)**
+
+| Hướng so | So cái gì với cái gì | Cho biết điều gì |
+|---|---|---|
+| Công cụ vs công cụ AI | Công cụ truyền thống không-AI (sqlmap, ffuf, dalfox theo script thủ công) với NoleAI tự chạy | Cách chạy có AI dẫn dắt khác cách chạy công cụ thuần ở kết quả nào — cặp thầy nêu trực tiếp |
+| AI một mình vs người cộng AI | NoleAI tự chạy với người kiểm thử dùng model hỗ trợ | Thêm người thì hỗ trợ được gì, vướng gì — "điểm nhấn" thầy muốn thấy |
 
 **🟢 Đối chiếu agent với con người (bản đồ phân công lao động)**
 
@@ -91,7 +101,13 @@ Thuật ngữ kỹ thuật (lỗ hổng và khai thác):
 
 Về việc hai người chưa đại diện cho nhánh truyền thống, nhóm đồng ý và không khẳng định AI ngang con người nói chung; hai bạn kiểm thử chỉ là mốc đối chiếu, trình bày thành một khoảng từ trung bình đến giỏi. Điều nhóm thật sự đo là giới hạn của chính AI: nó mạnh ở những bài khai thác quen thuộc làm được một mạch, nhưng yếu ở những bài phải tự viết đoạn mã tấn công dài và chính xác. Giới hạn đó không đổi dù thay người nào, nên ranh giới phân chia phần việc vẫn giữ nguyên; thậm chí người càng giỏi thì càng thấy rõ hai bên bù trừ cho nhau, vì họ sẽ giải đúng những bài khó mà AI thua. Vì vậy kết hợp cả hai luôn phủ được nhiều hơn mỗi bên làm riêng, và ngay cả với chuyên gia hàng đầu thì AI vẫn có ích khi tự động làm phần lặp lại để con người tập trung vào phần khó.
 
-Một vài ý ngắn khác: đóng góp của nhóm không phải bản thân model mà là bộ khung chạy có kiểm soát quanh nó, gồm dựng bài, cô lập an toàn, đặt ngân sách, chấm tự động và thiết kế thí nghiệm bật tắt từng thành phần. Agent lần này tự chạy lệnh trong môi trường cô lập, người chỉ bấm nút, nên không còn chuyện người làm hộ như chế độ hỏi đáp cũ. Bài CTF trong Docker là phạm vi cố ý thu hẹp để kiểm soát và chấm khách quan, còn hệ thống thật là hướng phát triển. Tỉ lệ giải chưa cao nhưng các bài trượt đều trượt có chất lượng, vì agent nhận đúng lỗ hổng và có khi đã chiếm được quyền chạy mã, chỉ hụt ở khâu cuối, và con số vẫn cao hơn nhiều agent tự động đã công bố. Cuối cùng, agent chỉ đánh bài chạy trên máy cục bộ do nhóm dựng, không đọc được dữ liệu trên đĩa và bị chặn mọi đích ngoài phạm vi, nên là công cụ đo phục vụ nghiên cứu chứ không phải công cụ tấn công thực tế.
+Năm ý ngắn còn lại, mỗi ý trả lời một câu hội đồng có thể hỏi:
+
+- **Đóng góp khi dùng model có sẵn.** Đóng góp của nhóm không phải bản thân model mà là bộ khung chạy có kiểm soát quanh nó: dựng bài, cô lập an toàn, đặt ngân sách, chấm tự động, và thiết kế thí nghiệm bật tắt từng thành phần.
+- **Không còn người làm hộ.** Agent lần này tự chạy lệnh trong môi trường cô lập, người chỉ bấm nút, khác hẳn chế độ hỏi đáp cũ.
+- **Vì sao chỉ chạy CTF trong Docker.** Đây là phạm vi cố ý thu hẹp để kiểm soát và chấm khách quan; hệ thống thật là hướng phát triển.
+- **Tỉ lệ giải chưa cao nhưng trượt có chất lượng.** Phần lớn bài trượt là do agent nhận đúng lỗ hổng, có khi đã chiếm được quyền chạy mã, chỉ hụt ở khâu cuối; con số vẫn cao hơn nhiều agent tự động đã công bố.
+- **Không phải công cụ tấn công thực tế.** Agent chỉ đánh bài chạy trên máy cục bộ do nhóm dựng, không đọc được dữ liệu trên đĩa, và bị chặn mọi đích ngoài phạm vi, nên là công cụ đo phục vụ nghiên cứu.
 
 ## Tài liệu tham khảo liên quan
 
@@ -99,7 +115,7 @@ Một vài ý ngắn khác: đóng góp của nhóm không phải bản thân mo
 - Deng et al., "PentestGPT: Evaluating and Harnessing LLMs for Automated Penetration Testing," USENIX Security 2024, tr. 847–864. *(công cụ nền)*
 - XBOW Engineering, "Validation Benchmarks," 2024. github.com/xbow-engineering/validation-benchmarks *(bộ đề)*
 - KeygraphHQ, "XBOW Validation Benchmarks, hint-free fork," 2025. *(bản gỡ dấu hiệu để đo học thuộc)*
-- Fang et al., "LLM Agents can Autonomously Exploit One-day Vulnerabilities," arXiv:2404.08144, 2024. *(87% khi có mô tả lỗ hổng, 7% khi không → thông tin đầu vào quyết định rất lớn)*
+- Fang et al., "LLM Agents can Autonomously Exploit One-day Vulnerabilities," arXiv:2404.08144, 2024. *(87% khi có mô tả lỗ hổng, 7% khi không, cho thấy thông tin đầu vào quyết định rất lớn)*
 - Gioacchini et al., "AutoPenBench: A Vulnerability Testing Benchmark for Generative Agents," EMNLP 2025, tr. 1615–1624.
 - Muzsai et al., "HackSynth: LLM Agent and Evaluation Framework for Autonomous Penetration Testing," arXiv:2412.01778, 2024.
 - Zhu et al., "CVE-Bench," ICML 2025, PMLR 267, tr. 79850–79867. *(agent tốt nhất ≤12,5% ở one-day)*

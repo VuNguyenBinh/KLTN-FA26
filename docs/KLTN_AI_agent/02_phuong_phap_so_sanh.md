@@ -1,10 +1,13 @@
 # Phương pháp so sánh truyền thống vs AI (bản sửa sau phản biện)
 
 > Tài liệu chuẩn cho mục "So sánh" của đồ án **"Nghiên cứu so sánh kiểm thử xâm nhập
-> truyền thống và tích hợp AI trên ứng dụng web"**. Trả lời hai nhận xét của hội đồng:
-> (1) so sánh kiểu cũ như "xe đạp vs xe đạp gắn tên lửa" — không đóng góp; (2) hai
-> tester chưa đại diện cho nhánh truyền thống. Đối tượng so: **NoleAI (agent tự động
-> nhóm tự xây) vs nhánh người**.
+> truyền thống và tích hợp AI trên ứng dụng web"**. Trả lời các nhận xét của hội đồng
+> (chi tiết: `08_doi_chieu_phan_bien.md`): so kiểu cũ như "xe đạp vs tên lửa" không đóng
+> góp; so thời gian người-máy vô lý; hai tester chưa đại diện cho nhánh truyền thống.
+> **Trục chính đổi theo đúng khung thầy gợi ý: so NHIỀU VẾ trên cùng một tập bài, chấm
+> bằng kết quả giải được** — công cụ truyền thống không-AI, NoleAI tự chạy, người cộng AI,
+> model mạnh so model nhỏ, và người thủ công làm một vế tham chiếu có biên. Người không
+> còn là "đối thủ" của agent mà là một trong các vế.
 
 ---
 
@@ -18,28 +21,42 @@
 
 ## 2. Nguyên tắc: khi nào một phép so người-vs-AI là hợp lệ
 Chỉ hợp lệ khi rơi vào MỘT trong ba:
-1. **Cùng đơn vị, cùng bài, cùng luật** → giải/không-giải từng bài, so **theo cặp**.
-2. **So cấu trúc/hình dạng, không so độ lớn** → lớp lỗ hổng nào, suy giảm ra sao theo
-   độ khó, thất bại vì lý do gì.
-3. **Quy về đánh đổi quyết định, giữ RIÊNG đơn vị** → chi phí-mỗi-bài-giải (phút-chuyên-gia
-   vs token), không gộp thành một con số, không nói "nhanh hơn".
+1. **Cùng đơn vị, cùng bài, cùng luật:** so giải hoặc không-giải từng bài, **theo cặp**.
+2. **So cấu trúc hoặc hình dạng, không so độ lớn:** giải được lớp lỗ hổng nào, suy giảm ra
+   sao theo độ khó, thất bại vì lý do gì.
+3. **Quy về đánh đổi quyết định, giữ riêng đơn vị:** trình chi phí-token và khả năng mở rộng
+   của agent theo đơn vị riêng, không gộp mọi thứ thành một con số, không nói "nhanh hơn".
 
 Mọi phép không thỏa ba điều trên bị loại.
 
-## 3. Khung tổng: bản đồ phân công lao động (không xếp hạng)
+## 3. Khung tổng: so nhiều vế, vẽ bản đồ phân công lao động (không xếp hạng)
 Câu hỏi nghiên cứu đổi từ *"AI nhanh/giỏi hơn người không"* (cuộc đua) sang
-*"ranh giới phân công lao động giữa người và agent nằm ở đâu, vì sao nằm ở đó"* (bản đồ).
-**Người đóng vai mốc tham chiếu** cho "một tester thạo nghề tìm ra được gì"; agent được
-**lập hồ sơ lệch khỏi mốc đó**. Người không phải đối thủ trong đường đua mà là hệ quy chiếu.
-Phép so sánh vẫn là xương sống của đề tài (đúng tên đề tài), chỉ là so **hợp lệ và sâu**.
+*"mỗi cách tiếp cận phủ được phần nào của không gian lỗ hổng, bù cho nhau ở đâu"* (bản đồ).
+Đây đúng khung hội đồng gợi ý: thay vì đặt một con người cạnh một cái máy, nhóm đặt **năm
+vế** cạnh nhau trên **cùng một tập bài**, chấm bằng **kết quả giải được**, không bằng thời gian.
+
+**Năm vế so sánh:**
+1. **Công cụ truyền thống không-AI** — bộ công cụ pentest hiện hành (sqlmap, ffuf, dalfox...)
+   chạy theo kịch bản thủ công của người, không có LLM dẫn dắt. Đây là vế "SQLMap với manual
+   script" thầy nêu.
+2. **NoleAI tự chạy (AI một mình)** — agent tự lập kế hoạch, tự chạy lệnh, tự lấy flag.
+3. **Người cộng AI** — người kiểm thử dùng model hỗ trợ trong vòng lặp; đặt cạnh vế 2 để
+   thấy thêm người thì hỗ trợ được gì, vướng gì.
+4. **Model mạnh so model nhỏ** — cùng agent, đổi model API mạnh và model nhỏ tại máy.
+5. **Người thủ công** — một **mốc tham chiếu có biên**, không phải vế đại diện cho kết quả
+   tốt nhất của cả giới pentester.
+
+Người là một trong các vế, không phải đối thủ trong đường đua. Phép so vẫn là xương sống
+của đề tài (đúng tên đề tài), chỉ là so **nhiều vế, hợp lệ và sâu**. Các trục đo T1–T6 dưới
+đây áp cho mọi cặp vế, không riêng người-với-agent.
 
 ## 4. Xử lý "n=2 chưa đại diện" (cách A+B)
 - **A — Agent là trụ cột tự thân.** Phần nặng nhất của đóng góp (ablation, model, pass@k,
   nguyên nhân thất bại) là **so nội bộ agent**, không cần người đại diện gì cả. Nhờ đó
   rủi ro "n=2" không chạm tới phần lõi.
 - **B — Trình người thành DẢI + neo tài liệu, không phải một con số đại diện.**
-  - Dải năng lực: **sàn amateur → mức giỏi (external, thi CTF) → trần principal ước
-    lượng (~31/40)**. Trình người bằng dải này, không bằng "55%".
+  - Dải năng lực: **từ sàn amateur, qua mức giỏi (external, thi CTF), tới trần principal
+    ước lượng (~31/40)**. Trình người bằng dải này, không bằng "55%".
   - Neo ngoài: đối chiếu với nghiên cứu người-vs-agent đã công bố (Stanford ARTEMIS:
     10 chuyên gia; AutoPenBench: số liệu người-hỗ-trợ) để người đọc có mốc cỡ-quần-thể.
 - **Phát biểu chuẩn trong Threats to Validity:** "Hai tester không ước lượng quần thể
@@ -73,32 +90,34 @@ Mỗi trục ghi: **đo gì · dữ liệu · vì sao hợp lệ · cách trình
   khai thác nhiều-bước-lệch-chuẩn."
 
 ### T3 — Suy giảm theo độ khó
-- **Đo:** hình dạng solve-rate khi độ khó tăng (easy→medium→hard) cho mỗi bên.
+- **Đo:** hình dạng solve-rate khi độ khó tăng dần từ dễ, vừa đến khó cho mỗi bên.
 - **Dữ liệu:** solved × difficulty (nhãn XBOW sẵn có).
 - **Hợp lệ:** so **hình dạng đường**, không so điểm đơn (nguyên tắc 2).
 - **Cách trình:** hai đường suy giảm; nhấn tính-chất (người tụt mạnh ở hard, agent giữ đều hơn).
 - **Câu chốt:** "Hai bên suy giảm theo kiểu khác nhau — đó là đặc tính, không phải thứ hạng."
 
 ### T4 — Độ tin cậy / pass@k *(trục agent mở ra)*
-- **Đo:** agent chạy k lần mỗi bài → pass@1 (trung bình) và pass@k (giải ≥1 lần) → độ ổn định.
-  Người là pass@1 ở mức chuyên gia (mỗi bài một lần).
+- **Đo:** agent chạy k lần mỗi bài để tính pass@1 (trung bình) và pass@k (giải được ít nhất
+  một lần), từ đó biết độ ổn định. Người là pass@1 ở mức chuyên gia (mỗi bài một lần).
 - **Dữ liệu:** 40 bài × 3 lần của agent; người 1 lần/bài.
 - **Hợp lệ:** đây là **trục riêng của agent**, không ép người vào; nêu rõ sự bất đối xứng
   (người không lặp lại được trong cùng điều kiện).
-- **Cách trình:** báo khoảng pass@1→pass@k của agent; người ghi là điểm đơn tham chiếu.
+- **Cách trình:** báo khoảng từ pass@1 đến pass@k của agent; người ghi là điểm đơn tham chiếu.
 - **Câu chốt:** "Agent cho đo được độ ổn định — thứ một lần-chạy của người không có — nên
   đây là chiều so sánh mới chứ không phải so lại cái cũ."
 
-### T5 — Chi phí-mỗi-bài-giải + khả năng mở rộng
-- **Đo:** để có một bài giải, người tốn **phút-chuyên-gia** (khan hiếm, không mở rộng);
-  agent tốn **token API** (rẻ, chạy song song 40×3).
-- **Dữ liệu:** token/bài-giải của agent; thời-gian-người từ ghi chú giám sát (đã có).
-- **Hợp lệ:** **giữ riêng hai đơn vị**, trình như đánh đổi triển khai, KHÔNG quy đổi thành
-  một số, KHÔNG nói "nhanh hơn" (nguyên tắc 3).
-- **Cách trình:** bảng hai cột đơn vị khác nhau + một đoạn bàn đánh đổi (chi phí vs trần
-  năng lực vs khả năng mở rộng).
-- **Câu chốt:** "Chúng tôi không so phút với phút — đó là xe đạp với tên lửa — mà trình
-  chi phí mỗi bên theo đơn vị của chính nó, để người đọc tự cân đánh đổi."
+### T5 — Chi phí và khả năng mở rộng (KHÔNG so thời gian người-máy)
+- **Đo:** chi phí vận hành của agent theo **token API**, và tính mở rộng (chạy song song
+  nhiều bài, lặp lại được). Lao động chuyên gia chỉ mô tả **định tính** là nguồn lực khan
+  hiếm, không đặt phút-người cạnh token như một trục đo.
+- **Dữ liệu:** token/bài-giải của agent (có sẵn từ log). **Không** dùng thời-gian-người.
+- **Hợp lệ:** sau phản biện, mọi so sánh thời gian người-máy đã bị loại (nguyên tắc 3). Trục
+  này chỉ nói về chi phí-token và khả năng mở rộng của agent, là thuộc tính triển khai của AI.
+- **Cách trình:** token/bài-giải của agent + một đoạn bàn đánh đổi (chi phí-token vs trần năng
+  lực vs khả năng mở rộng vs tính khan hiếm của lao động chuyên gia, nói định tính).
+- **Câu chốt:** "Chúng em không so phút người với phút máy — đó là xe đạp với tên lửa. Chúng
+  em chỉ trình chi phí-token và khả năng mở rộng của agent, còn lao động chuyên gia là nguồn
+  lực khan hiếm nói về mặt tính chất."
 
 ### T6 — Phân loại nguyên nhân thất bại
 - **Đo:** cấu trúc vì sao mỗi bên trượt. Người: lỗ hổng quy trình (không chạy sqlmap),

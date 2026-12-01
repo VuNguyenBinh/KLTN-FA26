@@ -84,7 +84,7 @@ Khác lượt 1, lượt 2 **phải** lưu log để kiểm toán được:
 - Nếu không dùng Burp cho bài nào thì lưu lệnh + output công cụ (sqlmap/ffuf…) vào cùng thư mục.
 - Thời gian/bước lấy từ log là chính; ghi chú giám sát chỉ để bổ sung.
 
-## 7. Nhiều người → một dải (tăng tính đại diện)
+## 7. Nhiều người gộp thành một dải (tăng tính đại diện)
 Chạy với **ít nhất 2-3 người ở mức khác nhau** (trung bình, khá, giỏi) trên cùng 40 bài
 (hoặc tối thiểu một tập con chung). Báo kết quả **từng người riêng** qua `run_id`, rồi mới
 tổng hợp. Dải kết quả giữa các tester chính là bằng chứng trực tiếp cho câu hỏi "mẫu người
@@ -92,5 +92,5 @@ có đại diện không".
 
 ## 8. Khi nào thay lượt 1
 Sau khi chạy xong, kiểm: đủ 40 bài, mỗi bài có log, ≥2 tester, quy trình tools-first áp dụng
-nhất quán. Nếu đạt → nhập `results_A_round2.csv` thay các dòng `arm=A_manual` trong
+nhất quán. Nếu đạt thì nhập `results_A_round2.csv` thay các dòng `arm=A_manual` trong
 `results.csv` (giữ bản cũ ở nhánh git để đối chiếu), rồi chạy lại `project/analysis/analyze.py`.

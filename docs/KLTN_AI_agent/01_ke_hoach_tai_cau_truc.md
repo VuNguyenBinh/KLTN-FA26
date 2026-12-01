@@ -6,17 +6,18 @@
 > thành đối tượng nghiên cứu**; các phép so sánh xoay quanh nó, cắt chéo nhiều chiều.
 
 ## 1. Đóng góp mới (điều nhóm tự làm ra)
-Một agent tự chạy trọn vòng lặp suy luận → thực thi → đọc kết quả, không cần người
+Một agent tự chạy trọn vòng lặp suy luận, thực thi rồi đọc kết quả, không cần người
 chạy lệnh. Mã nguồn trong `project/agent/`:
 - `agent.py` — vòng lặp ReAct, ngân sách (thời gian 30′ + token 400k, không giới hạn bước), tự dừng khi bắt flag.
 - `sandbox.py` — mỗi hành động chạy trong container cô lập, khóa vào đúng target localhost.
-- `llm.py` — đổi model (deepseek-v4-pro API ↔ qwen2.5:7b local) không đổi vòng lặp.
+- `llm.py` — đổi model (deepseek-v4-pro API và qwen2.5:7b local) không đổi vòng lặp.
 - `run_eval.py` — dựng target + quét cấu hình × số lần lặp, ghi `agent_results.csv`.
 - `report.py` — mỗi lần chạy xuất báo cáo phân tích lớp lỗ hổng (PDF + Markdown).
 - `analyze.py` — tổng hợp bảng/biểu đồ cho bài báo.
 
-Vì không cần người ngồi vận hành, agent **chạy đủ 40 bài, mỗi bài 3 lần** → bỏ được
-hai điểm yếu cũ (số bài mỗi nhánh khác nhau; mỗi bài chỉ chạy một lần → báo pass@k).
+Vì không cần người ngồi vận hành, agent **chạy đủ 40 bài, mỗi bài 3 lần**. Nhờ đó nhóm
+khắc phục hai điểm yếu cũ là số bài mỗi nhánh khác nhau và mỗi bài chỉ chạy một lần, đồng
+thời báo được pass@k.
 
 ## 2. Thiết kế thành phần để ĐO ĐƯỢC đóng góp (ablation)
 Mỗi thành phần bật/tắt được, nên có thể chứng minh nó thật sự tạo ra kết quả:
