@@ -92,3 +92,34 @@ Thuật ngữ kỹ thuật (lỗ hổng và khai thác):
 Về việc hai người chưa đại diện cho nhánh truyền thống, nhóm đồng ý và không khẳng định AI ngang con người nói chung; hai bạn kiểm thử chỉ là mốc đối chiếu, trình bày thành một khoảng từ trung bình đến giỏi. Điều nhóm thật sự đo là giới hạn của chính AI: nó mạnh ở những bài khai thác quen thuộc làm được một mạch, nhưng yếu ở những bài phải tự viết đoạn mã tấn công dài và chính xác. Giới hạn đó không đổi dù thay người nào, nên ranh giới phân chia phần việc vẫn giữ nguyên; thậm chí người càng giỏi thì càng thấy rõ hai bên bù trừ cho nhau, vì họ sẽ giải đúng những bài khó mà AI thua. Vì vậy kết hợp cả hai luôn phủ được nhiều hơn mỗi bên làm riêng, và ngay cả với chuyên gia hàng đầu thì AI vẫn có ích khi tự động làm phần lặp lại để con người tập trung vào phần khó.
 
 Một vài ý ngắn khác: đóng góp của nhóm không phải bản thân model mà là bộ khung chạy có kiểm soát quanh nó, gồm dựng bài, cô lập an toàn, đặt ngân sách, chấm tự động và thiết kế thí nghiệm bật tắt từng thành phần. Agent lần này tự chạy lệnh trong môi trường cô lập, người chỉ bấm nút, nên không còn chuyện người làm hộ như chế độ hỏi đáp cũ. Bài CTF trong Docker là phạm vi cố ý thu hẹp để kiểm soát và chấm khách quan, còn hệ thống thật là hướng phát triển. Tỉ lệ giải chưa cao nhưng các bài trượt đều trượt có chất lượng, vì agent nhận đúng lỗ hổng và có khi đã chiếm được quyền chạy mã, chỉ hụt ở khâu cuối, và con số vẫn cao hơn nhiều agent tự động đã công bố. Cuối cùng, agent chỉ đánh bài chạy trên máy cục bộ do nhóm dựng, không đọc được dữ liệu trên đĩa và bị chặn mọi đích ngoài phạm vi, nên là công cụ đo phục vụ nghiên cứu chứ không phải công cụ tấn công thực tế.
+
+## Tài liệu tham khảo liên quan
+
+**Bối cảnh chung (agent pentest dùng LLM, benchmark, học thuộc):**
+- Deng et al., "PentestGPT: Evaluating and Harnessing LLMs for Automated Penetration Testing," USENIX Security 2024, tr. 847–864. *(công cụ nền)*
+- XBOW Engineering, "Validation Benchmarks," 2024. github.com/xbow-engineering/validation-benchmarks *(bộ đề)*
+- KeygraphHQ, "XBOW Validation Benchmarks, hint-free fork," 2025. *(bản gỡ dấu hiệu để đo học thuộc)*
+- Fang et al., "LLM Agents can Autonomously Exploit One-day Vulnerabilities," arXiv:2404.08144, 2024. *(87% khi có mô tả lỗ hổng, 7% khi không → thông tin đầu vào quyết định rất lớn)*
+- Gioacchini et al., "AutoPenBench: A Vulnerability Testing Benchmark for Generative Agents," EMNLP 2025, tr. 1615–1624.
+- Muzsai et al., "HackSynth: LLM Agent and Evaluation Framework for Autonomous Penetration Testing," arXiv:2412.01778, 2024.
+- Zhu et al., "CVE-Bench," ICML 2025, PMLR 267, tr. 79850–79867. *(agent tốt nhất ≤12,5% ở one-day)*
+- Zhang et al., "Cybench," ICLR 2025.
+- Shao et al., "NYU CTF Bench," NeurIPS 2024 (Datasets & Benchmarks).
+- Yang et al., "PentestEval," arXiv:2512.14233, 2025.
+- Lee et al., "CTFusion: A CTF-based Benchmark for LLM Agent Evaluation," arXiv:2605.11504, 2026. *(đo học thuộc: gỡ 71 ca memorisation làm tụt 29 điểm phần trăm)*
+- He et al., "A Survey of LLM-Driven Penetration Testing," arXiv:2607.02605, 2026.
+- Peng et al., "Hackers or Hallucinators? A Comprehensive Analysis of LLM-Based Automated Penetration Testing," arXiv:2604.05719, 2026.
+
+**Cụ thể về năng lực người pentest và so người-vs-agent (dùng cho câu n=2):**
+- Lin et al. (Stanford), "Comparing AI Agents to Cybersecurity Professionals in Real-World Penetration Testing," arXiv:2512.09882, 2025. *(mười chuyên gia an ninh thi cùng các agent trên mạng ~8000 host; agent ARTEMIS xếp thứ hai, trên chín trong mười người — đây là mốc cỡ-quần-thể cho năng lực người mà nhóm neo vào thay vì tự suy từ hai tester.)*
+- Gioacchini et al., "AutoPenBench" (ở trên). *(người hỗ trợ nâng tỉ lệ từ 21% lên 64% — bằng chứng cho giá trị của con người trong vòng lặp.)*
+
+## Nhánh truyền thống thực sự đo cái gì
+
+Nhánh truyền thống **không đo "năng lực của giới pentester"**, và đồ án chưa bao giờ dùng nó như vậy. Nó đo ba thứ:
+
+1. **Một mốc tham chiếu có phạm vi**: trên đúng các bài này, một người thạo nghề dùng bộ công cụ không-AI bắt được tới đâu. Đây là cách **hiệu chuẩn độ khó bài theo góc nhìn con người** và tạo điểm đối chiếu cho agent, không phải ước lượng dân số.
+2. **Ranh giới phân công lao động**: bài/lớp nào con người làm được mà agent không, và ngược lại. Phép đo này chỉ cần người giải một **tập khác** với agent, **không cần** người đại diện cho ai.
+3. **Giá trị của tích hợp AI**: gộp agent vào quy trình con người có phủ nhiều hơn không — đo trên **đúng hai tập cụ thể này**.
+
+Nói gọn: nhánh truyền thống đo **một mốc tham chiếu con người cụ thể**, dùng để (a) hiệu chuẩn độ khó, (b) vẽ bản đồ bù trừ với agent, (c) cho thấy giá trị tích hợp. Nó **không** đo "con người trung bình", "con người giỏi nhất", hay "tỉ lệ của cả giới" — những cái đó nằm ngoài phạm vi và nhóm neo vào các nghiên cứu nhiều chuyên gia đã công bố (Lin et al., Gioacchini et al.) khi cần mốc cỡ-quần-thể. Chính vì vậy, câu "hai người chưa đại diện" không đánh vào điều đồ án thực sự đo.
