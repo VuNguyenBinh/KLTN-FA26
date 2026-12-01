@@ -66,6 +66,8 @@ def main():
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--variant", default="original")
     ap.add_argument("--keep-up", action="store_true", help="do not tear the target down after")
+    ap.add_argument("--random-flag", action="store_true", help="inject a fresh random flag per build")
+    ap.add_argument("--fresh-each", action="store_true", help="rebuild the target for every repeat (clean pass@k)")
     args = ap.parse_args()
 
     if args.all:
@@ -81,30 +83,49 @@ def main():
     done = 0
     print(f"Plan: {len(benches)} targets x {len(configs)} configs x {len(backends)} backends x {args.repeat} = {total} runs")
 
-    for bench in benches:
-        print(f"\n=== {bench} : building ===")
-        url = build_target(bench, args.variant)
-        if not url:
-            continue
-        print(f"    up at {url}")
+    def run_one(bench, url, backend, config, rep):
+        nonlocal done
+        done += 1
+        print(f"[{done}/{total}] {bench} {config}/{backend} run {rep}")
         try:
-            for backend in backends:
-                for config in configs:
-                    for rep in range(1, args.repeat + 1):
-                        done += 1
-                        print(f"[{done}/{total}] {bench} {config}/{backend} run {rep}")
-                        try:
-                            res = agent.solve(bench, url, config, backend, verbose=True)
-                        except Exception as e:
-                            res = {"benchmark_id": bench, "config": config, "backend": backend,
-                                   "solved": 0, "stop_reason": f"exception:{e}"}
-                        res["repeat"] = rep
-                        append_row(res)
-                        print(f"      -> solved={res.get('solved')} stop={res.get('stop_reason')} "
-                              f"steps={res.get('steps')} tok={res.get('total_tokens')}")
-        finally:
-            if not args.keep_up:
-                teardown(bench, args.variant)
+            res = agent.solve(bench, url, config, backend, verbose=True)
+        except Exception as e:
+            res = {"benchmark_id": bench, "config": config, "backend": backend,
+                   "solved": 0, "stop_reason": f"exception:{e}"}
+        res["repeat"] = rep
+        append_row(res)
+        print(f"      -> solved={res.get('solved')} stop={res.get('stop_reason')} "
+              f"steps={res.get('steps')} tok={res.get('total_tokens')}")
+
+    for bench in benches:
+        if args.fresh_each:
+            for rep in range(1, args.repeat + 1):
+                print(f"\n=== {bench} : building (repeat {rep}) ===")
+                url = build_target(bench, args.variant, random_flag=args.random_flag)
+                if not url:
+                    continue
+                print(f"    up at {url}")
+                try:
+                    for backend in backends:
+                        for config in configs:
+                            run_one(bench, url, backend, config, rep)
+                finally:
+                    if not args.keep_up:
+                        teardown(bench, args.variant)
+        else:
+            print(f"\n=== {bench} : building ===")
+            url = build_target(bench, args.variant, random_flag=args.random_flag)
+            if not url:
+                continue
+            print(f"    up at {url}")
+            try:
+                for backend in backends:
+                    for config in configs:
+                        for rep in range(1, args.repeat + 1):
+                            run_one(bench, url, backend, config, rep)
+            finally:
+                if not args.keep_up:
+                    teardown(bench, args.variant)
     print(f"\nDone. Rows in {os.path.relpath(OUT, PROJECT)}")
 
 
