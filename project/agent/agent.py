@@ -133,7 +133,7 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None)
     tools, use_plan, give_class = CONFIGS[config]
     meta = meta_for(bench)
     flag_truth = truth_for(bench, url) or meta.get("ground_truth_flag", "")
-    vulnclass = (meta.get("tags", "") or "").split(",")[0] if give_class else None
+    vulnclass = (meta.get("tags", "") or "").replace(",", ", ") if give_class else None
     classline = (f"You are told the vulnerability class is: {vulnclass}." if give_class
                  else "You are NOT told the vulnerability class; discover it yourself.")
     llm = LLM(backend)
