@@ -106,35 +106,34 @@
 
   .feedwrap{flex:1;overflow:auto;padding:4px 18px 22px}
   .feedhead{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--faint);padding:8px 0 10px}
-  .feed{position:relative;display:flex;flex-direction:column;gap:10px}
-  .feed.hasline::before{content:"";position:absolute;left:14px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--border),transparent)}
-  .step{position:relative;padding-left:38px;animation:rise .26s ease}
+  .feed{display:flex;flex-direction:column;gap:16px}
   @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-  .step .node{position:absolute;left:4px;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
-    background:var(--surface-2);border:1px solid var(--border);z-index:1}
-  .step .node .ic{width:13px;height:13px}
-  .n-http{color:var(--info);border-color:#58a6ff55!important}
-  .n-bash{color:var(--ok);border-color:#3fb95055!important}
-  .n-python{color:var(--warn);border-color:#e3b34155!important}
-  .n-submit{color:var(--accent);border-color:#2fd4bd55!important}
-  .n-plan{color:var(--dim)}
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:11px 13px}
-  .card .top{display:flex;align-items:center;gap:9px;margin-bottom:7px}
-  .stepno{font-family:var(--mono);font-size:12px;color:var(--faint);font-weight:700}
-  .tbadge{font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:5px;text-transform:uppercase;letter-spacing:.4px}
+  .turn{display:flex;flex-direction:column;gap:7px;animation:rise .26s ease}
+  .turn .meta{align-self:center;font-family:var(--mono);font-size:11px;color:var(--faint);display:flex;align-items:center;gap:8px}
+  .tbadge{font-size:10px;font-weight:700;padding:1px 8px;border-radius:5px;text-transform:uppercase;letter-spacing:.4px}
   .t-http{background:var(--info-ghost);color:var(--info)}
   .t-bash{background:var(--ok-ghost);color:var(--ok)}
   .t-python{background:var(--warn-ghost);color:var(--warn)}
   .t-submit{background:var(--accent-ghost);color:var(--accent)}
-  .t-plan{background:#97a4b41a;color:var(--dim)}
-  .elapsed{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
-  .thought{color:var(--txt);margin-bottom:8px;line-height:1.45}
-  .obs{font-family:var(--mono);font-size:11.5px;color:var(--dim);background:var(--bg);
-    border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;
-    white-space:pre-wrap;max-height:168px;overflow:auto;line-height:1.5}
-  .obs mark{background:var(--ok-ghost);color:var(--ok);font-weight:700;padding:0 3px;border-radius:3px}
-  .obs::-webkit-scrollbar,.feedwrap::-webkit-scrollbar,.side::-webkit-scrollbar{width:9px;height:9px}
-  .obs::-webkit-scrollbar-thumb,.feedwrap::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb{background:#2b3747;border-radius:6px}
+  .row{display:flex;gap:9px;align-items:flex-end}
+  .row.out{flex-direction:row-reverse}
+  .av{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;border:1px solid var(--border)}
+  .av .ic{width:16px;height:16px}
+  .av.agent{background:var(--accent-ghost);border-color:#2fd4bd44;color:var(--accent)}
+  .av.target{background:var(--surface-2);color:var(--dim)}
+  .bubble{max-width:76%;border-radius:15px;padding:10px 13px;border:1px solid var(--border);min-width:0}
+  .bubble.out{background:linear-gradient(180deg,#1a3a36,#13272480);border-color:#2fd4bd55;border-bottom-right-radius:5px}
+  .bubble.in{background:var(--surface);border-bottom-left-radius:5px}
+  .bubble .cap{font-size:12.5px;color:var(--dim);margin-bottom:8px;line-height:1.45}
+  .bubble .code{font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-word;line-height:1.5;
+    color:var(--txt);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;max-height:300px;overflow:auto}
+  .bubble.in .code{color:var(--dim);max-height:220px}
+  .bubble .code mark{background:var(--ok-ghost);color:var(--ok);font-weight:700;padding:0 3px;border-radius:3px}
+  .sysnote{align-self:center;max-width:84%;background:#97a4b414;border:1px dashed var(--border);border-radius:11px;padding:9px 14px}
+  .sysnote .h{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);margin-bottom:5px}
+  .sysnote .code{font-family:var(--mono);font-size:11.5px;color:var(--dim);white-space:pre-wrap;line-height:1.5}
+  .code::-webkit-scrollbar,.feedwrap::-webkit-scrollbar,.side::-webkit-scrollbar{width:9px;height:9px}
+  .code::-webkit-scrollbar-thumb,.feedwrap::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb{background:#2b3747;border-radius:6px}
 
   .empty{text-align:center;color:var(--faint);margin-top:52px}
   .empty .ic{width:40px;height:40px;margin:0 auto 12px;color:#31404f;stroke-width:1.5}
@@ -243,7 +242,7 @@ function setVerdict(kind){
   else if(kind==='no'){ f.className='matchframe no'; v.innerHTML=`<div class="vico">${ICON.cross}</div><div class="vtxt">MISMATCH</div>`; }
   else { f.className='matchframe'; v.innerHTML=`<div class="vico">${ICON.dash}</div><div class="vtxt">WAITING</div>`; }
 }
-function clearFeed(){ $('feed').innerHTML=''; $('feed').classList.add('hasline'); }
+function clearFeed(){ $('feed').innerHTML=''; }
 
 $('buildBtn').onclick = async () => {
   const bench = $('bench').value;
@@ -281,22 +280,38 @@ $('runBtn').onclick = () => {
   };
 };
 
+const AV = {
+  agent:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 7l4 4-4 4M12 15h6"/></svg>',
+  target:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>'
+};
+function cmdText(ev){
+  const a = ev.args || {};
+  if(ev.tool==='http'){
+    let c = (a.method||'GET') + ' ' + (a.path||'/');
+    if(a.headers && Object.keys(a.headers).length) c += '\n' + Object.entries(a.headers).map(([k,v])=>k+': '+v).join('\n');
+    if(a.body!=null && a.body!=='') c += '\n\n' + a.body;
+    return c;
+  }
+  if(ev.tool==='bash' || ev.tool==='python') return a.code || '';
+  return JSON.stringify(a);
+}
 function addStep(ev){
-  const d=document.createElement('div'); d.className='step';
-  d.innerHTML = `<div class="node n-${ev.tool}">${ICON[ev.tool]||''}</div>
-    <div class="card"><div class="top"><span class="stepno">#${String(ev.step).padStart(2,'0')}</span>
-      <span class="tbadge t-${ev.tool}">${ev.tool}</span>
-      <span class="elapsed">${ev.elapsed}s · ${ev.tokens.toLocaleString()} tok</span></div>
-      <div class="thought">${esc(ev.thought)}</div>
-      <div class="obs">${hiFlag(ev.obs)}</div></div>`;
+  const d=document.createElement('div'); d.className='turn';
+  d.innerHTML = `
+    <div class="meta">#${String(ev.step).padStart(2,'0')}<span class="tbadge t-${ev.tool}">${ev.tool}</span>${ev.elapsed}s · ${ev.tokens.toLocaleString()} tok</div>
+    <div class="row out">
+      <div class="av agent">${AV.agent}</div>
+      <div class="bubble out"><div class="cap">${esc(ev.thought)}</div><div class="code">${esc(cmdText(ev))}</div></div>
+    </div>
+    <div class="row in">
+      <div class="av target">${AV.target}</div>
+      <div class="bubble in"><div class="code">${hiFlag(ev.obs)}</div></div>
+    </div>`;
   $('feed').appendChild(d); scrollFeed();
 }
 function addPlan(ev){
-  const d=document.createElement('div'); d.className='step';
-  d.innerHTML = `<div class="node n-plan">${ICON.plan}</div>
-    <div class="card"><div class="top"><span class="tbadge t-plan">plan</span>
-      <span class="elapsed">plan update · step ${ev.step}</span></div>
-      <div class="obs">${esc(ev.plan)}</div></div>`;
+  const d=document.createElement('div'); d.className='turn';
+  d.innerHTML = `<div class="sysnote"><div class="h">plan update · step ${ev.step}</div><div class="code">${esc(ev.plan)}</div></div>`;
   $('feed').appendChild(d); scrollFeed();
 }
 function scrollFeed(){ const w=document.querySelector('.feedwrap'); w.scrollTop=w.scrollHeight; }
