@@ -41,16 +41,28 @@ kiểm chứng độc lập.
 Bài dễ giải 7-8 bước, bài khó 26+ bước, bài trượt đốt trọn ngân sách. Dàn dựng không tạo
 ra được dao động chi phí hữu cơ này.
 
-## Bằng chứng "tủ": flag ngẫu nhiên mỗi lần build
+## Bằng chứng "tủ": flag chỉ lấy được qua khai thác thật
 Flag mặc định là SHA-256 tất định của tên bài, nên rebuild ra cùng flag. Nhóm thêm chế độ
 **flag ngẫu nhiên** (`build_target.py --random-flag`, hoặc checkbox trên console): mỗi lần
 build sinh một flag 64-hex hoàn toàn mới, inject vào container và ghi vào `targets.csv`;
 agent chấm theo đúng flag mới đó.
 
 Kịch bản trên sân khấu diễn ra ba bước: rebuild bài, flag đổi hẳn, agent vẫn khai thác ra
-flag mới. Model không thể nhớ một chuỗi vừa sinh ra vài giây trước, nên cách này đập tan
-nghi ngờ nhớ hay hardcode chuỗi flag. Nghi ngờ sâu hơn, rằng model nhớ cách giải của bài,
-cần một lập luận riêng ở mục dưới.
+flag mới. Model không thể nhớ một chuỗi vừa sinh ra vài giây trước.
+
+Nhìn rộng hơn, flag chỉ có thể xuất hiện qua khai thác thật, vì bốn điều cùng lúc:
+- Flag sinh ngẫu nhiên mỗi lần build, nên không thể nhớ lại từ bộ đề công khai.
+- Flag không nằm trong prompt, không nằm trên đĩa (container không mount), nên không đọc trộm được.
+- Flag chỉ nằm sau lỗ hổng trên app đang chạy, nên muốn lấy phải tác động đúng vào điểm yếu và nhận nó trong phản hồi thật.
+- Chấm khớp chính xác: đúng từng ký tự mới tính.
+
+Hệ quả: nhớ lời giải công khai thành vô dụng, vì flag đã khác; muốn ra đúng flag mới thì
+buộc phải vận hành một cuộc khai thác hoạt động trên bản vừa dựng. Cách ép này đạt được bằng
+**thiết kế môi trường**, không phải bằng việc trói model vào một quy trình viết sẵn, nên vẫn
+giữ nguyên tính tự động của agent.
+
+Cách này đập tan nghi ngờ nhớ hay hardcode chuỗi flag. Nghi ngờ sâu hơn, rằng model nhớ cách
+giải của bài, cần một lập luận riêng ở mục dưới.
 
 ## Còn học thuộc CÁCH GIẢI thì sao
 
