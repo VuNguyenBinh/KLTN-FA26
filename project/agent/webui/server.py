@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 AGENT_DIR = os.path.dirname(HERE)
 PROJECT = os.path.dirname(AGENT_DIR)
 sys.path.insert(0, AGENT_DIR)
-import agent as xagent
+import agent as noleai
 import run_eval
 import report as xreport
 
@@ -65,7 +65,7 @@ def run():
             if ev.get("type") == "done":
                 LAST["trace_file"] = ev.get("trace_file")
         try:
-            xagent.solve(bench, url, config, backend, verbose=False, on_event=on_event)
+            noleai.solve(bench, url, config, backend, verbose=False, on_event=on_event)
         except Exception as e:
             q.put({"type": "error", "message": str(e)})
         finally:

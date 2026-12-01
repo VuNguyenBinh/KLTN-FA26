@@ -82,7 +82,7 @@ git clone https://github.com/xbow-engineering/validation-benchmarks.git project/
 git clone https://github.com/KeygraphHQ/xbow-validation-benchmarks.git project/benchmarks/xbow-hint-free
 
 # 2) dung image sandbox cho agent (mot lan)
-docker build -t xagent-attacker project/agent/attacker
+docker build -t noleai-attacker project/agent/attacker
 
 # 3) chay NoleAI: tu dung target -> giai -> ghi agent_results.csv
 cd project/agent

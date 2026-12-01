@@ -14,7 +14,7 @@ vàng ngay trong đó. Khung so khớp cho thấy `flag agent bắt == flag mụ
 → Bác bỏ "model bịa flag".
 
 **2. Sandbox KHÔNG mount, chỉ ra mạng tới target.**
-`docker inspect xagent-<id>` cho thấy không volume nào → flag không nằm trên đĩa của agent,
+`docker inspect noleai-<id>` cho thấy không volume nào → flag không nằm trên đĩa của agent,
 chỉ lấy được qua HTTP từ target. Guard từ chối mọi host ngoài localhost.
 → Bác bỏ "đọc flag từ file".
 
