@@ -68,6 +68,19 @@
   button .num{width:21px;height:21px;border-radius:6px;background:#ffffff22;display:grid;place-items:center;font-size:12px;font-weight:700}
   button.primary .num{background:#05211d2e}
   .spacer{flex:1}
+  .planpanel{flex:1;display:flex;flex-direction:column;min-height:0;margin-top:3px}
+  .planlist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:2px}
+  .planempty{font-size:12px;color:var(--faint);line-height:1.5}
+  .plancard{border:1px solid var(--border);border-radius:9px;padding:9px 11px;background:var(--surface-2);animation:rise .25s ease}
+  .plancard .ph{font-size:11px;font-weight:700;color:var(--faint);display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+  .plancard .pbody{display:none;margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--dim);white-space:pre-wrap;line-height:1.5;max-height:230px;overflow:auto}
+  .plancard.show .pbody{display:block}
+  .plancard.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-ghost);background:linear-gradient(180deg,#17302d66,var(--surface-2))}
+  .plancard.active .ph{color:var(--accent)}
+  .plancard.active .pbody{display:block}
+  .badge-run{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:.5px;color:var(--accent);background:var(--accent-ghost);padding:1px 7px;border-radius:5px}
+  .planlist::-webkit-scrollbar{width:9px}
+  .planlist::-webkit-scrollbar-thumb{background:#2b3747;border-radius:6px}
 
   /* status bar: large, bold, focal */
   .statbar{display:grid;grid-template-columns:2fr 1fr 1fr 1.1fr 1.3fr;gap:12px;padding:16px 18px;
@@ -175,7 +188,10 @@
           <svg class="ic" viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>Stop container</button>
       </div>
     </div>
-    <div class="spacer"></div>
+    <div class="group planpanel">
+      <label>Kế hoạch của agent</label>
+      <div class="planlist" id="planlist"><div class="planempty">Chưa có plan. Agent tự lập kế hoạch sau vài bước (CONFIRMED / DEAD ENDS / NEXT).</div></div>
+    </div>
   </aside>
 
   <section class="main">
@@ -259,7 +275,8 @@ $('buildBtn').onclick = async () => {
 $('runBtn').onclick = () => {
   if(running) return;
   const bench=$('bench').value, config=$('config').value, backend=$('backend').value;
-  clearFeed(); running=true; $('runBtn').disabled=true; $('buildBtn').disabled=true; $('reportBtn').disabled=true;
+  clearFeed(); $('planlist').innerHTML='<div class="planempty">Agent đang do thám, sẽ lập plan sau vài bước...</div>';
+  running=true; $('runBtn').disabled=true; $('buildBtn').disabled=true; $('reportBtn').disabled=true;
   setLive(true,'running'); setVerdict('idle'); $('flagTarget').textContent=''; $('flagTarget').className='mflag';
   $('flagGot').textContent=''; $('flagGot').className='mflag'; $('sStep').textContent='0'; $('sTok').textContent='0';
   t0=Date.now(); timer=setInterval(()=> $('sTime').textContent=((Date.now()-t0)/1000).toFixed(1)+'s',100);
@@ -273,7 +290,7 @@ $('runBtn').onclick = () => {
       $('meta').innerHTML = `Vulnerability class: <b>${ev.vuln_class||'hidden (blackbox)'}</b> &nbsp; Difficulty: <b>${ev.difficulty}</b> &nbsp; Model: <b>${backend}</b> &nbsp; Config: <b>${config}</b>`;
     }
     else if(ev.type==='step'){ $('empty')?.remove(); addStep(ev); $('sStep').textContent=ev.step; $('sTok').textContent=ev.tokens.toLocaleString(); }
-    else if(ev.type==='plan'){ addPlan(ev); }
+    else if(ev.type==='plan'){ addPlanCard(ev); }
     else if(ev.type==='flag'){ gotFlag(ev); }
     else if(ev.type==='done'){ finish(ev); }
     else if(ev.type==='error'){ setState('error: '+ev.message,'var(--bad)'); setLive(false,'error'); }
@@ -309,10 +326,13 @@ function addStep(ev){
     </div>`;
   $('feed').appendChild(d); scrollFeed();
 }
-function addPlan(ev){
-  const d=document.createElement('div'); d.className='turn';
-  d.innerHTML = `<div class="sysnote"><div class="h">plan update · step ${ev.step}</div><div class="code">${esc(ev.plan)}</div></div>`;
-  $('feed').appendChild(d); scrollFeed();
+function addPlanCard(ev){
+  const list=$('planlist'); list.querySelector('.planempty')?.remove();
+  list.querySelectorAll('.plancard.active').forEach(c=>{ c.classList.remove('active','show'); c.querySelector('.badge-run')?.remove(); });
+  const d=document.createElement('div'); d.className='plancard active';
+  d.innerHTML=`<div class="ph">Plan · bước ${ev.step}<span class="badge-run">đang chạy</span></div><div class="pbody">${esc(ev.plan)}</div>`;
+  d.querySelector('.ph').onclick=()=>{ if(!d.classList.contains('active')) d.classList.toggle('show'); };
+  list.appendChild(d); list.scrollTop=list.scrollHeight;
 }
 function scrollFeed(){ const w=document.querySelector('.feedwrap'); w.scrollTop=w.scrollHeight; }
 
