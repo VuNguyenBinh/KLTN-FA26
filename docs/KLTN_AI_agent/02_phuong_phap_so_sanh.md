@@ -137,6 +137,8 @@ Các con số dùng để so, cùng cách trình bày. **Không dùng thời gia
 | C4 | Nguyên nhân thất bại × lớp | kiểu thất bại × lớp | Tier 1 | Kiểu trượt nào chi phối ở lớp nào |
 | C5 | Người vs agent × lớp | ai giải được × từng lớp | Tier 1 + dữ liệu người | Hai bên bù trừ ở lớp nào (vùng hợp lực) |
 
+> Giải thích các thuật ngữ kỹ thuật (RCE, SQLi, XSS, SSTI, IDOR, deserialization...) ở `06_bang_tom_gon.md` phần Giải thích thuật ngữ.
+
 ## 8. Điều KHÔNG làm (nói thẳng với hội đồng)
 - Không so tỉ lệ thô "người X% vs AI Y%" trên hai tập bài khác nhau.
 - Không so thời gian người-vs-AI. Thời gian **chỉ** so trong-nội-bộ-agent (cấu hình vs

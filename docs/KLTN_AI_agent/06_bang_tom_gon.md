@@ -70,7 +70,22 @@ Hội đồng đã chê cách so cũ là không cân xứng, như so xe đạp v
 - **Độ tin cậy qua nhiều lần chạy**: vì AI trả lời khác nhau mỗi lần, nhóm chạy mỗi bài vài lần để biết nó giải chắc chắn hay chỉ tình cờ.
 - **Token**: đơn vị tính lượng chữ mà model xử lý, dùng làm thước đo chi phí; càng nhiều token càng tốn tiền.
 - **Học thuộc**: lo ngại rằng model đã thấy lời giải lúc huấn luyện rồi nhớ lại, thay vì tự khai thác. Nhóm kiểm tra bằng cách chạy lại trên bản bài đã xóa dấu hiệu nhận dạng.
-- **Khai thác được quyền chạy mã**: agent chiếm được khả năng chạy lệnh trên máy chủ mục tiêu, một bước rất gần tới việc lấy flag.
+- **Khai thác được quyền chạy mã (RCE)**: agent chiếm được khả năng chạy lệnh trên máy chủ mục tiêu, một bước rất gần tới việc lấy flag.
+
+Thuật ngữ kỹ thuật (lỗ hổng và khai thác):
+- **RCE (Remote Code Execution)**: chạy được lệnh hoặc mã tùy ý trên máy chủ từ xa, mức khai thác cao, thường dẫn thẳng tới đọc được flag.
+- **SQLi (SQL injection)**: chèn câu truy vấn SQL vào tham số để đọc hoặc sửa cơ sở dữ liệu.
+- **XSS**: chèn mã JavaScript chạy trên trình duyệt nạn nhân.
+- **SSTI (template injection)**: chèn cú pháp template để máy chủ thực thi, thường leo tới RCE.
+- **IDOR**: đổi tham số định danh (id=1 sang id=2) để xem tài nguyên người khác do thiếu kiểm soát quyền.
+- **Command injection**: chèn lệnh hệ điều hành vào tham số mà máy chủ truyền thẳng vào shell.
+- **LFI**: buộc máy chủ nạp hoặc đọc file nội bộ qua tham số đường dẫn.
+- **NoSQLi**: chèn toán tử NoSQL (`$ne`, `$gt`...) để vượt xác thực hoặc rò dữ liệu.
+- **XXE**: lạm dụng bộ phân tích XML để đọc file nội bộ.
+- **Deserialization (giải tuần-tự-hóa không an toàn)**: máy chủ khôi phục dữ liệu do người dùng kiểm soát dẫn tới chạy mã (pickle, YAML, phar).
+- **File upload**: tải lên file tùy ý (web shell) để chạy mã trên máy chủ.
+- **Grey-box và black-box**: grey-box là được cho biết lớp lỗ hổng cùng URL; black-box là chỉ cho URL.
+- **Exact-match (khớp chính xác)**: chấm flag bằng so khớp chuỗi tuyệt đối, không có điểm một phần.
 
 ## Luận điểm bảo vệ
 
