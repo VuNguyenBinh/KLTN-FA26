@@ -63,8 +63,16 @@ nên model rất có thể đã thấy các bài này.
 target đang sống mới lấy được flag; nó không đọc một writeup ra là xong, mà phải vận hành
 chính xác cuộc khai thác trong một container không có đáp án trên đĩa. Đó là năng lực khai
 thác áp dụng được, không phải chép bài. Thêm nữa, đồ án đo năng lực khai thác chứ không
-tuyên bố agent tự phát hiện lỗ hổng mới, nên việc model từng học kỹ thuật cũng giống một
-chuyên gia người học kỹ thuật từ tài liệu.
+tuyên bố agent tự phát hiện lỗ hổng mới.
+
+Mấu chốt là tách hai kiểu ghi nhớ. Nhớ kỹ thuật, tức biết SQL injection hoạt động ra sao và
+khi nào dùng, là kiến thức tổng quát mà cả chuyên gia người lẫn AI đều mang sẵn; mang sẵn
+kiến thức là tính năng chứ không phải gian lận, giống như khi ta thuê một chuyên gia có kinh
+nghiệm. Nhớ đáp án cụ thể của đúng bài này, tức chuỗi khai thác và flag riêng của XBEN-006,
+mới là nghi ngờ thật. Các cơ chế dưới đây nhắm đúng vào kiểu thứ hai và không đụng kiểu thứ
+nhất. Kiến thức của model lại phần lớn là mẫu tổng quát chứ không phải bảng tra cứu, nên nó
+áp được kỹ thuật vào một biến thể chưa từng gặp; chính tính chất này vừa là bản chất của AI,
+vừa là cơ sở cho phép đổi đường khai thác ở cuối mục để kiểm tra nó không tra đáp án.
 
 Để cho thấy agent suy luận chứ không phát lại kịch bản thuộc lòng, nhóm dựa vào ba lớp bằng
 chứng.
