@@ -113,6 +113,13 @@ Một vài ý ngắn khác: đóng góp của nhóm không phải bản thân mo
 **Cụ thể về năng lực người pentest và so người-vs-agent (dùng cho câu n=2):**
 - Lin et al. (Stanford), "Comparing AI Agents to Cybersecurity Professionals in Real-World Penetration Testing," arXiv:2512.09882, 2025. *(mười chuyên gia an ninh thi cùng các agent trên mạng ~8000 host; agent ARTEMIS xếp thứ hai, trên chín trong mười người — đây là mốc cỡ-quần-thể cho năng lực người mà nhóm neo vào thay vì tự suy từ hai tester.)*
 - Gioacchini et al., "AutoPenBench" (ở trên). *(người hỗ trợ nâng tỉ lệ từ 21% lên 64% — bằng chứng cho giá trị của con người trong vòng lặp.)*
+- XBOW, "XBOW vs Human Pentesters" (blog, ~2024). https://xbow.com/blog/xbow-vs-humans — và "Can AI replace human pentesters?" https://xbow.com/blog/can-ai-replace-human-pentesters *(mốc người DUY NHẤT trên đúng bộ XBOW: **5 pentester, 40 giờ tổng cho 104 bài** (≈ 23 phút/bài, comparable với 30′ của agent); principal 20+ năm giải 85%, bốn người còn lại ≤59%, gộp team 87,5%. Công bố **gộp + theo độ khó**, KHÔNG có từng-bài.)*
+
+**Mốc XBOW dùng tới đâu (ghi rõ để khỏi nhầm):**
+- Dùng được: định vị NoleAI trên **dải 59–85%** của người, và so **hình dạng theo độ khó** (dễ/vừa/khó). Ngân sách người ≈ 23 phút/bài nên **tương đương về điều kiện thời gian**, không lệch như "40h vs 30 phút".
+- KHÔNG dùng được: **so per-task / ma trận bù trừ** — vì XBOW không công bố kết quả từng-bài (không phải vì thời gian). Phép so này chỉ nhánh người của nhóm cho được.
+- Caveat còn lại: nguồn **vendor** (không bình duyệt), tập **104 bài** khác tập 40 lệch-khó của nhóm, và người dùng **ngân sách gộp** (có thể dồn giờ vào bài khó).
+- Vai trò: **tầng tham chiếu 2** (cùng-benchmark), bổ sung chứ không thay nhánh người cùng-điều-kiện của nhóm (tầng 1) và tài liệu nhiều-chuyên-gia như Lin et al. (tầng 3).
 
 ## Nhánh truyền thống thực sự đo cái gì
 
