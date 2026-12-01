@@ -110,6 +110,30 @@ mạnh nhất là đổi đường khai thác của vài bài đã giải, chẳ
 chèn, hoặc đổi bộ lọc cần vượt, rồi chạy lại. Nếu agent phải tự dò lại từ đầu mà vẫn giải,
 lập luận chống học thuộc thành gần như bất khả phản bác.
 
+## Kiểm chứng bằng mã nguồn
+
+Những bảo đảm trên không phải lời hứa suông. Mỗi cái neo vào một thiết kế cụ thể trong mã
+nguồn, giám khảo mở ra là kiểm được.
+
+**Ranh giới giữa bên biết flag và bên đi khai thác.** Harness dựng bài giữ flag thật và chỉ
+dùng nó để chấm; agent chỉ nhận URL. Trong `agent.py`, flag thật đọc qua `truth_for` và không
+bao giờ nằm trong prompt gửi cho model, nên model không thấy đáp án ở bất kỳ đâu trong ngữ
+cảnh. Container chạy mọi hành động không mount gì (`sandbox.py`), nên cũng không đọc được flag
+hay mã nguồn bài từ đĩa.
+
+**Hành động bị khóa vào đúng target.** Công cụ `http` ghép path của model vào một base URL cố
+định, và guard từ chối mọi host ngoài localhost (`sandbox.py`), nên model không nhắm được hệ
+thống khác.
+
+**Chống nhớ đáp án nằm ở khâu build.** Cờ `--random-flag` trong `build_target.py` sinh flag
+mới mỗi lần dựng, cờ `--fresh-each` trong `run_eval.py` dựng lại bài cho từng lượt, và agent
+luôn chấm theo flag vừa tiêm (`truth_for` đọc `targets.csv` theo URL). Ba thứ này khiến một
+flag thuộc lòng luôn sai.
+
+**Giới hạn trung thực.** Guard localhost chỉ áp cho công cụ `http`; một lệnh `bash` về lý
+thuyết vẫn ra internet được. Với flag thì vô hại, vì flag ngẫu nhiên chỉ tồn tại trong bản
+vừa dựng nên tra ngoài cũng vô dụng. Nếu muốn chặt hơn, chạy container với mạng hạn chế là đủ.
+
 ## Chốt cho hội đồng
 "Flag chỉ xuất hiện trong phản hồi thô của chính ứng dụng mục tiêu, trong một container
 không có quyền đọc đĩa; chúng em sinh flag ngẫu nhiên ngay trước mặt hội đồng rồi để agent
