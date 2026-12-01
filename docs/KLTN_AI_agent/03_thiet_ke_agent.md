@@ -14,15 +14,15 @@ Mỗi bước: harness gửi cho model trạng thái (system prompt + kế hoạ
 quan sát gần nhất); model trả về **đúng một hành động JSON** `{thought, tool, args}`;
 harness chạy hành động trong sandbox, ghi quan sát, lặp lại.
 
-- **Ngân sách:** 40 bước có-hành-động-thật, trần cứng 80 vòng tổng (chống lặp vô hạn khi
-  model trả JSON hỏng), 30 phút, 400k token — chạm cái nào trước thì dừng.
-- **Đếm bước công bằng:** vòng JSON hỏng / tool bị tắt / model từ chối **không** ăn vào
-  trần 40 bước (ghi nhãn `after_step` để phân tích), nên bài khó được dùng trọn 40 bước
-  hữu ích thay vì bị lãng phí vòng.
-- **Luật dừng khi bế tắc:** dừng sớm với `stop_reason="stuck"` khi gặp **3 bước bế tắc liên
-  tiếp**, trong đó một bước bế tắc = lặp lại hành động vừa thử (cùng công cụ + tham số) hoặc
-  kết quả rỗng/timeout. Phản hồi HTTP lỗi (404...) có nội dung nên không tính là bế tắc, tránh
-  báo nhầm lúc recon. Đây là tín hiệu "cạn nỗ lực" của agent, đối xứng với trần 60 phút của người.
+- **Ngân sách:** **không giới hạn số bước** — chỉ hai trần thật là **30 phút** và **400k
+  token**, chạm cái nào trước thì dừng (ngoài ra trần cứng 500 vòng tổng chỉ để chống lặp vô
+  hạn khi model trả JSON hỏng). Lý do bỏ trần bước: thực nghiệm trần-40 cho thấy bài khó bị cắt
+  ở ~16 phút / ~190k token (mới dùng hơn nửa quỹ thời gian + chưa tới nửa quỹ token) — tức trần
+  bước đang **bóp model trước khi nó kịp thử hết các hướng**. Bỏ trần bước để quỹ thời gian/token
+  là ràng buộc duy nhất, cho agent cơ hội khai thác đến cùng như người được trọn 30 phút.
+- **Đếm bước công bằng:** vòng JSON hỏng / tool bị tắt / model từ chối **không** tính là bước
+  có-hành-động-thật (ghi nhãn `after_step` để phân tích), nên `num_steps` phản ánh đúng số thao
+  tác thật mà agent đã thực hiện trong quỹ thời gian.
 - **Planner/bộ nhớ:** mỗi vài bước, **cùng model đó** được gọi thêm một lượt riêng (prompt
   khác, không phải model thứ hai) để viết lại kế hoạch gọn (CONFIRMED / DEAD ENDS / NEXT).
   Bản tóm tắt này nhét vào ngữ cảnh các lượt sau, giúp agent giữ mạch khi cửa sổ ngữ cảnh

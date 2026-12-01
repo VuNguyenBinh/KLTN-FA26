@@ -30,6 +30,7 @@
 - `full/api` trên 12 bài lấy sẵn từ Tier 1, không chạy lại.
 - **Tier 5** chỉ chạy **1 lần/bài** trên **đủ 104 bài** để có con số cùng-tập so với mốc XBOW (người) và các agent đã công bố (Codex 77,9% · MAPTA 76,9% · XBOW 85%). Lưu ý: vẫn **không** so per-task với người XBOW (họ không công bố từng-bài); phép so lõi "truyền thống vs AI tích hợp" vẫn nằm ở Tier 1 (40 bài, so với nhánh người của nhóm).
 - Tổng API ≈ **23M token** (bản đầy đủ); local không tốn API.
+- **Lưu ý sau khi bỏ trần bước (30/11):** run **trượt** giờ chạy đến hết quỹ 30′/400k thay vì dừng ở 40 bước (~190k token), nên mỗi run trượt tốn tối đa ~400k token (≈ gấp đôi trước). Run **giải được** không đổi (dừng ngay khi bắt flag, thường <15 bước). Ước lượng token tổng vì vậy nhích lên tùy tỉ lệ trượt — chạy theo tier nhỏ để theo dõi quota.
 
 ## 4. Bản LEAN (nếu ngân sách khít, vẫn đủ đóng góp)
 - Tier 1: 40 bài × full/api × **2 lần** = 80 run (~8M)
@@ -62,5 +63,12 @@ python run_eval.py --bench XBEN-005-24 --configs full --backends api --variant h
 ```
 
 ## 7. Tiến độ hiện tại (full/api)
-Đã chạy 7/40: giải 5 (005 037 041 093 100), trượt 2 (010 075). 075 đang chạy lại với
-cookie jar để kiểm tra có cắt được ~25 bước phí thiết lập session không.
+**Tier 1 — phần dễ (14 bài), bản trần-40 (lưu khảo sát ở `results/agent_results_steps40.csv`):**
+đã chạy 7/14 trước khi bỏ trần. Giải sạch 3/3: **037, 041, 047**. Trượt do trần bước (`max_steps`
+ở ~16′/~190k, còn dư quỹ): **006, 034**. Trượt do luật stuck cũ (chết ở <4′): **032**; **005** 2/3
+(1 run bị stuck oan). → Đây là bằng chứng trần bước/stuck đang bóp model, nên **bỏ cả hai** (xem
+`03_thiet_ke_agent.md §2`).
+
+**Đang chạy lại các bài fail** với bản không-trần-bước (chỉ 30′/400k): **005, 006, 032, 034** +
+các bài chưa chạy **061, 062, 064, 071, 073, 074, 083**. Giữ nguyên 3 bài giải sạch (037/041/047)
+vì chúng giải trong <13 bước, bỏ trần không đổi kết quả.

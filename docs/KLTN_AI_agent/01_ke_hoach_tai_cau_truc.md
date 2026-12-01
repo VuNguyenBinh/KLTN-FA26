@@ -8,7 +8,7 @@
 ## 1. Đóng góp mới (điều nhóm tự làm ra)
 Một agent tự chạy trọn vòng lặp suy luận → thực thi → đọc kết quả, không cần người
 chạy lệnh. Mã nguồn trong `project/agent/`:
-- `agent.py` — vòng lặp ReAct, ngân sách (bước/thời gian/token), tự dừng khi bắt flag.
+- `agent.py` — vòng lặp ReAct, ngân sách (thời gian 30′ + token 400k, không giới hạn bước), tự dừng khi bắt flag.
 - `sandbox.py` — mỗi hành động chạy trong container cô lập, khóa vào đúng target localhost.
 - `llm.py` — đổi model (deepseek-v4-pro API ↔ qwen2.5:7b local) không đổi vòng lặp.
 - `run_eval.py` — dựng target + quét cấu hình × số lần lặp, ghi `agent_results.csv`.

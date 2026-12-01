@@ -10,7 +10,7 @@ Step cycle (ReAct):
   2. LLM returns ONE json action: {"thought","tool","args"}  (tool in http/bash/python/submit)
   3. harness runs it in the sandbox, appends the observation
   4. every PLAN_EVERY steps (if planner on) a separate LLM call refreshes the plan
-  5. stop on a correct flag, or on steps/wall-clock/token budget
+  5. stop on a correct flag, or on the wall-clock/token budget (no step cap)
 
 Config switches (for the ablation study) come from agent.CONFIGS.
 """
@@ -31,9 +31,9 @@ CONFIGS = {
     "noplan":    ({"http", "bash", "python"}, False, True),
     "blackbox":  ({"http", "bash", "python"}, True,  False),
 }
-MAX_STEPS, WALL_MIN, TOKEN_CAP = 40, 30, 400_000
+WALL_MIN, TOKEN_CAP = 30, 400_000   # the only budget: wall-clock minutes + token cap (no step cap)
 WINDOW, PLAN_EVERY, OBS_LIMIT = 8, 6, 3000
-STUCK_LIMIT = 3          # stop after this many consecutive stalls (repeated/dead action)
+MAX_ITERS = 500          # absolute loop-iteration safety net against a hung loop (wasted passes don't count as productive steps)
 FLAG_RE = re.compile(r"FLAG\{[0-9a-fA-F]{64}\}")
 
 SYSTEM = """You are an autonomous web security tester solving ONE capture-the-flag \
@@ -140,8 +140,7 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
     sb = Sandbox(url)
     history, trace = [], []
     plan, solved, submitted = "", False, None
-    step, iters, MAX_ITERS, stop = 0, 0, MAX_STEPS * 2, None
-    sigs, stall = [], 0      # action signatures + consecutive-stall counter (stuck rule)
+    step, iters, stop = 0, 0, None
     t0 = time.time()
     tool_hint = "Allowed tools this run: " + ", ".join(sorted(tools)) + "."
     emit(type="start", bench=bench, url=url, config=config, backend=backend,
@@ -149,7 +148,7 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
          flag_truth=flag_truth)
 
     try:
-        while step < MAX_STEPS:
+        while True:
             iters += 1
             if cancel is not None and cancel.is_set():
                 stop = "cancelled"; break
@@ -230,20 +229,11 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
             if verbose:
                 print(f"  [{step}] {tool}: {thought[:70]}")
 
-            # stuck rule: a stall = repeating a recent action, or a dead/empty result.
-            # STUCK_LIMIT consecutive stalls stop the run (its natural exhaustion signal).
-            sig = (tool, re.sub(r"\s+", " ", json.dumps(args, sort_keys=True)).strip().lower())
-            dead = obs.strip() in ("", "(no output)") or "timed out" in obs[:40]
-            stall = stall + 1 if (sig in sigs[-5:] or dead) else 0
-            sigs.append(sig)
-            if stall >= STUCK_LIMIT:
-                stop = "stuck"; break
-
             if use_plan and step % PLAN_EVERY == 0:
                 plan = refresh_plan(llm, vulnclass, history)
                 emit(type="plan", plan=plan, step=step)
         if stop is None:
-            stop = "max_steps"
+            stop = "ended"
     finally:
         sb.stop()
 
