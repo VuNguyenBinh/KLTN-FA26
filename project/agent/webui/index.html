@@ -408,9 +408,12 @@ $('reportBtn').onclick = async () => {
   b.innerHTML=orig; b.disabled=false;
 };
 $('downBtn').onclick = async () => {
+  if(running){ try{es?.close();}catch(e){} running=false; clearInterval(timer);
+    document.querySelector('.hacker').classList.remove('working'); $('reportBtn').disabled=false; }
+  setState('stopping…','var(--warn)'); setLive(false,'idle');
   await fetch('/api/teardown',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bench:$('bench').value})});
-  setState('stopped','var(--faint)'); setLive(false,'idle'); $('sUrl').textContent='';
-  $('runBtn').disabled=true; $('downBtn').disabled=true;
+  setState('stopped','var(--faint)'); $('sUrl').textContent='';
+  $('runBtn').disabled=true; $('downBtn').disabled=true; $('buildBtn').disabled=false;
 };
 </script>
 </body>

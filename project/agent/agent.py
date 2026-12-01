@@ -125,7 +125,7 @@ def refresh_plan(llm, vulnclass, history):
     return txt or ""
 
 
-def solve(bench, url, config="full", backend="api", verbose=True, on_event=None):
+def solve(bench, url, config="full", backend="api", verbose=True, on_event=None, cancel=None):
     def emit(**ev):
         if on_event:
             try: on_event(ev)
@@ -151,6 +151,8 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None)
     try:
         while step < MAX_STEPS:
             iters += 1
+            if cancel is not None and cancel.is_set():
+                stop = "cancelled"; break
             if iters > MAX_ITERS:
                 stop = "stalled_unparsable"; break
             if time.time() - t0 > WALL_MIN * 60:

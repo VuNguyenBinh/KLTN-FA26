@@ -23,6 +23,7 @@ import report as xreport
 SAMPLE = os.path.join(PROJECT, "benchmarks", "sample.csv")
 app = Flask(__name__, static_folder=HERE, static_url_path="")
 LAST = {"trace_file": None}
+CURRENT = {"cancel": None}   # cancel Event of the run in progress, for /api/stop
 
 
 @app.route("/")
@@ -58,6 +59,8 @@ def run():
     config = request.args.get("config", "full")
     backend = request.args.get("backend", "api")
     q = queue.Queue()
+    cancel = threading.Event()
+    CURRENT["cancel"] = cancel
 
     def worker():
         def on_event(ev):
@@ -65,10 +68,11 @@ def run():
             if ev.get("type") == "done":
                 LAST["trace_file"] = ev.get("trace_file")
         try:
-            noleai.solve(bench, url, config, backend, verbose=False, on_event=on_event)
+            noleai.solve(bench, url, config, backend, verbose=False, on_event=on_event, cancel=cancel)
         except Exception as e:
             q.put({"type": "error", "message": str(e)})
         finally:
+            CURRENT["cancel"] = None
             q.put({"type": "_end"})
 
     threading.Thread(target=worker, daemon=True).start()
@@ -104,8 +108,19 @@ def report_file():
     return send_file(os.path.join(d, name), as_attachment=True)
 
 
+@app.route("/api/stop", methods=["POST"])
+def stop_run():
+    c = CURRENT.get("cancel")
+    if c is not None:
+        c.set()
+    return jsonify({"ok": True, "stopping": c is not None})
+
+
 @app.route("/api/teardown", methods=["POST"])
 def teardown():
+    c = CURRENT.get("cancel")       # also abort a running agent, not just the target
+    if c is not None:
+        c.set()
     bench = request.json["bench"]
     run_eval.teardown(bench, request.json.get("variant", "original"))
     return jsonify({"ok": True})
