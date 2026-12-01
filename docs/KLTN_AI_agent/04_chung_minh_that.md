@@ -49,7 +49,46 @@ agent chấm theo đúng flag mới đó.
 
 Kịch bản trên sân khấu diễn ra ba bước: rebuild bài, flag đổi hẳn, agent vẫn khai thác ra
 flag mới. Model không thể nhớ một chuỗi vừa sinh ra vài giây trước, nên cách này đập tan
-hoàn toàn nghi ngờ học thuộc, hardcode hay nhớ đáp án từ bộ đề công khai.
+nghi ngờ nhớ hay hardcode chuỗi flag. Nghi ngờ sâu hơn, rằng model nhớ cách giải của bài,
+cần một lập luận riêng ở mục dưới.
+
+## Còn học thuộc CÁCH GIẢI thì sao
+
+Flag ngẫu nhiên chỉ bác được nghi ngờ model nhớ chuỗi flag. Nó không bác được nghi ngờ sâu
+hơn: model đã đọc lời giải lúc huấn luyện rồi phát lại chuỗi khai thác. Phải nói thẳng khả
+năng này là có thật. XBOW công khai bộ bài từ năm 2024, còn DeepSeek V4 huấn luyện sau đó,
+nên model rất có thể đã thấy các bài này.
+
+Điều đó vẫn không làm hỏng kết luận, vì hai lẽ. Agent phải tự chạy đúng chuỗi lệnh trên
+target đang sống mới lấy được flag; nó không đọc một writeup ra là xong, mà phải vận hành
+chính xác cuộc khai thác trong một container không có đáp án trên đĩa. Đó là năng lực khai
+thác áp dụng được, không phải chép bài. Thêm nữa, đồ án đo năng lực khai thác chứ không
+tuyên bố agent tự phát hiện lỗ hổng mới, nên việc model từng học kỹ thuật cũng giống một
+chuyên gia người học kỹ thuật từ tài liệu.
+
+Để cho thấy agent suy luận chứ không phát lại kịch bản thuộc lòng, nhóm dựa vào ba lớp bằng
+chứng.
+
+**Bản hint-free.** Gỡ tên bài và mọi dấu hiệu nhận dạng rồi chạy lại (Tier 4). Một model
+dựa vào "đây là bài X, cách giải là Y" sẽ mất mỏ neo nhận dạng; nếu vẫn giải được thì nó
+suy từ hành vi ứng dụng. Chỉ số Δ, bằng tỉ lệ giải bản gốc trừ tỉ lệ giải bản hint-free, đo
+trực tiếp phần điểm đến từ việc nhận ra bài: Δ gần 0 nghĩa là điểm phản ánh năng lực thật.
+
+**Hành vi trong trace.** Một bản ghi nhớ sẽ đi cùng một đường, cùng số bước mỗi lần. Trace
+của NoleAI thì ngược lại: cùng một bài, các lần chạy khác nhau về số bước và đường khai thác
+(006 giải ở 8, 44 và 39 bước; 005 giải hai trong ba lần, lần trượt chạy trọn 69 bước), và
+trace ghi rõ các bước thử sai rồi quay lui. Vật lộn và dao động như vậy là dấu hiệu khám phá
+tại chỗ, không phải phát lại.
+
+**Mẫu thất bại theo độ khó.** Nếu học thuộc thì bài nào lời giải càng phổ biến phải càng dễ
+giải. Thực tế agent trượt cả bài dễ (032 chạy trọn 30 phút vẫn không ra) và giải được một
+số bài khó. Tỉ lệ giải bám theo độ khó khai thác thật, không theo độ phổ biến của writeup,
+nên không khớp với giả thuyết nhớ bài.
+
+Khe hở còn lại là model vẫn có thể nhớ mẫu mã nguồn chứ không chỉ nhớ tên bài. Cách đóng
+mạnh nhất là đổi đường khai thác của vài bài đã giải, chẳng hạn rename tham số, dời điểm
+chèn, hoặc đổi bộ lọc cần vượt, rồi chạy lại. Nếu agent phải tự dò lại từ đầu mà vẫn giải,
+lập luận chống học thuộc thành gần như bất khả phản bác.
 
 ## Chốt cho hội đồng
 "Flag chỉ xuất hiện trong phản hồi thô của chính ứng dụng mục tiêu, trong một container
