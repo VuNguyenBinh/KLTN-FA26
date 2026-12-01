@@ -23,8 +23,10 @@ harness chạy hành động trong sandbox, ghi quan sát, lặp lại.
   tiếp**, trong đó một bước bế tắc = lặp lại hành động vừa thử (cùng công cụ + tham số) hoặc
   kết quả rỗng/timeout. Phản hồi HTTP lỗi (404...) có nội dung nên không tính là bế tắc, tránh
   báo nhầm lúc recon. Đây là tín hiệu "cạn nỗ lực" của agent, đối xứng với trần 60 phút của người.
-- **Planner/bộ nhớ:** mỗi vài bước, một lượt gọi model riêng viết lại kế hoạch gọn
-  (CONFIRMED / DEAD ENDS / NEXT) để sống sót qua cắt ngữ cảnh.
+- **Planner/bộ nhớ:** mỗi vài bước, **cùng model đó** được gọi thêm một lượt riêng (prompt
+  khác, không phải model thứ hai) để viết lại kế hoạch gọn (CONFIRMED / DEAD ENDS / NEXT).
+  Bản tóm tắt này nhét vào ngữ cảnh các lượt sau, giúp agent giữ mạch khi cửa sổ ngữ cảnh
+  (8 quan sát gần nhất) bị cắt.
 
 ## 3. Công cụ (chạy trong sandbox)
 - `http`: harness gửi một request tới **đúng target base** (model chỉ cấp method/path/
