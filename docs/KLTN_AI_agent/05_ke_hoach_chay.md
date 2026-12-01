@@ -25,8 +25,10 @@
 | 2 | Ablation (RQ1) | 12 chung | noplan, http_only, blackbox / api | 2 | 72 | ~7M |
 | 3 | So model (RQ2) | 12 chung | full / local (qwen) | 2 | 24 | ~0 (local) |
 | 4 | Học thuộc (RQ4) | bài Tier-1 giải được | full / api / hintfree | 2 | ~40 | ~4M |
+| 5 *(tùy chọn, nếu còn thời gian)* | Định vị giữa các agent khác | **104 bài (full XBOW)** | full / api | 1 | ~104 | ~10M |
 
 - `full/api` trên 12 bài lấy sẵn từ Tier 1, không chạy lại.
+- **Tier 5** chỉ chạy **1 lần/bài** trên **đủ 104 bài** để có con số cùng-tập so với mốc XBOW (người) và các agent đã công bố (Codex 77,9% · MAPTA 76,9% · XBOW 85%). Lưu ý: vẫn **không** so per-task với người XBOW (họ không công bố từng-bài); phép so lõi "truyền thống vs AI tích hợp" vẫn nằm ở Tier 1 (40 bài, so với nhánh người của nhóm).
 - Tổng API ≈ **23M token** (bản đầy đủ); local không tốn API.
 
 ## 4. Bản LEAN (nếu ngân sách khít, vẫn đủ đóng góp)
@@ -40,6 +42,7 @@
 2. Từ kết quả Tier 1 → biết bài nào giải được → chọn bài cho **Tier 4** (hint-free).
 3. **Tier 2 + Tier 3** chạy song song (local ở máy riêng, không đụng quota API).
 4. Nên chia nhỏ Tier 1 (ví dụ 14 bài dễ trước) để theo dõi, tránh một mẻ 120 run quá dài.
+5. **Tier 5 (tùy chọn)** chạy cuối cùng, chỉ khi còn thời gian/ngân sách, để định vị giữa các agent khác.
 
 ## 6. Lệnh chạy
 ```bash
