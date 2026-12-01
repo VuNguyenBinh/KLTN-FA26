@@ -1,10 +1,10 @@
-# Thiết kế XAgent và console demo
+# Thiết kế NoleAI và console demo
 
 > Mô tả kiến trúc agent tự động nhóm tự xây (đóng góp chính sau phản biện) và giao diện
 > demo trực quan dùng khi bảo vệ. Mã nguồn: `project/agent/`.
 
 ## 1. Tổng quan
-XAgent chạy trọn vòng lặp **suy luận → thực thi → đọc kết quả** cho tới khi bắt được flag
+NoleAI chạy trọn vòng lặp **suy luận → thực thi → đọc kết quả** cho tới khi bắt được flag
 hoặc hết ngân sách, **không cần người vận hành**. Đây là điểm thay cho chế độ trợ lý cũ
 (PentestGPT hỏi-đáp): toàn bộ quyết định và hành động do agent tự sinh, harness chỉ chạy
 lệnh trong sandbox và nạp kết quả lại.

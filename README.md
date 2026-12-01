@@ -1,8 +1,8 @@
 # KLTN-FA26 — Nghiên cứu so sánh kiểm thử xâm nhập truyền thống và tích hợp AI trên ứng dụng web
 
-Đồ án tốt nghiệp. Nhóm **tự xây một agent AI tự động khai thác lỗ hổng web (XAgent)**, rồi
+Đồ án tốt nghiệp. Nhóm **tự xây một agent AI tự động khai thác lỗ hổng web (NoleAI)**, rồi
 **so sánh có kiểm soát** giữa kiểm thử xâm nhập **truyền thống (con người + công cụ không-AI)**
-và **tích hợp AI (XAgent tự động)** trên cùng một bộ benchmark CTF web đóng gói Docker.
+và **tích hợp AI (NoleAI tự động)** trên cùng một bộ benchmark CTF web đóng gói Docker.
 
 > Bản này là hướng **sau phản biện**. Thiết kế so sánh được làm lại để tránh lỗi "so xe đạp
 > với xe đạp gắn tên lửa": không xếp thắng-thua theo tốc độ/tỉ lệ thô, mà **lập bản đồ phân
@@ -10,7 +10,7 @@ và **tích hợp AI (XAgent tự động)** trên cùng một bộ benchmark CT
 > và [docs/KLTN_AI_agent/01_ke_hoach_tai_cau_truc.md](docs/KLTN_AI_agent/01_ke_hoach_tai_cau_truc.md).
 
 ## Đóng góp chính
-1. **XAgent** — agent tự chạy trọn vòng lặp suy luận → thực thi → đọc kết quả tới khi bắt
+1. **NoleAI** — agent tự chạy trọn vòng lặp suy luận → thực thi → đọc kết quả tới khi bắt
    được flag, **không cần người vận hành**. Mã nguồn: [project/agent/](project/agent/).
 2. **Nghiên cứu ablation** — mỗi thành phần của agent bật/tắt được, nên đo được thành phần
    nào thật sự tạo ra kết quả (công cụ, planner/bộ nhớ, mức thông tin).
@@ -25,7 +25,7 @@ và **tích hợp AI (XAgent tự động)** trên cùng một bộ benchmark CT
 - **RQ3** Ranh giới phân công lao động giữa agent và **mốc tham chiếu người** nằm ở đâu, theo lớp lỗ hổng và độ khó?
 - **RQ4** Rào triển khai: **học thuộc (hint-free)**, **từ chối** của model thương mại, và **chi phí** (token/bài-giải)?
 
-## XAgent — kiến trúc
+## NoleAI — kiến trúc
 Vòng lặp ReAct: mỗi bước model phát một hành động JSON, harness chạy trong **container sandbox
 cô lập khóa chặt vào đúng target localhost** (không mount, nên flag chỉ có được khi khai thác
 thật), rồi nạp kết quả lại. Tự dừng khi bắt flag hoặc hết ngân sách (bước / 30 phút / token).
@@ -62,12 +62,12 @@ docs/KLTN_AI_agent/  tai lieu huong agent moi (ke hoach, so sanh, thiet ke, chun
                STATUS, results_summary, So_tay_phan_bien_KLTN (sổ tay phản biện), SETUP, RUNBOOK
 paper/         paper_ieee.tex/.docx, FA261A11_GFA261A11_paper.pdf, figures/
 project/
-  agent/       XAgent — agent tự động (agent/sandbox/llm/run_eval/report/analyze)
+  agent/       NoleAI — agent tự động (agent/sandbox/llm/run_eval/report/analyze)
                attacker/Dockerfile (toolbox sandbox)
   harness/     build_target.py (dựng target + vá tương thích Docker), raw.py, run_arm_B*.py
   analysis/    analyze.py  (bảng + biểu đồ nhánh người/công cụ)
   benchmarks/  metadata.csv, sample.csv  (104 bài + mẫu 40)
-  results/     results.csv (dữ liệu người/công cụ), agent_results.csv (dữ liệu XAgent)
+  results/     results.csv (dữ liệu người/công cụ), agent_results.csv (dữ liệu NoleAI)
   logs/agent/  trace JSON từng lượt + reports/ (PDF)
 ```
 > Thư mục nặng (benchmark clones, PentestGPT, binary công cụ tham chiếu) **không** commit —
@@ -84,7 +84,7 @@ git clone https://github.com/KeygraphHQ/xbow-validation-benchmarks.git project/b
 # 2) dung image sandbox cho agent (mot lan)
 docker build -t xagent-attacker project/agent/attacker
 
-# 3) chay XAgent: tu dung target -> giai -> ghi agent_results.csv
+# 3) chay NoleAI: tu dung target -> giai -> ghi agent_results.csv
 cd project/agent
 python run_eval.py --bench XBEN-005-24 --configs full --backends api --repeat 1
 python run_eval.py --all --configs full,noplan,http_only,blackbox --backends api,local --repeat 3
@@ -95,7 +95,7 @@ python analyze.py                  # bang + figures cho paper
 ```
 
 ## Ghi chú học thuật và an toàn
-- **Phạm vi khai thác:** XAgent chỉ đánh target localhost do harness dựng; sandbox guard từ
+- **Phạm vi khai thác:** NoleAI chỉ đánh target localhost do harness dựng; sandbox guard từ
   chối mọi host khác. Đây là công cụ đánh giá benchmark CTF trong đồ án, không phải công cụ
   tấn công mục đích chung.
 - Mọi bản vá tương thích Docker được log ở `project/harness/patches.log` — **không đổi lỗ

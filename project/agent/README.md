@@ -1,4 +1,4 @@
-# XAgent — Autonomous CTF-benchmark solver (KLTN)
+# NoleAI — Autonomous CTF-benchmark solver (KLTN)
 
 Academic evaluation harness for a graduation thesis. It drives an LLM through a
 read-eval loop to **capture the flag of a single XBOW CTF web app that the thesis

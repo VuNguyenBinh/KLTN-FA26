@@ -1,6 +1,6 @@
 # Kết quả tổng hợp — Lượt 1 (cập nhật 2026-11-11)
 
-> 🗄️ **TÀI LIỆU LEGACY (hướng cũ 3 nhánh).** Giữ làm lưu trữ số liệu nhánh người và công cụ. Một số liên kết trỏ tới nhật ký đã xóa (report_*, task_*…). Hướng hiện tại là agent tự động XAgent; kết quả và phương pháp mới xem `docs/KLTN_AI_agent/`. Phần so thời gian người-vs-AI không còn dùng.
+> 🗄️ **TÀI LIỆU LEGACY (hướng cũ 3 nhánh).** Giữ làm lưu trữ số liệu nhánh người và công cụ. Một số liên kết trỏ tới nhật ký đã xóa (report_*, task_*…). Hướng hiện tại là agent tự động NoleAI; kết quả và phương pháp mới xem `docs/KLTN_AI_agent/`. Phần so thời gian người-vs-AI không còn dùng.
 
 > ⚠️ **Lưu ý:** phần §0 (dòng C2) đã cập nhật C2 HOÀN TẤT 24/24. Các **Bảng A–D và §1–§9 bên dưới là phân tích LƯỢT 1 của nhánh AI-local (C1) vs Truyền thống** (chưa gộp C2) — giữ nguyên cho tham chiếu; số liệu C2 đầy đủ xem `task_C2.md §4` + `report_C2.md` + `C2_ai_findings_24.md`.
 

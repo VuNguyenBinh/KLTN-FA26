@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aggregate analysis for the XAgent study -> tables + figures for the paper.
+"""Aggregate analysis for the NoleAI study -> tables + figures for the paper.
 
 Reads results/agent_results.csv (one row per run) and produces:
   * ablation table: solve rate per config (full/http_only/noplan/blackbox)

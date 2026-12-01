@@ -3,7 +3,7 @@
 > Tài liệu chuẩn cho mục "So sánh" của đồ án **"Nghiên cứu so sánh kiểm thử xâm nhập
 > truyền thống và tích hợp AI trên ứng dụng web"**. Trả lời hai nhận xét của hội đồng:
 > (1) so sánh kiểu cũ như "xe đạp vs xe đạp gắn tên lửa" — không đóng góp; (2) hai
-> tester chưa đại diện cho nhánh truyền thống. Đối tượng so: **XAgent (agent tự động
+> tester chưa đại diện cho nhánh truyền thống. Đối tượng so: **NoleAI (agent tự động
 > nhóm tự xây) vs nhánh người**.
 
 ---

@@ -1,4 +1,4 @@
-# Attacker toolbox for XAgent. The agent runs every shell/python action inside this
+# Attacker toolbox for NoleAI. The agent runs every shell/python action inside this
 # container. It has NO mounts: the agent cannot read benchmark sources, metadata or flags
 # from disk, so a flag can only come from exploiting the live target over the network.
 FROM python:3.12-slim-bookworm

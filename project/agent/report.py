@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-run report generator for XAgent.
+"""Per-run report generator for NoleAI.
 
 Turns one trace JSON (written by agent.solve) into a readable report with:
   * header: target, class, difficulty, model, config, outcome, budget used
@@ -41,7 +41,7 @@ Step log:
 def to_markdown(data, analysis):
     r, trace = data["result"], data["trace"]
     L = []
-    L.append(f"# XAgent run report — {r['benchmark_id']}\n")
+    L.append(f"# NoleAI run report — {r['benchmark_id']}\n")
     L.append("| field | value |")
     L.append("|---|---|")
     for k in ["benchmark_id", "vuln_class", "difficulty", "config", "backend",

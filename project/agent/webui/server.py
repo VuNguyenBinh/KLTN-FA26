@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Demo web UI for XAgent.
+"""Demo web UI for NoleAI.
 
 A small Flask server that lets you, from the browser:
   * pick a benchmark, build its Docker target (shows the localhost URL)

@@ -1,8 +1,8 @@
-# Kế hoạch tái cấu trúc đồ án quanh XAgent (bản sửa sau phản biện)
+# Kế hoạch tái cấu trúc đồ án quanh NoleAI (bản sửa sau phản biện)
 
 > Trả lời trực tiếp hai nhận xét của hội đồng: (1) phép so sánh hiện tại không tương
 > xứng và ít đóng góp; (2) dùng PentestGPT như hỏi-đáp nên nhóm không tự làm ra gì.
-> Hướng sửa: **nhóm tự xây một AI agent tự động khai thác CTF (XAgent), và agent trở
+> Hướng sửa: **nhóm tự xây một AI agent tự động khai thác CTF (NoleAI), và agent trở
 > thành đối tượng nghiên cứu**; các phép so sánh xoay quanh nó, cắt chéo nhiều chiều.
 
 ## 1. Đóng góp mới (điều nhóm tự làm ra)
@@ -32,7 +32,7 @@ Mỗi thành phần bật/tắt được, nên có thể chứng minh nó thật
 1. **Ablation** `full` vs `noplan`/`http_only`/`blackbox` — thành phần nào quan trọng. *(lõi)*
 2. **Model** `api` vs `local` trên cùng `full`, đủ 40 bài — tác động model, đo sạch.
 3. **Mức thông tin** grey-box vs black-box — agent tự chủ tới đâu.
-4. **Chế độ** XAgent tự động vs PentestGPT trợ lý (dữ liệu C1/C2 cũ) — giá trị tự động hoá.
+4. **Chế độ** NoleAI tự động vs PentestGPT trợ lý (dữ liệu C1/C2 cũ) — giá trị tự động hoá.
 5. **Theo lớp lỗ hổng / độ khó** — vùng mạnh yếu, so với mốc người + công cụ (năng lực, KHÔNG so thời gian).
 6. **Học thuộc** bản gốc vs hint-free trên agent — pipeline đã có sẵn.
 
@@ -52,7 +52,7 @@ và so sánh model trên benchmark XBOW."*
 ## 6. Khung bài báo mới
 1. Giới thiệu — khoảng trống: agent tự động vs trợ lý, và thiếu ablation.
 2. Liên quan — PentestGPT, AutoPenBench, HackSynth, CVE-Bench (giữ nguyên).
-3. **Thiết kế XAgent** — kiến trúc, công cụ, ngân sách, an toàn phạm vi. *(mới, trọng tâm)*
+3. **Thiết kế NoleAI** — kiến trúc, công cụ, ngân sách, an toàn phạm vi. *(mới, trọng tâm)*
 4. Thiết lập thí nghiệm — 40 bài, 4 cấu hình, 2 model, 3 lần, chấm exact-match.
 5. Kết quả — ablation, model, độ khó, lớp lỗ hổng, pass@k, chi phí, nguyên nhân lỗi.
 6. So sánh với trợ lý (C1/C2 cũ) và mốc người/công cụ.
@@ -60,7 +60,7 @@ và so sánh model trên benchmark XBOW."*
 8. Giới hạn + Kết luận.
 
 ## 7. Lộ trình (dưới 2 tuần)
-- Ngày 1–2: hoàn thiện + gỡ lỗi XAgent, chạy thử vài bài mỗi độ khó. *(đang làm)*
+- Ngày 1–2: hoàn thiện + gỡ lỗi NoleAI, chạy thử vài bài mỗi độ khó. *(đang làm)*
 - Ngày 3–6: chạy `full/api` đủ 40×3; song song `noplan`/`http_only` trên tập con.
 - Ngày 7–9: chạy `blackbox` + `local` (qwen) trên tập con; sinh bảng/biểu đồ.
 - Ngày 10–12: viết lại Mục 3–6 bài báo; cập nhật slide + kịch bản.

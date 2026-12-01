@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Model abstraction for XAgent.
+"""Model abstraction for NoleAI.
 
 One class, two backends, selected by name:
   * "api"   -> deepseek-v4-pro through the APIVN gateway (reads DEEPSEEK_* from

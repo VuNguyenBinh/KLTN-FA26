@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XAgent solve loop.
+"""NoleAI solve loop.
 
 One call to solve() = the agent attempts one already-running XBOW target until it
 reads the flag or spends its budget. The loop is deliberately small so the thesis

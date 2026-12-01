@@ -1,4 +1,4 @@
-# Kế hoạch chạy nhánh AI (XAgent)
+# Kế hoạch chạy nhánh AI (NoleAI)
 
 > Bài nào chạy, phương pháp nào chạy, thứ tự ra sao. Ánh xạ các tier sang RQ.
 

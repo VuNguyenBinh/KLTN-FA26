@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluation driver for XAgent.
+"""Evaluation driver for NoleAI.
 
 Builds each target with the existing thesis harness, then runs the requested
 configs x repeats and appends one row per run to results/agent_results.csv.

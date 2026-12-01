@@ -1,6 +1,6 @@
 # STATUS — Trung tâm điều phối (cập nhật 2026-11-11)
 
-> 🗄️ **TÀI LIỆU LEGACY (hướng cũ 3 nhánh người vs PentestGPT-trợ lý).** Giữ lại làm lưu trữ số liệu nhánh người và công cụ. Một số liên kết bên dưới trỏ tới nhật ký đã xóa (report_*, task_*, arm_C_protocol…). Hướng hiện tại là agent tự động XAgent; điều phối và kế hoạch mới xem `docs/KLTN_AI_agent/`. Phần so thời gian người-vs-AI trong file này không còn dùng.
+> 🗄️ **TÀI LIỆU LEGACY (hướng cũ 3 nhánh người vs PentestGPT-trợ lý).** Giữ lại làm lưu trữ số liệu nhánh người và công cụ. Một số liên kết bên dưới trỏ tới nhật ký đã xóa (report_*, task_*, arm_C_protocol…). Hướng hiện tại là agent tự động NoleAI; điều phối và kế hoạch mới xem `docs/KLTN_AI_agent/`. Phần so thời gian người-vs-AI trong file này không còn dùng.
 
 > **File này là nguồn sự thật dùng chung.** Bộ nhớ của Claude là **cục bộ từng máy** — Claude trên thiết bị khác KHÔNG có nó. Vì vậy mọi ngữ cảnh + ràng buộc + cách tiếp tục được ghi ở đây và trên GitHub (`VuNguyenBinh/KLTN-FA26`). **Claude trên MỌI thiết bị đọc file này + `task_C1.md` + `report_A.md` trước khi làm.**
 

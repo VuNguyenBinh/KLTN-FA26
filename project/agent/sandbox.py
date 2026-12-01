@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execution sandbox for XAgent.
+"""Execution sandbox for NoleAI.
 
 Every agent action runs inside one disposable attacker container (built from
 agent/attacker/Dockerfile) that has no volume mounts. Three action kinds:

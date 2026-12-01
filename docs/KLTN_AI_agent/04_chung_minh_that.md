@@ -1,4 +1,4 @@
-# Chứng minh XAgent thực sự pentest (không dàn dựng)
+# Chứng minh NoleAI thực sự pentest (không dàn dựng)
 
 > Luận điểm và quy trình để phản bác nghi ngờ "agent chỉ tạo ra để lừa hội đồng". Mỗi
 > cách ghi rõ **nó đập tan nghi ngờ nào**. Sắp mạnh nhất trước.
