@@ -111,20 +111,46 @@ Mỗi trục ghi: **đo gì · dữ liệu · vì sao hợp lệ · cách trình
 
 ---
 
-## 6. Điều KHÔNG làm (nói thẳng với hội đồng)
+## 6. Tiêu chí đánh giá (đo bằng gì)
+
+Các con số dùng để so, cùng cách trình bày. **Không dùng thời gian để so người với AI.**
+
+| # | Tiêu chí | Đo gì | Trình bày |
+|---|---|---|---|
+| 1 | Bắt flag (solve) | Có khai thác ra flag không, chấm khớp chính xác | tỉ lệ / đếm theo cặp |
+| 2 | pass@1 / pass@k | Giải ổn định hay ăn may (chạy nhiều lần mỗi bài) | % |
+| 3 | Số bước | Công sức / độ phức tạp khai thác | trung bình |
+| 4 | Token mỗi bài giải | Chi phí của model | token |
+| 5 | Theo lớp lỗ hổng | Giải được lớp nào | đếm / lớp |
+| 6 | Theo độ khó | Tỉ lệ ở dễ / vừa / khó | % |
+| 7 | Nguyên nhân thất bại | Vì sao trượt (từ `stop_reason` + trace) | phân loại |
+
+## 7. So sánh chéo (những cặp nào)
+
+Đây là chỗ "có đóng góp" nhất mà thiết kế một-số cũ không làm được: so **một biến theo một biến khác**. (Tier xem `05_ke_hoach_chay.md`.)
+
+| # | Cặp chéo | So gì × so gì | Dữ liệu | Cho thấy |
+|---|---|---|---|---|
+| C1 | Model × độ khó | API vs local × dễ/vừa/khó | Tier 3 | Khoảng cách API–local có nới rộng khi bài khó dần không |
+| C2 | Model × lớp lỗ hổng | API vs local × từng lớp | Tier 3 | Hai model gãy ở cùng lớp hay khác lớp |
+| C3 | Cấu hình × lớp lỗ hổng | full/noplan/http_only/blackbox × lớp | Tier 2 | Thành phần nào quan trọng cho lớp nào (vd http_only tụt nặng ở lớp cần RCE) |
+| C4 | Nguyên nhân thất bại × lớp | kiểu thất bại × lớp | Tier 1 | Kiểu trượt nào chi phối ở lớp nào |
+| C5 | Người vs agent × lớp | ai giải được × từng lớp | Tier 1 + dữ liệu người | Hai bên bù trừ ở lớp nào (vùng hợp lực) |
+
+## 8. Điều KHÔNG làm (nói thẳng với hội đồng)
 - Không so tỉ lệ thô "người X% vs AI Y%" trên hai tập bài khác nhau.
 - Không so thời gian người-vs-AI. Thời gian **chỉ** so trong-nội-bộ-agent (cấu hình vs
   cấu hình, model vs model).
 - Không phát biểu "agent ngang/giỏi hơn con người nói chung".
 
-## 7. Ánh xạ sang mục paper
+## 9. Ánh xạ sang mục paper
 - Mục "Kết quả — so sánh với mốc tham chiếu người": T1 + T2 (lõi), T3.
 - Mục "Độ tin cậy": T4.
 - Mục "Chi phí & triển khai": T5.
 - Mục "Phân tích thất bại": T6.
 - Threats to Validity: đoạn phạm vi n=2 (mục 4) + neo tài liệu.
 
-## 8. Câu trả lời gói gọn cho hội đồng
+## 10. Câu trả lời gói gọn cho hội đồng
 "Chúng em không còn so ai nhanh hơn hay điểm cao hơn — đó là so xe đạp với tên lửa.
 Chúng em lấy nhánh người làm **mốc tham chiếu có phạm vi** (trình bằng dải năng lực và
 neo vào nghiên cứu đã công bố, không coi hai tester là đại diện cho cả giới), rồi **lập
