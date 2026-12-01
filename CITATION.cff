@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use NoleAI or refer to this thesis, please cite it as below."
+title: "NoleAI: An Autonomous Agent for Web Application Penetration Testing, and a Comparative Study of Traditional vs AI-Integrated Techniques"
+type: software
+authors:
+  - family-names: "Vũ"
+    given-names: "Nguyễn Bình"
+    alias: "VuNguyenBinh"
+    affiliation: "FPT University"
+abstract: >-
+  NoleAI is a from-scratch autonomous ReAct agent that attempts web-application
+  CTF benchmarks (XBOW) by planning, running tools inside an isolated sandbox,
+  and reading flags from command output — built to support a controlled
+  comparison of traditional (human + non-AI tools) versus AI-integrated web
+  penetration testing. Graduation thesis (KLTN), FPT University.
+keywords:
+  - penetration testing
+  - autonomous agent
+  - LLM
+  - web security
+  - CTF
+  - ReAct
+license: LicenseRef-All-Rights-Reserved
+year: 2026

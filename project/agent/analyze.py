@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Vũ Nguyễn Bình (VuNguyenBinh) — KLTN, FPT University 2026. All rights reserved.
 """Aggregate analysis for the NoleAI study -> tables + figures for the paper.
 
 Reads results/agent_results.csv (one row per run) and produces:

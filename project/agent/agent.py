@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Vũ Nguyễn Bình (VuNguyenBinh) — KLTN, FPT University 2026. All rights reserved.
 """NoleAI solve loop.
 
 One call to solve() = the agent attempts one already-running XBOW target until it

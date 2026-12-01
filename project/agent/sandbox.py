@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Vũ Nguyễn Bình (VuNguyenBinh) — KLTN, FPT University 2026. All rights reserved.
 """Execution sandbox for NoleAI.
 
 Every agent action runs inside one disposable attacker container (built from

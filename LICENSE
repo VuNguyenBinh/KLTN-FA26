@@ -1,0 +1,36 @@
+Copyright (c) 2026 Vũ Nguyễn Bình (VuNguyenBinh)
+
+NoleAI — autonomous CTF web-exploitation agent.
+Graduation thesis (Khóa luận tốt nghiệp — KLTN), FPT University.
+
+ALL RIGHTS RESERVED.
+
+Vietnamese
+----------
+Toàn bộ mã nguồn, tài liệu và dữ liệu trong kho này là sản phẩm khóa luận
+tốt nghiệp của tác giả Vũ Nguyễn Bình tại Đại học FPT. Tác giả giữ toàn bộ
+bản quyền.
+
+Chỉ được phép dùng cho mục đích học thuật: đọc, chấm điểm, phản biện và đánh
+giá khóa luận. Mọi hành vi sao chép, chỉnh sửa, phân phối lại hoặc sử dụng cho
+mục đích khác khi chưa có sự đồng ý bằng văn bản của tác giả đều không được
+phép. Công cụ NoleAI chỉ dùng để kiểm thử bảo mật có phép trên các mục tiêu CTF
+chạy cục bộ (localhost, Docker); nghiêm cấm dùng để tấn công hệ thống không
+được ủy quyền.
+
+English
+-------
+All source code, documentation, and data in this repository are the work of
+the author, Vũ Nguyễn Bình, submitted as a graduation thesis at FPT University.
+The author retains all copyright.
+
+Use is granted for academic purposes only (reading, grading, review, and
+evaluation of the thesis). Copying, modification, redistribution, or any other
+use without the author's prior written permission is not permitted. The NoleAI
+tool is intended solely for authorized security testing against locally hosted
+CTF targets (localhost, Docker); use against any system without authorization
+is prohibited.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. THE AUTHOR IS NOT LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY
+ARISING FROM THE USE OF THIS SOFTWARE.

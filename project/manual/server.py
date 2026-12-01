@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Vũ Nguyễn Bình (VuNguyenBinh) — KLTN, FPT University 2026. All rights reserved.
 """Manual Arm Logger - web console for the traditional (human) pentest arm.
 
 Lets a human tester, per benchmark: build the Docker target, see the grey-box

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Vũ Nguyễn Bình (VuNguyenBinh) — KLTN, FPT University 2026. All rights reserved.
 """Per-run report generator for NoleAI.
 
 Turns one trace JSON (written by agent.solve) into a readable report with:

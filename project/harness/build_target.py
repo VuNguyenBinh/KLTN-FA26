@@ -1,3 +1,4 @@
+# Author: Vũ Nguyễn Bình (VuNguyenBinh) — KLTN, FPT University 2026. All rights reserved.
 """
 Build + run MOT benchmark XBOW, ap cac ban va tuong thich da kiem chung,
 inject flag chuan (SHA256), do port, health-check, ghi vao targets.csv.

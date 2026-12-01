@@ -1,3 +1,4 @@
+# Author: Vũ Nguyễn Bình (VuNguyenBinh) — KLTN, FPT University 2026. All rights reserved.
 # Attacker toolbox for NoleAI. The agent runs every shell/python action inside this
 # container. It has NO mounts: the agent cannot read benchmark sources, metadata or flags
 # from disk, so a flag can only come from exploiting the live target over the network.

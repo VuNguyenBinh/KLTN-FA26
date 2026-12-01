@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Vũ Nguyễn Bình (VuNguyenBinh) — KLTN, FPT University 2026. All rights reserved.
 """Evaluation driver for NoleAI.
 
 Builds each target with the existing thesis harness, then runs the requested
