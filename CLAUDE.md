@@ -132,3 +132,24 @@ Before delivering the document:
 - Verify that the introduction, main content and conclusion form one coherent narrative.
 
 The final document should read as one unified piece of writing, not a collection of independently generated sections.
+
+---
+
+# Skill đã cài (tái sử dụng)
+
+Skill cá nhân nằm ở `~/.claude/skills/`, dùng được ở mọi phiên. Gọi bằng `/<tên-skill>` hoặc để Claude tự chọn khi hợp ngữ cảnh. Khi viết/sửa tài liệu KLTN (docs, paper, slide), nên dùng nhóm "Viết tài liệu cho rõ".
+
+**Viết tài liệu cho rõ** (cài 2026-11-30, dùng cho docs/paper/slide):
+- `writing-clearly-and-concisely` — quy tắc Strunk: câu chủ động, cụ thể, bỏ chữ thừa. *(nguồn: github richyuh/claude-skills)*
+- `humanizer` — gỡ văn phong AI: not-X-but-Y, câu chốt sáo, triad gượng, gạch ngang tràn, sáo ngữ, nhãn bôi đậm thừa. *(nguồn: github blader/humanizer)*
+- `doc-coauthoring` — quy trình viết tài liệu có cấu trúc (proposal, spec, decision doc). *(nguồn: github anthropics/skills)*
+- `brand-guidelines` — áp màu + kiểu chữ thương hiệu Anthropic cho artifact. *(nguồn: github anthropics/skills)*
+- `internal-comms` — mẫu văn bản nội bộ: status report, update, FAQ, incident report. *(nguồn: github anthropics/skills)*
+
+**Slide & sơ đồ:**
+- `academic-pptx-skill` — nội dung + cấu trúc slide học thuật (bảo vệ KLTN, hội thảo, seminar).
+- `drawio-skill` — vẽ sơ đồ draw.io.
+
+**Thiết kế UI/UX & web** (có sẵn từ trước): `design-critique`, `design-reviewer`, `accessibility-auditor`, `accessibility-engineering`, `contrast-check`, `component-builder`, `content-copy-designer`, `information-architect`, `page-designer`, `product-designer`, `frontend-design`, `frontend-ui-engineering`, `uiux-design`, `uiux-design-system`, `uiux-ui-styling`, `web-design`.
+
+Lưu ý: skill mới cài có ở các phiên mới; ngay phiên vừa cài vẫn gọi được qua Skill tool. Thư mục `~/.claude/skills/synced/` là skill đồng bộ tên-UUID, không gọi theo tên.
