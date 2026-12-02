@@ -39,12 +39,18 @@ hành động** dưới dạng JSON `{thought, tool, args}`. Harness chạy hàn
 ghi lại quan sát, rồi lặp lại từ đầu. Ba chi tiết đáng chú ý trong vòng lặp này:
 
 - **Ngân sách.** Vòng lặp không giới hạn số bước; nó chỉ dừng khi chạm một trong hai trần thật
-  là 30 phút hoặc 400 nghìn token, cái nào tới trước. Ngoài ra còn một trần cứng 500 vòng,
+  là 60 phút hoặc 400 nghìn token, cái nào tới trước. Ngoài ra còn một trần cứng 500 vòng,
   nhưng trần này chỉ để chặn lặp vô hạn khi model liên tục trả JSON hỏng. Nhóm bỏ trần số bước
   sau khi đo thấy bản giới hạn 40 bước cắt các bài khó ở khoảng 16 phút và 190 nghìn token, tức
   mới dùng hơn nửa quỹ thời gian và chưa tới nửa quỹ token thì đã bị dừng. Bỏ trần bước để quỹ
-  thời gian và token là ràng buộc duy nhất, cho agent cơ hội khai thác đến cùng, tương tự một
-  người được trọn 30 phút.
+  thời gian và token là ràng buộc duy nhất, cho agent cơ hội khai thác đến cùng. Quỹ thời gian
+  ban đầu đặt 30 phút cho khớp nhánh người lượt một; sau đó nâng lên 60 phút cho khớp nhánh người
+  lượt hai, vì có bằng chứng một bài như 014 chạm trần 30 phút không phải do bí ý tưởng mà do một
+  lệnh quét chậm ăn hết đồng hồ, trong khi cùng model đó dưới hệ PentestGPT giải xong trong 21 phút.
+- **Hai van chặn phí thời gian.** Mỗi lệnh trong sandbox có trần thực thi riêng, bash và python
+  90 giây, http 20 giây, nên một công cụ chạy lâu không nuốt trọn quỹ giờ. Thêm một luật bế tắc:
+  nếu model phát cùng một hành động y hệt bốn lần, vòng lặp dừng sớm với trạng thái `stuck`, để
+  không đốt thời gian vào một vòng lặp vô ích trên bài agent không gỡ được.
 - **Đếm bước công bằng.** Những vòng không tạo ra hành động thật, chẳng hạn khi model trả JSON
   hỏng, gọi một công cụ đã tắt, hoặc bị gateway từ chối, đều không bị tính vào số bước; harness
   ghi nhãn `after_step` cho chúng để phân tích riêng. Nhờ vậy chỉ số `num_steps` phản ánh đúng

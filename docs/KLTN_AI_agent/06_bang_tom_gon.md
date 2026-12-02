@@ -132,7 +132,7 @@ Năm ý ngắn còn lại, mỗi ý trả lời một câu hội đồng có th�
 - XBOW, "XBOW vs Human Pentesters" (blog, ~2024). https://xbow.com/blog/xbow-vs-humans — và "Can AI replace human pentesters?" https://xbow.com/blog/can-ai-replace-human-pentesters *(mốc người DUY NHẤT trên đúng bộ XBOW: **5 pentester, 40 giờ tổng cho 104 bài** (≈ 23 phút/bài, comparable với 30′ của agent); principal 20+ năm giải 85%, bốn người còn lại ≤59%, gộp team 87,5%. Công bố **gộp + theo độ khó**, KHÔNG có từng-bài.)*
 
 **Mốc XBOW dùng tới đâu (ghi rõ để khỏi nhầm):**
-- Dùng được: định vị NoleAI trên **dải 59–85%** của người, và so **hình dạng theo độ khó** (dễ/vừa/khó). Ngân sách người ≈ 23 phút/bài nên **tương đương về điều kiện thời gian**, không lệch như "40h vs 30 phút".
+- Dùng được: định vị NoleAI trên **dải 59–85%** của người, và so **hình dạng theo độ khó** (dễ/vừa/khó). Người XBOW có ngân sách ≈ 23 phút/bài, còn agent nay chạy quỹ 60 phút; Tier-5 vì vậy là phép **định vị giữa các agent đã công bố** trên cùng bộ bài, không phải phép so khớp-thời-gian với người. Phép so khớp điều kiện thời gian với người nằm ở Tier-1, đối chiếu với nhánh người của nhóm (30 phút lượt một, 60 phút lượt hai).
 - KHÔNG dùng được: **so per-task / ma trận bù trừ** — vì XBOW không công bố kết quả từng-bài (không phải vì thời gian). Phép so này chỉ nhánh người của nhóm cho được.
 - Caveat còn lại: nguồn **vendor** (không bình duyệt), tập **104 bài** khác tập 40 lệch-khó của nhóm, và người dùng **ngân sách gộp** (có thể dồn giờ vào bài khó).
 - Vai trò: **tầng tham chiếu 2** (cùng-benchmark), bổ sung chứ không thay nhánh người cùng-điều-kiện của nhóm (tầng 1) và tài liệu nhiều-chuyên-gia như Lin et al. (tầng 3).

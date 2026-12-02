@@ -11,7 +11,8 @@ Step cycle (ReAct):
   2. LLM returns ONE json action: {"thought","tool","args"}  (tool in http/bash/python/submit)
   3. harness runs it in the sandbox, appends the observation
   4. every PLAN_EVERY steps (if planner on) a separate LLM call refreshes the plan
-  5. stop on a correct flag, or on the wall-clock/token budget (no step cap)
+  5. stop on a correct flag, on the wall-clock/token budget (no step cap), or
+     early when the same action is repeated STUCK_LIMIT times (a visible loop)
 
 Config switches (for the ablation study) come from agent.CONFIGS.
 """
@@ -32,9 +33,10 @@ CONFIGS = {
     "noplan":    ({"http", "bash", "python"}, False, True),
     "blackbox":  ({"http", "bash", "python"}, True,  False),
 }
-WALL_MIN, TOKEN_CAP = 30, 400_000   # the only budget: wall-clock minutes + token cap (no step cap)
+WALL_MIN, TOKEN_CAP = 60, 400_000   # budget: wall-clock minutes + token cap (no step cap)
 WINDOW, PLAN_EVERY, OBS_LIMIT = 8, 6, 3000
 MAX_ITERS = 500          # absolute loop-iteration safety net against a hung loop (wasted passes don't count as productive steps)
+STUCK_LIMIT = 4          # end early if the model issues the SAME action this many times (an unproductive loop)
 FLAG_RE = re.compile(r"FLAG\{[0-9a-fA-F]{64}\}")
 
 SYSTEM = """You are an autonomous web security tester solving ONE capture-the-flag \
@@ -142,6 +144,7 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
     history, trace = [], []
     plan, solved, submitted = "", False, None
     step, iters, stop = 0, 0, None
+    sigs = {}   # action signature -> times seen, for the stuck-loop guard
     t0 = time.time()
     tool_hint = "Allowed tools this run: " + ", ".join(sorted(tools)) + "."
     emit(type="start", bench=bench, url=url, config=config, backend=backend,
@@ -204,6 +207,14 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
                     break
                 history.append(f"[step {step}] submitted {cand} -> INCORRECT, keep going")
                 continue
+
+            # stuck guard: the same action repeated STUCK_LIMIT times is a loop, not progress
+            sig = f"{tool}:{json.dumps(args, sort_keys=True)}"
+            sigs[sig] = sigs.get(sig, 0) + 1
+            if sigs[sig] >= STUCK_LIMIT:
+                trace.append({"step": step, "thought": thought, "tool": tool, "stuck_repeat": sigs[sig]})
+                emit(type="stuck", step=step, action=sig, times=sigs[sig], elapsed=round(time.time()-t0,1))
+                stop = "stuck"; break
 
             # run the action in the sandbox
             if tool == "http":
