@@ -136,3 +136,28 @@ Mã giao diện nằm ở `project/agent/webui/`, viết bằng Flask và SSE, m
 
 Giao diện được thiết kế theo bộ skill UI/UX, dùng token màu có ngữ nghĩa, icon vẽ bằng SVG thay
 cho emoji, và phân cấp thị giác rõ ràng.
+
+## 9. Đọc sơ đồ workflow (một lượt chạy từ đầu đến cuối)
+
+Sơ đồ `NoleAI_workflow.drawio` kể lại trọn một lượt NoleAI giải một bài, màu phân theo vai trò:
+agent màu xanh, harness màu cam, sandbox màu tím, target màu xám. Đoạn dưới đọc sơ đồ đó từ trên
+xuống, để dùng khi trình bày hình.
+
+Một lượt bắt đầu khi harness khởi chạy và dựng bài. Nó dựng ứng dụng mục tiêu trong Docker, tiêm
+một flag ngẫu nhiên vào đó, rồi trả địa chỉ cho agent. Agent nhận địa chỉ cùng lớp lỗ hổng theo
+chế độ grey-box, còn flag thật được giữ riêng chỉ để chấm, không đưa vào ngữ cảnh của model.
+
+Từ đây agent vào vòng lặp lõi. Model đọc trạng thái hiện tại rồi chọn đúng một hành động; sandbox
+chạy hành động đó trong container cô lập và tác động lên target sống; kết quả thật được nạp lại
+cho model làm đầu vào bước sau, và harness dò xem flag đã xuất hiện trong kết quả chưa. Cứ vài
+bước, planner đọc lại lịch sử quan sát rồi viết một kế hoạch gọn để model giữ mạch. Trên sơ đồ,
+quan hệ phụ trợ như dựng bài và cập nhật kế hoạch vẽ bằng nét đứt để phân biệt với luồng chính.
+
+Sau mỗi bước, vòng lặp hỏi hai câu. Nếu đã bắt được flag thì dừng với kết quả giải được. Nếu chưa
+bắt được mà vẫn còn ngân sách thời gian hoặc token thì quay lại cho model chọn hành động tiếp.
+Nếu chưa bắt được và cũng cạn ngân sách thì dừng với kết quả trượt.
+
+Dù giải được hay trượt, lượt chạy kết thúc ở bước ghi kết quả: một dòng vào `agent_results.csv`,
+một trace JSON đầy đủ, một báo cáo PDF cho lượt đó, rồi `analyze.py` tổng hợp qua nhiều lượt. Toàn
+bộ dòng chảy này cho thấy rõ ranh giới đã nói ở mục 1: model cấp quyết định ở mỗi bước, còn harness
+và sandbox lo dựng bài, thực thi, giữ an toàn và đo đạc.
