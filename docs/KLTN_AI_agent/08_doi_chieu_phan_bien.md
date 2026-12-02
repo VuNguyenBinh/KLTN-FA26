@@ -1,6 +1,6 @@
 # Đối chiếu phản biện (buổi báo cáo) và hướng xử lý
 
-> Nguồn: biên bản buổi báo cáo (note 1), phản biện của Thầy Đỉnh và Thầy Hải. Tài liệu này ghi lại từng ý phản biện đúng như thầy nói, bản chất vấn đề nằm ở đâu, nhóm xử lý thế nào, và một câu trả lời mẫu để tập bảo vệ. Mọi quyết định ở đây là chốt; phần viết vào paper gộp một lượt sau khi chạy xong số liệu. Điểm quan trọng nhất của buổi đó: thầy không bác đề tài, thầy chỉ ra thang đo chưa ổn và tự gợi ý một khung so sánh mà thầy sẽ chấp nhận. Nhóm bám đúng khung đó.
+> Nguồn: biên bản buổi báo cáo (note 1 và note 2), phản biện của Thầy Đỉnh và Thầy Hải. Tài liệu này ghi lại từng ý phản biện đúng như thầy nói, bản chất vấn đề nằm ở đâu, nhóm xử lý thế nào, và một câu trả lời mẫu để tập bảo vệ. Mọi quyết định ở đây là chốt; phần viết vào paper gộp một lượt sau khi chạy xong số liệu. Điểm quan trọng nhất của buổi đó: thầy không bác đề tài, thầy chỉ ra thang đo chưa ổn và tự gợi ý một khung so sánh mà thầy sẽ chấp nhận. Nhóm bám đúng khung đó.
 
 ---
 
@@ -60,9 +60,45 @@ Nhóm chuyển trục chính của đề tài sang đúng khung nhiều vế nà
 
 ---
 
-## 5. Việc kéo theo trong tài liệu
+## 5. "Không phải AI Agent": phân biệt hệ Q&A cũ với NoleAI
+
+Trong buổi demo, nhóm trình bày hệ PentestGPT cũ, nơi người dùng đưa một mô tả lỗ hổng có sẵn vào mô hình ngôn ngữ rồi nhận lại hướng dẫn khai thác. Thầy Hải mổ xẻ đúng bản chất của nó: một lời nhắc cộng vài kịch bản dựng sẵn đưa vào LLM rồi ra chữ, không khác gì mở ChatGPT lên hỏi. Với hệ đó, kết luận của thầy là chính xác, rằng "cái của em không phải AI Agent".
+
+Thầy cũng nói rõ một agent thật phải là gì: một tác nhân tự truy cập vào địa chỉ mục tiêu, tự động pentest, tự tìm ra lỗ hổng rồi tự khai thác. Thầy bảo nếu có đúng cái đó thì đề tài "chắc thủ khoa".
+
+NoleAI mà nhóm xây sau buổi đó chính là tác nhân ấy. Nó không dừng ở sinh chữ mà tự hành động: nhận URL, tự gửi request và chạy lệnh trong sandbox, quan sát kết quả, lặp lại cho tới khi bắt được flag, tất cả không cần người bấm từng bước. Ở cấu hình blackbox, agent chỉ nhận URL và phải tự khám phá lỗ hổng, đúng định nghĩa agent mà thầy nêu. Bảng dưới đối chiếu từng đòi hỏi của thầy với NoleAI.
+
+| Thầy Hải mô tả agent thật | NoleAI đáp ứng |
+|---|---|
+| Tác nhân tự truy cập địa chỉ mục tiêu | Agent nhận URL, tự gửi request và chạy lệnh trong sandbox |
+| Tự động pentest, không người bấm | Vòng lặp tự quyết từng bước, người chỉ khởi chạy |
+| Tự tìm ra lỗ hổng, không mớm | Cấu hình blackbox chỉ cho URL, agent tự dò |
+| Lấy được kết quả thật | Tự bắt flag từ app sống, chấm khớp chính xác |
+
+## 6. "Không train sao giải được flag" và chuyện dùng model có sẵn
+
+Đòn mạnh nhất còn lại là của cả hai thầy: nhóm dùng model có sẵn, không train cũng không fine-tune, vậy đóng góp ở đâu, và một model không được nhóm dạy thì sao giải được flag. Trả lời câu này cần tách hai chữ dễ lẫn.
+
+"Không train" ở đây nghĩa là nhóm không huấn luyện thêm, chứ không phải model chưa từng được huấn luyện. DeepSeek đã pretrain model trên một kho dữ liệu internet khổng lồ, trong đó có sẵn kiến thức bảo mật: kỹ thuật SQL injection, XSS, LFI, tài liệu CVE, mã khai thác, các trang hỏi đáp lập trình. Model đến tay nhóm đã mang sẵn kiến thức pentest, giống một kỹ sư đã học nghề trước khi vào việc. Nó giải được là nhờ kiến thức pretrain cộng suy luận, không cần nhóm dạy lại từ đầu.
+
+Fine-tune không bắt buộc để làm việc này. Khai thác lỗ hổng phần lớn là áp dụng kỹ thuật đã biết, gặp SQL injection thì thử câu luôn-đúng, gặp LFI thì thử lần đường dẫn. Những kỹ thuật này dày đặc trong dữ liệu pretrain nên một model đủ mạnh đã biết cách làm. Fine-tune chỉ chuyên biệt hóa cho giỏi hơn, chứ không phải điều kiện để áp một kỹ thuật phổ biến. Đây cũng là lý do các nghiên cứu agent-pentest lớn, từ PentestGPT đến HackSynth hay CVE-Bench, đều dùng model có sẵn mà vẫn được chấp nhận ở những hội nghị hàng đầu.
+
+Điểm quyết định nằm ở chỗ model một mình không giải được flag. Một mô hình chat thuần biết kỹ thuật nhưng không bắt được flag, vì nó chỉ sinh chữ, không chạy được lệnh, không chạm tới mục tiêu. Phải có agent nó mới giải được: agent cho model đôi tay là bộ công cụ chạy lệnh, và một vòng lặp chạy rồi quan sát rồi chạy tiếp, để nó thực sự thực thi cuộc khai thác trên app sống và đọc flag ra. Flag vì vậy không đến từ model, mà đến từ model được agent cho hành động. Chính vì model một mình không giải được flag, cái agent nhóm xây mới là thứ biến kiến thức thành kết quả, và đó là đóng góp thật, không phải model.
+
+Câu hỏi của thầy vì thế tự lật thành lợi thế. Cách chứng minh rõ nhất là một phép thử ngay trước mặt hội đồng: đưa đúng URL này cho ChatGPT, nó chỉ trả về lời khuyên chung chung chứ không bắt được flag, vì nó không chạy được lệnh; chạy NoleAI trên cùng URL đó, nó tự khai thác và lấy flag. Một hình ảnh như vậy đập tan lập luận "ChatGPT làm trong một phút". Thầy đưa hai hướng sửa, làm agent hoặc fine-tune một model nhỏ, và nhóm chọn hướng làm agent; theo chính logic của thầy, đã có agent thật thì dùng model có sẵn là hợp lệ, vì đóng góp nằm ở agent.
+
+## 7. Hai trục đánh giá bổ sung: báo cáo và khả năng giải thích
+
+Ngoài việc bắt được flag hay không, Thầy Đỉnh gợi ý so thêm vài mặt sát với một cuộc pentest thật. Hai mặt đáng đưa vào đề tài là chất lượng báo cáo và khả năng giải thích.
+
+NoleAI đã xuất một báo cáo pentest cho mỗi lượt chạy, cả bản PDF lẫn Markdown, nên có thể đặt báo cáo của agent cạnh báo cáo của người để so độ rõ ràng, độ đầy đủ và tính hành động được. Khả năng giải thích thì đọc được ngay trong trace, vì mỗi bước agent đều ghi lý do chọn hành động, nhờ đó đánh giá được nó lập luận mạch lạc tới đâu so với phần thuyết minh của người. Hai trục này kéo đề tài về gần công việc pentest thật, đúng ý thầy, thay vì chỉ dừng ở một con số giải được.
+
+## 8. Việc kéo theo trong tài liệu
 
 - `02_phuong_phap_so_sanh.md`: đổi trục chính từ người-với-agent sang khung nhiều vế ở mục 2, thêm phần định nghĩa các vế, bỏ trục chi phí dựa trên thời gian người.
 - `05_ke_hoach_chay.md`: Tier-5 (đủ bộ benchmark công khai, định vị cạnh agent khác) chuyển từ tùy chọn sang bắt buộc.
 - `06_bang_tom_gon.md`: đổi phần "giờ sẽ so những gì" và phép so trực diện cho khớp khung nhiều vế; ghi Tier-5 là phần bắt buộc.
+- `02_phuong_phap_so_sanh.md`: khi viết kết quả, thêm hai trục đánh giá báo cáo và khả năng giải thích (mục 7).
+- `04_chung_minh_that.md`: đã có lập luận chống học vẹt và phân biệt nhớ kỹ thuật với nhớ đáp án, dùng chung với mục 6 ở đây.
+- Chuẩn bị demo bảo vệ: phép thử ChatGPT không bắt được flag so với NoleAI tự bắt flag, và chạy cấu hình blackbox để chứng minh agent tự khám phá lỗ hổng.
 - Paper và slide: để tới lượt viết paper gộp một lần, theo đúng các quyết định trong file này.
