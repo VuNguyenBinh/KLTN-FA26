@@ -19,6 +19,7 @@ chấm bằng kết quả giải được chứ không bằng thời gian. Đố
 | [06_bang_tom_gon.md](06_bang_tom_gon.md) | Bảng tóm gọn những gì cần so + giải thích thuật ngữ + luận điểm bảo vệ (văn phong liền mạch) |
 | [07_nhanh_truyen_thong_luot2.md](07_nhanh_truyen_thong_luot2.md) | Runbook bàn giao nhánh truyền thống lượt 2 (dựng Docker, 40 bài, chuẩn hóa quy trình, báo cáo + log) |
 | [08_doi_chieu_phan_bien.md](08_doi_chieu_phan_bien.md) | Đối chiếu từng ý phản biện của hội đồng với cách xử lý + câu trả lời mẫu; khung nhiều vế thầy gợi ý |
+| [09_ke_hoach_fine_tune.md](09_ke_hoach_fine_tune.md) | Bàn giao nhánh fine-tune model nhỏ (bonus): QLoRA qwen 7B trên cloud, dữ liệu tách-XBOW, chống contamination, đánh giá 3 model |
 
 ## Mã nguồn liên quan
 - `project/agent/` — NoleAI (agent, sandbox, llm, run_eval, report, analyze) + `webui/` console demo.

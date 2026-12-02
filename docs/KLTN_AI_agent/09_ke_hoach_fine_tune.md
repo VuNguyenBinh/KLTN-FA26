@@ -1,0 +1,108 @@
+# Kế hoạch nhánh fine-tune model nhỏ (bàn giao)
+
+> Tài liệu giao cho một thành viên nhóm thực thi trên máy hoặc cloud riêng, song song với việc máy chính đang chạy agent. Mục tiêu: huấn luyện thêm (fine-tune) một model nhỏ chuyên cho pentest để làm **nhánh model thứ ba** của đề tài, trả lời hướng thầy Hải gợi ý. Đây là phần **bonus, không phải lõi**: agent NoleAI vẫn là trọng tâm. Đọc kỹ mục 2 trước khi làm bất cứ gì, vì một sai lầm ở đó làm hỏng toàn bộ đề tài.
+
+## 0. Kiểm tra cấu hình trước khi bắt đầu (làm đầu tiên)
+
+Trước khi làm bất cứ bước nào, hãy kiểm tra và báo lại cấu hình của cả hai máy, vì nó quyết định chọn model và tham số huấn luyện ở mục 3 và mục 5. Trên mỗi máy, chạy:
+
+```
+nvidia-smi --query-gpu=name,memory.total --format=csv
+```
+
+để lấy tên GPU và dung lượng VRAM. Nếu không có `nvidia-smi` thì GPU đó không phải NVIDIA và không dùng để huấn luyện được.
+
+Báo lại cho nhóm bốn thông tin sau cho từng máy:
+1. Tên GPU và VRAM (ví dụ RTX 3060, 12GB hay 6GB). Riêng 3060 có hai bản: desktop 12GB và laptop 6GB; con số này đổi hẳn cấu hình ở mục 5.
+2. RAM hệ thống.
+3. Hệ điều hành và đã cài CUDA hay Python chưa.
+4. Dự kiến máy nào huấn luyện, máy nào sinh dữ liệu (xem mục 3 và mục 4).
+
+Chỉ chọn cấu hình huấn luyện sau khi đã có các số liệu này. Đừng đoán VRAM.
+
+## 1. Vì sao làm và nó nằm ở đâu trong đề tài
+
+Hội đồng đưa hai hướng sửa: làm agent thật, hoặc fine-tune một model riêng. Nhóm đã làm agent (NoleAI). Nhánh fine-tune này thêm vào để trả lời trực diện câu "các em chỉ dùng model có sẵn": nhóm có tự huấn luyện một model cho tác vụ pentest.
+
+Về cấu trúc, đề tài đã có trục so model giữa `deepseek-v4-pro` (API mạnh) và `qwen2.5:7b` (local). Nhánh này thêm một vế thứ ba là **qwen2.5:7b sau khi fine-tune**, để so ba bên: model lớn API, model nhỏ gốc, model nhỏ fine-tune. Câu hỏi nghiên cứu là fine-tune một model nhỏ trên kỹ năng pentest có kéo nó lại gần model lớn không, và nó mạnh thêm ở lớp lỗ hổng nào.
+
+## 2. Lằn ranh tuyệt đối: không huấn luyện trên bộ bài đang chấm
+
+Đây là điều quan trọng nhất của cả tài liệu.
+
+**Không được fine-tune trên bất kỳ bài XBOW nào, cũng không trên lời giải của chúng.** Đề tài chấm điểm trên XBOW. Nếu model được học chính các bài đó rồi lại thi trên chúng, đó là huấn luyện trên tập test, một lỗi chí mạng của đánh giá máy học, và nó xác nhận đúng nghi ngờ nặng nhất của hội đồng rằng AI chỉ nhớ đáp án công khai. Toàn bộ lập luận chống học vẹt của đề tài sẽ sụp.
+
+Nguyên tắc thay thế: **dạy kỹ năng pentest tổng quát từ nguồn tách rời XBOW, rồi thi trên XBOW như bài chưa từng thấy.** Mọi mục bên dưới phải tuân nguyên tắc này. Cuối tài liệu có một checklist kiểm chứng tách rời (mục 9) bắt buộc chạy trước khi báo cáo kết quả.
+
+## 3. Chọn model và hạ tầng
+
+Model nền là `qwen2.5:7b`, đúng model local đề tài đang dùng, để so sánh gốc với fine-tune là công bằng. Fine-tune bằng QLoRA, tức lượng tử nền về 4-bit rồi gắn thêm một bộ tham số phụ nhẹ gọi là adapter LoRA, vì cách này rẻ bộ nhớ và đủ cho mục tiêu.
+
+Huấn luyện chạy trên máy đồng đội có GPU RTX 3060, không chạy ở máy chính. Máy chính (RTX A1000, 4GB VRAM) quá nhỏ cho một model 7B, còn 3060 thì đủ.
+- **Nếu là 3060 bản desktop 12GB VRAM:** QLoRA một model 7B chạy thoải mái, không cần cloud. Đây là trường hợp mong muốn.
+- **Nếu là 3060 Laptop 6GB VRAM:** QLoRA 7B vẫn chạy được nhưng sát nút, phải giảm độ dài chuỗi và batch, bật gradient checkpointing; nếu hay hết bộ nhớ thì lùi về model 3B hoặc dùng cloud free (Colab hoặc Kaggle GPU T4 16GB).
+
+Hãy xác nhận bản 3060 trước khi chọn cấu hình ở mục 5. Thư viện khuyến nghị là `unsloth` (nhanh, tiết kiệm VRAM), hoặc bộ `transformers` cộng `peft` cộng `bitsandbytes` cộng `trl`.
+
+Có một PC thứ hai thì dùng nó chạy song song phần sinh dữ liệu ở mục 4, tức chạy NoleAI để thu trace trên các bài ngoài XBOW, trong lúc máy 3060 lo huấn luyện. Hai việc này độc lập nên làm cùng lúc rút ngắn thời gian.
+
+Suy luận cuối cùng chạy ở máy chính qua Ollama, vì các bài XBOW và harness nằm ở đó. GPU 4GB kéo được model 7B đã lượng tử khi chỉ suy luận. Cách làm: huấn luyện xong trên 3060, xuất GGUF, chép sang máy chính, nạp vào Ollama rồi chạy đánh giá. Nhờ vậy model fine-tune cắm thẳng vào vòng lặp NoleAI mà không đổi gì khác.
+
+## 4. Dữ liệu huấn luyện: chưng cất từ model mạnh trên bài ngoài XBOW
+
+Cách làm chính là chưng cất hành vi, tức cho model mạnh giải các bài web dễ bị tấn công khác XBOW qua chính NoleAI, thu lại các trace thành công, rồi dạy model nhỏ bắt chước. Cách này vừa đúng định dạng agent, tức chuỗi suy luận rồi hành động, vừa tách rời tập chấm.
+
+Các bước:
+1. Gom một pool mục tiêu ngoài XBOW: DVWA, bWAPP, OWASP Juice Shop, các lab PortSwigger tự dựng được, và các challenge web CTF mã nguồn mở khác. Tuyệt đối không lấy bài XBOW.
+2. Chạy NoleAI với `deepseek-v4-pro` trên các mục tiêu đó, dùng đúng harness ở `project/agent/`, thu lại các trace JSON của lượt giải được, và cả vài lượt gần giải nếu suy luận sạch.
+3. Chuyển mỗi trace thành ví dụ huấn luyện theo đúng định dạng vòng lặp NoleAI: đầu vào là system prompt cộng kế hoạch hiện tại cộng cửa sổ quan sát gần nhất, đầu ra là đúng một hành động JSON `{thought, tool, args}` mà model đã chọn ở bước đó. Mỗi bước trong trace thành một ví dụ dự đoán hành động kế tiếp.
+4. Bổ sung tùy chọn dữ liệu văn bản từ PortSwigger Web Security Academy và writeup CTF chung, định dạng lại thành cặp hỏi đáp về kỹ thuật khai thác, để model dày kiến thức nền. Vẫn phải ngoài XBOW.
+
+Nhờ fine-tune trên đúng định dạng hành động của NoleAI, model nhỏ học được cả cách suy luận lẫn cách phát ra JSON hợp lệ, nên nó thay thẳng vào chỗ model cũ trong vòng lặp. Quy mô gợi ý là vài nghìn ví dụ bước, tức vài trăm trace, đủ cho một lần fine-tune nhẹ. Dữ liệu sạch và đúng định dạng quan trọng hơn số lượng lớn.
+
+## 5. Cấu hình huấn luyện (QLoRA)
+
+Đây là điểm khởi đầu, chỉnh theo thực tế:
+- Nền 4-bit kiểu nf4, tính toán bf16.
+- LoRA với `r=16`, `alpha=32`, `dropout=0.05`, áp vào các lớp attention và MLP.
+- Tốc độ học khoảng `2e-4`, lịch cosine, warmup khoảng 3 phần trăm.
+- Số epoch 2 đến 3, nhiều hơn dễ overfit và quên kiến thức cũ.
+- Độ dài chuỗi tối đa khoảng 4096 để chứa system prompt cộng quan sát.
+- Batch nhỏ cộng tích lũy gradient cho vừa VRAM của T4.
+- Giữ một phần dữ liệu làm tập validation để theo dõi, dừng khi loss validation ngừng giảm.
+
+## 6. Xuất model để chạy ở máy chính
+
+1. Gộp adapter LoRA vào model nền, xuất ra định dạng GGUF bằng `llama.cpp` ở mức lượng tử phù hợp, ví dụ Q4_K_M, cho vừa 4GB khi suy luận.
+2. Tạo một Ollama Modelfile trỏ tới GGUF đó, đặt tên ví dụ `qwen-pentest-ft`.
+3. Thêm một backend vào `project/agent/llm.py`: trong `MODELS`, thêm một khóa mới, ví dụ `local_ft`, trỏ tới model Ollama đó. Vòng lặp agent không đổi, chỉ thêm một lựa chọn model.
+4. Chạy đánh giá bằng `run_eval.py --backends local_ft`.
+
+## 7. Giao thức đánh giá, so ba model
+
+Chạy NoleAI với model fine-tune trên đúng tập XBOW mà đề tài dùng, cùng cấu hình `full`, cùng ngân sách 30 phút và 400k token, cùng cách chấm khớp chính xác, giống hệt Tier 3 trong `05_ke_hoach_chay.md`. So ba bên trên cùng bài: `deepseek-v4-pro` API, `qwen2.5:7b` gốc, `qwen2.5:7b` fine-tune. Báo solve rate, kết quả theo lớp lỗ hổng, số bước, và token mỗi bài giải.
+
+Báo cáo trung thực kể cả khi kết quả kém. Một model 7B fine-tune nhẹ nhiều khả năng vẫn thua model lớn API, và điều đó tự nó là một phát hiện, rằng fine-tune nhẹ chưa bù được khoảng cách quy mô model. Nếu fine-tune nhích qwen gốc lên ở vài lớp lỗ hổng thì đó là bằng chứng cho giá trị của việc tự huấn luyện.
+
+## 8. Chống học vẹt cho chính nhánh này
+
+Model fine-tune cũng phải qua cùng cơ chế chống học vẹt của đề tài: chạy trên bản flag ngẫu nhiên, và nếu có thời gian thì chạy thêm bản hint-free để đo riêng phần nhận ra bài. Vì model được dạy trên dữ liệu ngoài XBOW, kỳ vọng là nó giải nhờ kỹ năng chứ không nhờ nhớ bài.
+
+## 9. Checklist kiểm chứng tách rời XBOW (bắt buộc)
+
+Chạy và lưu lại kết quả trước khi báo cáo bất kỳ con số nào:
+1. Liệt kê mọi mã bài XBOW được dùng để chấm, cả tập mẫu và 104 bài.
+2. Tìm trong toàn bộ dữ liệu huấn luyện xem có lọt tên bài, mô tả, hay flag của bất kỳ bài XBOW nào không, dò theo mã bài và theo chuỗi đặc trưng.
+3. Ghi lại nguồn gốc từng phần dữ liệu huấn luyện, chứng minh không phần nào lấy từ XBOW.
+4. Giữ lại file báo cáo kiểm chứng này như một phụ lục để trình hội đồng.
+
+## 10. Bàn giao gồm những gì
+
+Khi xong, nộp lại: model fine-tune gồm GGUF và Modelfile Ollama, notebook hoặc script huấn luyện, tập dữ liệu kèm bảng nguồn gốc, báo cáo kiểm chứng tách rời ở mục 9, và file kết quả đánh giá trên XBOW. Thêm một đoạn ngắn mô tả quá trình và các quyết định, để gộp vào phần phương pháp của paper.
+
+## 11. Rủi ro cần nhớ
+
+- Dễ overfit và quên kiến thức cũ nếu huấn luyện quá tay; giữ số epoch thấp và theo dõi loss validation.
+- Model nhỏ fine-tune nhẹ thường vẫn thua model lớn; đừng kỳ vọng vượt, hãy báo cáo trung thực.
+- Lỗi contamination là lỗi không cứu được; nếu nghi dữ liệu dính XBOW thì bỏ phần đó, đừng mạo hiểm.
+- Đây là nhánh bonus. Nếu quỹ thời gian hai tuần căng, ưu tiên hoàn thiện agent và paper trước; nhánh fine-tune có thể trình như hướng mở rộng đã thực hiện một phần.
