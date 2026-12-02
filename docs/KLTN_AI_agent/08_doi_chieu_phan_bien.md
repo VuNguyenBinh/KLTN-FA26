@@ -91,6 +91,41 @@ Câu hỏi của thầy vì thế tự lật thành lợi thế. Cách chứng m
 
 Cần nói rõ vì sao fine-tune không bắt buộc. Thầy đưa hai lối thoát cho hệ cũ: làm agent, hoặc nếu chỉ dùng LLM trực tiếp thì phải fine-tune. Fine-tune là lối thoát dành cho trường hợp không có agent. Thứ thầy thật sự đòi là nhóm phải tự làm ra một thứ kỹ thuật của mình, chứ không phải chỉ gọi model. Nhóm đáp bằng cách xây harness và agent để model biết hành động, nên đã thỏa đúng yêu cầu đó bằng lối làm agent mà thầy chấp nhận. Vì vậy fine-tune với nhóm chỉ là một hướng mở rộng tùy chọn, không phải điều kiện để qua; chi tiết nhánh này ở `09_ke_hoach_fine_tune.md`.
 
+### 6.1. Fine-tune là gì và vì sao không thể fine-tune DeepSeek
+
+Hội đồng dễ hỏi tiếp một câu rất cụ thể: vậy fine-tune thì fine-tune model nào, có phải DeepSeek V4 Pro không. Câu trả lời ngắn là không, và lý do nằm ở bản chất kỹ thuật của fine-tune.
+
+- **Fine-tune là sửa trọng số bên trong model.** Nó không phải thêm công cụ bên ngoài mà là huấn luyện thêm một đợt trên tập dữ liệu hẹp của mình, để nắn chính các con số trong "bộ não" model cho quen một kiểu việc. Muốn làm vậy phải tải được bộ trọng số đó về máy rồi chạy huấn luyện trên GPU của nhóm.
+- **DeepSeek V4 Pro chỉ truy cập được qua API.** Nhóm gửi câu hỏi qua mạng và nhận câu trả lời, còn trọng số nằm trên máy chủ của nhà cung cấp, nhóm không chạm tới. Loại model đóng như vậy về nguyên tắc không fine-tune được, kể cả khi muốn, vì không có quyền với trọng số.
+- **Chỉ model mã nguồn mở mới fine-tune được.** Các model như Qwen hay Llama cho tải trọng số về, nên mới huấn luyện thêm trên đó được. Đây là lý do nếu có làm fine-tune thì phải chọn một model mở chạy tại máy, không phải DeepSeek.
+
+Vì thế trong đề tài, DeepSeek V4 Pro giữ nguyên vai trò vế model mạnh dùng qua API, còn fine-tune nếu làm là làm trên một model mở nhỏ hơn. Nói gọn cho hội đồng: DeepSeek không mở trọng số nên không fine-tune được dù muốn; muốn chứng minh năng lực huấn luyện thì fine-tune một model mã nguồn mở rồi đặt cạnh DeepSeek nguyên bản để so.
+
+### 6.2. Fine-tune Qwen2.5 thành công cụ CTF chạy local có khả thi không
+
+Một hướng mở rộng tự nhiên là fine-tune Qwen2.5 chuyên cho pentest, tạo ra một công cụ tự lấy flag chạy hẳn tại máy, không phụ thuộc API. Cần tách rõ hai câu hỏi: xây được không, và nó giỏi tới đâu.
+
+**Về mặt xây dựng, khả thi cao, vì phần khó nhất đã xong.**
+
+- Agent và harness của NoleAI đã chạy, nên model fine-tune chỉ cắm vào thay chỗ DeepSeek như một backend chạy tại máy, không phải viết lại từ đầu.
+- Fine-tune Qwen2.5 7B trên card RTX 3060 là làm được bằng QLoRA (lượng tử hóa 4-bit cộng adapter LoRA), một kỹ thuật phổ biến vừa với bộ nhớ đồ họa của card này.
+- Chạy để lấy flag thì chỉ cần nạp model đã fine-tune qua một trình chạy model tại máy, agent gọi nó hoàn toàn offline, không tốn chi phí mỗi lượt.
+
+**Về năng lực, cần giữ kỳ vọng thực tế, và chính dữ liệu của nhóm đã cảnh báo.**
+
+- Model nhỏ yếu hơn hẳn ở suy luận nhiều bước. Nhánh PentestGPT cộng qwen2.5 7B trước đây chỉ giải ba trên mười hai bài chung, trong khi nhánh DeepSeek giải tám, và model nhỏ cần điều hướng nhiều hơn rõ rệt.
+- Fine-tune cải thiện được những thứ 7B học nhanh: kỷ luật định dạng khi gọi công cụ, bớt lạc hướng, quen nhịp chạy rồi quan sát rồi chạy tiếp, giảm số lần người phải can thiệp.
+- Fine-tune khó lấp khoảng cách suy luận giữa một model 7B và một model lớn hơn nhiều bậc. Với bài khó cần chuỗi khai thác dài, model nhỏ nhiều khả năng vẫn kẹt.
+
+**Khoảng cách đó lại chính là kết quả tốt cho đề tài, không phải thất bại.** Nhóm đo được fine-tune kéo một model nhỏ local lên bao nhiêu so với chính nó khi chưa train, dưới dạng một bảng ba cột: Qwen nguyên bản, Qwen fine-tune, và DeepSeek nguyên bản. Con số cho thấy cùng lúc hai điều, rằng fine-tune có tác dụng thật và vẫn còn khoảng cách với model lớn. Đây là đóng góp đo được, và nó trả lời thẳng câu hỏi của thầy: nhóm không chỉ mượn model có sẵn mà đã tự huấn luyện một model chuyên pentest chạy offline, có số liệu chứng minh.
+
+Hai rào cản phải lường trước khi giao nhánh này:
+
+- Phần khó nhất là dữ liệu huấn luyện, không phải GPU. Cần vài nghìn phiên pentest mẫu chất lượng; cách khả thi là cho model mạnh chạy agent trên các target không phải XBOW rồi ghi lại các phiên thành công làm dữ liệu.
+- Nhiễm dữ liệu test là lằn ranh sinh tử. Tuyệt đối không fine-tune trên bài XBOW dùng để chấm, vì lỡ dính là toàn bộ số liệu mất giá trị. Luật này đã khóa trong `09_ke_hoach_fine_tune.md` và phải tuân thủ tuyệt đối.
+
+Chốt lại: làm ra công cụ thì khả thi cao, nhưng đừng kỳ vọng model 7B tự giải sạch flag như DeepSeek. Giá trị nằm ở chỗ đo được fine-tune nâng model nhỏ lên bao nhiêu, chứ không phải ở chỗ bắt nó thắng model lớn. Đặt mục tiêu "lấp một phần khoảng cách, có số đo rõ" thì vừa khả thi vừa đúng hướng thầy gợi ý.
+
 ## 7. Hai trục đánh giá bổ sung: báo cáo và khả năng giải thích
 
 Ngoài việc bắt được flag hay không, Thầy Đỉnh gợi ý so thêm vài mặt sát với một cuộc pentest thật. Hai mặt đáng đưa vào đề tài là chất lượng báo cáo và khả năng giải thích.
