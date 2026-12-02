@@ -139,7 +139,9 @@ cho emoji, và phân cấp thị giác rõ ràng.
 
 ## 9. Đọc sơ đồ workflow (một lượt chạy từ đầu đến cuối)
 
-Sơ đồ `NoleAI_workflow.drawio` kể lại trọn một lượt NoleAI giải một bài, màu phân theo vai trò:
+![NoleAI agent workflow](NoleAI_workflow.drawio.png)
+
+Sơ đồ trên (`NoleAI_workflow.drawio`) kể lại trọn một lượt NoleAI giải một bài, màu phân theo vai trò:
 agent màu xanh, harness màu cam, sandbox màu tím, target màu xám. Đoạn dưới đọc sơ đồ đó từ trên
 xuống, để dùng khi trình bày hình.
 
