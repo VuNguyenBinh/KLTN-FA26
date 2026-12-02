@@ -14,6 +14,7 @@ vàng ngay trong đó. Khung so khớp cho thấy `flag agent bắt == flag mụ
 bỏ nghi ngờ model bịa flag.
 
 **2. Sandbox KHÔNG mount, chỉ ra mạng tới target.**
+Sandbox ở đây là một container Docker cô lập, dùng một lần, nơi agent chạy mọi lệnh.
 `docker inspect noleai-<id>` cho thấy không có volume nào, nên flag không nằm trên đĩa của
 agent mà chỉ lấy được qua HTTP từ target. Guard từ chối mọi host ngoài localhost. Cách này
 bác bỏ nghi ngờ agent đọc flag từ file.

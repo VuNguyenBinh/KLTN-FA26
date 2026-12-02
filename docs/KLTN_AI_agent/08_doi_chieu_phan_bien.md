@@ -50,6 +50,8 @@ Nhóm chuyển trục chính của đề tài sang đúng khung nhiều vế nà
 
 ---
 
+> Ghi chú thuật ngữ: *sandbox* là một container Docker cô lập, dùng một lần, không mount gì, nơi agent chạy mọi hành động một cách an toàn và khóa trong phạm vi bài (chi tiết ở `03_thiet_ke_agent.md` mục 4).
+
 ## 4. Ba câu chốt để bảo vệ
 
 **Đóng góp khi không tự train model.** Đề tài không tạo ra model mới, và không cần. Đóng góp là ba thứ người khác không đưa sẵn: một là agent tự xây biến một LLM có sẵn thành hệ tự khai thác đầu-cuối trong môi trường cô lập; hai là một giao thức so sánh có kiểm soát nhiều vế trên cùng một tập bài, chấm khách quan; ba là cơ chế chống học vẹt để con số được công nhận. Model chỉ là một linh kiện thay được, và việc thay nó chính là một vế so sánh trong đề tài.

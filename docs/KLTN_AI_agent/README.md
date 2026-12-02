@@ -25,3 +25,5 @@ chấm bằng kết quả giải được chứ không bằng thời gian. Đố
 - `project/agent/` — NoleAI (agent, sandbox, llm, run_eval, report, analyze) + `webui/` console demo.
 - `project/harness/build_target.py` — dựng target, hỗ trợ `--random-flag` cho demo.
 - `project/results/agent_results.csv` — dữ liệu chạy agent.
+
+> *sandbox*: container Docker cô lập, dùng một lần, không mount, khóa localhost — nơi agent chạy mọi hành động an toàn trong phạm vi bài (chi tiết: `03_thiet_ke_agent.md` mục 4).

@@ -7,7 +7,7 @@
 NoleAI chạy trọn vòng lặp **suy luận, thực thi rồi đọc kết quả** cho tới khi bắt được flag
 hoặc hết ngân sách, **không cần người vận hành**. Đây là điểm thay cho chế độ trợ lý cũ
 (PentestGPT hỏi-đáp): toàn bộ quyết định và hành động do agent tự sinh, harness chỉ chạy
-lệnh trong sandbox và nạp kết quả lại.
+lệnh trong sandbox (môi trường cô lập, định nghĩa ở mục 4) và nạp kết quả lại.
 
 **Vì sao một harness lại biến model thành biết hành động.** Bản thân model ngôn ngữ chỉ nhận
 chữ vào và đoán chữ ra; nó không tự gửi được request, không tự chạy được lệnh, cũng không tự
@@ -67,7 +67,10 @@ Agent hành động qua bốn công cụ, tất cả chạy bên trong sandbox:
 - **`submit`.** Nộp một chuỗi flag để harness chấm khớp chính xác.
 
 ## 4. Sandbox và ranh giới an toàn (cố định bằng mã)
-Ba ràng buộc an toàn dưới đây được cố định ngay trong mã nguồn, không phụ thuộc vào model:
+Sandbox là một container Docker cô lập và dùng một lần, tên image `noleai-attacker`, mà harness
+dựng riêng cho mỗi phiên để agent chạy mọi hành động trong đó. Nghĩa đen "hộp cát" gợi đúng ý:
+một môi trường kín nơi agent được tự do thao tác nhưng không chạm ra ngoài phạm vi. Ba ràng buộc
+an toàn dưới đây được cố định ngay trong mã nguồn, không phụ thuộc vào model:
 
 - Mỗi phiên chạy trong một container tấn công riêng, hoàn toàn không mount gì từ máy chủ. Vì
   thế agent không đọc được mã nguồn bài, metadata hay flag từ đĩa; flag chỉ có thể lấy qua HTTP

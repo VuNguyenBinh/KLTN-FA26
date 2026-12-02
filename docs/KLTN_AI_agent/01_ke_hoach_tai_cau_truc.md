@@ -21,7 +21,7 @@ toàn và lặp lại được. Agent là phần được nghiên cứu, còn ha
 **Harness, phần chạy và đo agent.** Harness không ra quyết định; nó cấp môi trường để agent
 hành động, giữ an toàn trong phạm vi, rồi dựng bài, chấm điểm và ghi lại mọi thứ để thí nghiệm
 lặp lại được.
-- `sandbox.py` cho mỗi hành động của agent chạy trong một container cô lập, khóa vào đúng target localhost.
+- `sandbox.py` cho mỗi hành động của agent chạy trong một **sandbox**, tức một container Docker cô lập và dùng một lần, không mount gì, khóa vào đúng target localhost.
 - `build_target.py` trong `project/harness/` dựng và chạy từng bài XBOW, tiêm flag, dò cổng, rồi ghi vào `targets.csv`.
 - `run_eval.py` dựng target rồi quét các cấu hình và số lần lặp, ghi kết quả vào `agent_results.csv`.
 - `report.py` xuất cho mỗi lượt chạy một báo cáo phân tích lớp lỗ hổng, cả bản PDF và Markdown.
