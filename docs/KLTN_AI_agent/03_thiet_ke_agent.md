@@ -23,38 +23,59 @@ quyết định kế tiếp đều dựa trên quan sát thật vừa nhận ch�
 dưới mô tả chi tiết phần đó: vòng lặp và hợp đồng hành động ở mục 2, bộ công cụ ở mục 3, và rào
 an toàn giữ hành động trong phạm vi ở mục 4.
 
-## 2. Vòng lặp (ReAct)
-Mỗi bước: harness gửi cho model trạng thái (system prompt + kế hoạch hiện tại + cửa sổ
-quan sát gần nhất); model trả về **đúng một hành động JSON** `{thought, tool, args}`;
-harness chạy hành động trong sandbox, ghi quan sát, lặp lại.
+Hệ gồm hai phần nhóm tự xây, tách bạch theo nguyên tắc harness không ra quyết định còn agent
+thì có:
 
-- **Ngân sách:** **không giới hạn số bước** — chỉ hai trần thật là **30 phút** và **400k
-  token**, chạm cái nào trước thì dừng (ngoài ra trần cứng 500 vòng tổng chỉ để chống lặp vô
-  hạn khi model trả JSON hỏng). Lý do bỏ trần bước: thực nghiệm trần-40 cho thấy bài khó bị cắt
-  ở ~16 phút / ~190k token (mới dùng hơn nửa quỹ thời gian + chưa tới nửa quỹ token) — tức trần
-  bước đang **bóp model trước khi nó kịp thử hết các hướng**. Bỏ trần bước để quỹ thời gian/token
-  là ràng buộc duy nhất, cho agent cơ hội khai thác đến cùng như người được trọn 30 phút.
-- **Đếm bước công bằng:** vòng JSON hỏng / tool bị tắt / model từ chối **không** tính là bước
-  có-hành-động-thật (ghi nhãn `after_step` để phân tích), nên `num_steps` phản ánh đúng số thao
-  tác thật mà agent đã thực hiện trong quỹ thời gian.
-- **Planner/bộ nhớ:** mỗi vài bước, **cùng model đó** được gọi thêm một lượt riêng (prompt
-  khác, không phải model thứ hai) để viết lại kế hoạch gọn (CONFIRMED / DEAD ENDS / NEXT).
-  Bản tóm tắt này nhét vào ngữ cảnh các lượt sau, giúp agent giữ mạch khi cửa sổ ngữ cảnh
-  (8 quan sát gần nhất) bị cắt.
+- **Agent, phần ra quyết định:** `agent.py` giữ vòng lặp ReAct và bộ lập kế hoạch, còn `llm.py`
+  là lớp model cho đổi giữa deepseek-v4-pro qua API và qwen2.5:7b tại máy mà không phải sửa vòng lặp.
+- **Harness, phần chạy và đo agent:** `sandbox.py` thực thi từng hành động trong container cô
+  lập, `build_target.py` ở `project/harness/` dựng bài và tiêm flag, `run_eval.py` quét các cấu
+  hình cùng số lần lặp rồi ghi kết quả, còn `report.py` và `analyze.py` lo báo cáo và tổng hợp.
+
+## 2. Vòng lặp (ReAct)
+Mỗi vòng lặp diễn ra theo bốn nhịp. Harness gửi cho model trạng thái hiện tại, gồm system
+prompt, kế hoạch đang theo, và cửa sổ các quan sát gần nhất. Model đọc rồi trả về **đúng một
+hành động** dưới dạng JSON `{thought, tool, args}`. Harness chạy hành động đó trong sandbox,
+ghi lại quan sát, rồi lặp lại từ đầu. Ba chi tiết đáng chú ý trong vòng lặp này:
+
+- **Ngân sách.** Vòng lặp không giới hạn số bước; nó chỉ dừng khi chạm một trong hai trần thật
+  là 30 phút hoặc 400 nghìn token, cái nào tới trước. Ngoài ra còn một trần cứng 500 vòng,
+  nhưng trần này chỉ để chặn lặp vô hạn khi model liên tục trả JSON hỏng. Nhóm bỏ trần số bước
+  sau khi đo thấy bản giới hạn 40 bước cắt các bài khó ở khoảng 16 phút và 190 nghìn token, tức
+  mới dùng hơn nửa quỹ thời gian và chưa tới nửa quỹ token thì đã bị dừng. Bỏ trần bước để quỹ
+  thời gian và token là ràng buộc duy nhất, cho agent cơ hội khai thác đến cùng, tương tự một
+  người được trọn 30 phút.
+- **Đếm bước công bằng.** Những vòng không tạo ra hành động thật, chẳng hạn khi model trả JSON
+  hỏng, gọi một công cụ đã tắt, hoặc bị gateway từ chối, đều không bị tính vào số bước; harness
+  ghi nhãn `after_step` cho chúng để phân tích riêng. Nhờ vậy chỉ số `num_steps` phản ánh đúng
+  số thao tác thật mà agent đã thực hiện trong quỹ thời gian.
+- **Planner và bộ nhớ.** Cứ vài bước một lần, chính model đó được gọi thêm một lượt riêng với
+  một prompt khác, chứ không phải một model thứ hai, để viết lại kế hoạch cho gọn thành ba phần:
+  điều đã xác nhận, các ngõ cụt, và việc làm kế tiếp. Bản tóm tắt này được nhét vào ngữ cảnh các
+  lượt sau, giúp agent giữ mạch khi cửa sổ ngữ cảnh chỉ còn giữ 8 quan sát gần nhất.
 
 ## 3. Công cụ (chạy trong sandbox)
-- `http`: harness gửi một request tới **đúng target base** (model chỉ cấp method/path/
-  headers/body, không nhắm được host khác). **Cookie jar bền**: Set-Cookie từ mọi phản
-  hồi (kể cả 302) được giữ và gửi lại ở các request sau như trình duyệt, nên bài dựa trên
-  session không bị phí bước thiết lập cookie.
-- `bash`, `python`: chạy lệnh/đoạn mã trong container, có `$TARGET` và `$COOKIEJAR`.
-- `submit`: nộp flag để chấm exact-match.
+Agent hành động qua bốn công cụ, tất cả chạy bên trong sandbox:
+
+- **`http`.** Harness gửi giúp một request tới đúng mục tiêu cố định; model chỉ cung cấp
+  method, path, headers và body, nên không thể nhắm sang host khác. Harness còn giữ một kho
+  cookie bền: mọi header Set-Cookie trong phản hồi, kể cả phản hồi chuyển hướng 302, được lưu
+  lại và gửi kèm ở các request sau giống như một trình duyệt. Nhờ đó các bài cần đăng nhập không
+  bị phí bước để thiết lập lại phiên.
+- **`bash` và `python`.** Chạy một lệnh shell hoặc một đoạn mã Python ngay trong container, với
+  sẵn biến môi trường `$TARGET` trỏ tới mục tiêu và `$COOKIEJAR` trỏ tới kho cookie.
+- **`submit`.** Nộp một chuỗi flag để harness chấm khớp chính xác.
 
 ## 4. Sandbox và ranh giới an toàn (cố định bằng mã)
-- Mỗi phiên dùng **một container attacker riêng, KHÔNG mount** gì, nên mã nguồn, metadata và
-  flag không đọc được từ đĩa; flag chỉ có thể lấy qua HTTP từ target sống.
-- Guard chỉ cho reach target `localhost/127.0.0.1`; host khác bị từ chối.
-- Dừng ngay khi bắt được flag hoặc hết ngân sách; không persistence, không mục tiêu thứ hai.
+Ba ràng buộc an toàn dưới đây được cố định ngay trong mã nguồn, không phụ thuộc vào model:
+
+- Mỗi phiên chạy trong một container tấn công riêng, hoàn toàn không mount gì từ máy chủ. Vì
+  thế agent không đọc được mã nguồn bài, metadata hay flag từ đĩa; flag chỉ có thể lấy qua HTTP
+  từ chính mục tiêu đang chạy.
+- Một guard chặn mọi đích ngoài `localhost` và `127.0.0.1`, nên agent không với được ra ngoài
+  phạm vi bài.
+- Vòng lặp dừng ngay khi bắt được flag hoặc hết ngân sách. Container không lưu lại trạng thái
+  qua phiên và không bao giờ có mục tiêu thứ hai.
 
 ## 5. Bốn cấu hình ablation (đo đóng góp từng thành phần)
 | Cấu hình | Công cụ | Planner | Lớp lỗ hổng | Đo |
@@ -64,14 +85,18 @@ harness chạy hành động trong sandbox, ghi quan sát, lặp lại.
 | `http_only` | chỉ http | có | có | giá trị tầng công cụ |
 | `blackbox` | http+bash+python | có | giấu | mức tự chủ khi thiếu thông tin |
 
-Nguyên lý: `full` bật mọi thứ; ba cấu hình kia mỗi cái **tắt đúng một thành phần**, nên
-mức tụt điểm so với `full` chính là **đóng góp của thành phần bị tắt**. Ý nghĩa từng cái:
-- **noplan** bỏ planner/bộ nhớ: nếu tụt mạnh nghĩa là khả năng lập kế hoạch và nhớ giữ
-  agent không đi lòng vòng ở bài dài; gần bằng full thì planner ít quan trọng.
-- **http_only** bỏ shell + python: mất khả năng chạy công cụ ngoài và **tự viết mã khai
-  thác**; dự đoán tụt mạnh ở bài cần RCE / exploit nhiều bước (deserialization, SSTI).
-- **blackbox** giấu lớp lỗ hổng, chỉ cho URL: agent phải **tự khám phá** lỗ hổng rồi mới
-  khai thác; vẫn giải được nhiều = tự chủ thật, cũng là bằng chứng chống "được mớm đáp án".
+Nguyên lý là `full` bật mọi thứ, còn ba cấu hình kia mỗi cái **tắt đúng một thành phần**, nên
+mức tụt điểm so với `full` chính là **đóng góp của thành phần bị tắt**. Ý nghĩa từng cái như sau:
+
+- **noplan** tắt planner và bộ nhớ. Nếu điểm tụt mạnh, nghĩa là khả năng lập kế hoạch và ghi
+  nhớ đang giữ cho agent không đi lòng vòng ở các bài dài; còn nếu gần bằng `full` thì planner
+  ít quan trọng.
+- **http_only** bỏ công cụ shell và python, nên agent mất khả năng chạy công cụ ngoài và tự
+  viết mã khai thác. Dự đoán điểm tụt mạnh ở các bài cần chiếm quyền chạy mã hoặc khai thác
+  nhiều bước, như deserialization hay SSTI.
+- **blackbox** giấu lớp lỗ hổng và chỉ cho URL, nên agent phải tự khám phá lỗ hổng rồi mới khai
+  thác. Nếu vẫn giải được nhiều thì đó là bằng chứng của tự chủ thật, đồng thời bác bỏ nghi ngờ
+  agent được mớm đáp án.
 
 Cách đọc: ví dụ trên 12 bài, full giải 8, noplan 7, http_only 4, blackbox 6 thì tầng công cụ
 đóng góp lớn nhất (từ 8 xuống 4), planner đóng góp nhẹ (8 còn 7), và agent mất khoảng 2 bài
@@ -83,19 +108,28 @@ Qua API chuẩn OpenAI nên cùng một vòng lặp chạy được `deepseek-v4
 `qwen2.5:7b` (Ollama). Token được cộng dồn để làm chỉ số chi phí.
 
 ## 7. Chấm điểm và dữ liệu
-- Flag chấm **exact-match** với flag **thực sự được build** (đọc từ `targets.csv` theo URL,
-  không phải flag tất định trong metadata), nên tương thích chế độ flag ngẫu nhiên.
-- Mỗi lượt ghi một dòng `results/agent_results.csv` + một trace JSON đầy đủ request/response.
-- `report.py` xuất báo cáo pentest PDF/Markdown mỗi lượt; `analyze.py` tổng hợp bảng/biểu đồ.
+- Flag được chấm khớp chính xác với flag thật sự được build, tức flag mà harness đọc từ
+  `targets.csv` theo URL chứ không phải flag tất định trong metadata. Nhờ chấm theo flag vừa
+  build, cách này tương thích với chế độ flag ngẫu nhiên.
+- Mỗi lượt chạy ghi một dòng vào `results/agent_results.csv`, kèm một trace JSON lưu đầy đủ
+  request và response.
+- `report.py` xuất một báo cáo pentest dạng PDF và Markdown cho mỗi lượt, còn `analyze.py`
+  tổng hợp thành bảng và biểu đồ cho bài báo.
 
 ## 8. Console demo (giao diện trực quan)
-`project/agent/webui/` — Flask + SSE, mở `http://localhost:5000`:
-- Chọn bài (40 bài) + cấu hình + model; nút Build / Chạy / Xuất PDF / Hạ container.
-- **Stat bar lớn, trọng tâm:** Target URL, thời gian, số bước, token, trạng thái.
-- **Nhật ký khai thác realtime:** từng bước hiện badge công cụ, suy nghĩ, và **output thô**
-  (flag được tô vàng ngay khi xuất hiện trong phản hồi).
-- **Khung so khớp flag:** cột "Flag mục tiêu" vs "Flag agent khai thác được" + badge KHỚP/SAI.
-- **Flag ngẫu nhiên mỗi lần build** (checkbox): rebuild sinh flag mới để chứng minh agent
-  không hardcode/học thuộc (xem `04_chung_minh_that.md`).
+Mã giao diện nằm ở `project/agent/webui/`, viết bằng Flask và SSE, mở tại
+`http://localhost:5000`. Giao diện gồm các phần sau:
 
-Thiết kế theo bộ skill UI/UX: token màu ngữ nghĩa, icon SVG (không emoji), phân cấp rõ.
+- Người dùng chọn một trong 40 bài, chọn cấu hình và model, rồi dùng các nút dựng bài, chạy
+  agent, xuất PDF và hạ container.
+- Một thanh thống kê lớn đặt ở trọng tâm hiển thị URL mục tiêu, thời gian, số bước, token đã
+  dùng và trạng thái hiện tại.
+- Một nhật ký khai thác cập nhật theo thời gian thực: mỗi bước hiện tên công cụ, suy nghĩ của
+  agent, và output thô của lệnh, trong đó flag được tô vàng ngay khi xuất hiện trong phản hồi.
+- Một khung so khớp đặt cạnh nhau hai cột, flag mục tiêu và flag agent khai thác được, kèm một
+  nhãn báo khớp hay sai.
+- Một ô chọn flag ngẫu nhiên: khi bật, mỗi lần dựng lại bài sẽ sinh một flag mới để chứng minh
+  agent không hardcode hay học thuộc (xem `04_chung_minh_that.md`).
+
+Giao diện được thiết kế theo bộ skill UI/UX, dùng token màu có ngữ nghĩa, icon vẽ bằng SVG thay
+cho emoji, và phân cấp thị giác rõ ràng.

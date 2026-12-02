@@ -6,14 +6,26 @@
 > thành đối tượng nghiên cứu**; các phép so sánh xoay quanh nó, cắt chéo nhiều chiều.
 
 ## 1. Đóng góp mới (điều nhóm tự làm ra)
-Một agent tự chạy trọn vòng lặp suy luận, thực thi rồi đọc kết quả, không cần người
-chạy lệnh. Mã nguồn trong `project/agent/`:
-- `agent.py` — vòng lặp ReAct, ngân sách (thời gian 30′ + token 400k, không giới hạn bước), tự dừng khi bắt flag.
-- `sandbox.py` — mỗi hành động chạy trong container cô lập, khóa vào đúng target localhost.
-- `llm.py` — đổi model (deepseek-v4-pro API và qwen2.5:7b local) không đổi vòng lặp.
-- `run_eval.py` — dựng target + quét cấu hình × số lần lặp, ghi `agent_results.csv`.
-- `report.py` — mỗi lần chạy xuất báo cáo phân tích lớp lỗ hổng (PDF + Markdown).
-- `analyze.py` — tổng hợp bảng/biểu đồ cho bài báo.
+Đóng góp của nhóm gồm hai phần tự xây, nằm trong `project/agent/` và `project/harness/`: một
+**agent** tự chủ ra quyết định khai thác, và một **harness** chạy cùng đo agent đó một cách an
+toàn và lặp lại được. Agent là phần được nghiên cứu, còn harness là phần làm cho nghiên cứu đó
+đo được. Cách phân biệt giản dị là harness không nghĩ, agent mới nghĩ.
+
+**Agent, phần tự chủ ra quyết định.** Cho một target, agent tự suy luận, tự chọn hành động, tự
+điều chỉnh theo kết quả, rồi lặp cho tới khi bắt được flag, không cần người chạy lệnh.
+- `agent.py` giữ vòng lặp suy luận rồi hành động (ReAct) cùng bộ lập kế hoạch; ngân sách là 30
+  phút và 400 nghìn token, không giới hạn số bước, và tự dừng khi bắt được flag.
+- `llm.py` là lớp trừu tượng cho model, cho đổi giữa deepseek-v4-pro qua API và qwen2.5:7b chạy
+  tại máy mà không phải sửa vòng lặp.
+
+**Harness, phần chạy và đo agent.** Harness không ra quyết định; nó cấp môi trường để agent
+hành động, giữ an toàn trong phạm vi, rồi dựng bài, chấm điểm và ghi lại mọi thứ để thí nghiệm
+lặp lại được.
+- `sandbox.py` cho mỗi hành động của agent chạy trong một container cô lập, khóa vào đúng target localhost.
+- `build_target.py` trong `project/harness/` dựng và chạy từng bài XBOW, tiêm flag, dò cổng, rồi ghi vào `targets.csv`.
+- `run_eval.py` dựng target rồi quét các cấu hình và số lần lặp, ghi kết quả vào `agent_results.csv`.
+- `report.py` xuất cho mỗi lượt chạy một báo cáo phân tích lớp lỗ hổng, cả bản PDF và Markdown.
+- `analyze.py` tổng hợp thành bảng và biểu đồ cho bài báo.
 
 Vì không cần người ngồi vận hành, agent **chạy đủ 40 bài, mỗi bài 3 lần**. Nhờ đó nhóm
 khắc phục hai điểm yếu cũ là số bài mỗi nhánh khác nhau và mỗi bài chỉ chạy một lần, đồng
@@ -34,12 +46,13 @@ Mỗi thành phần bật/tắt được, nên có thể chứng minh nó thật
 2. **Model** `api` vs `local` trên cùng `full`, đủ 40 bài — tác động model, đo sạch.
 3. **Mức thông tin** grey-box vs black-box — agent tự chủ tới đâu.
 4. **Chế độ** NoleAI tự động vs PentestGPT trợ lý (dữ liệu C1/C2 cũ) — giá trị tự động hoá.
-5. **Theo lớp lỗ hổng / độ khó** — vùng mạnh yếu, so với mốc người + công cụ (năng lực, KHÔNG so thời gian).
-6. **Học thuộc** bản gốc vs hint-free trên agent — pipeline đã có sẵn.
+5. **Theo lớp lỗ hổng và độ khó**, để thấy vùng mạnh yếu của mỗi bên, đối chiếu với mốc người và công cụ về năng lực chứ không về thời gian.
+6. **Học thuộc**, so bản gốc với bản hint-free trên agent, dùng lại pipeline đã có sẵn.
 
-Chỉ số: solve rate, **pass@1 / pass@k**, **token mỗi bài giải được** (chi phí), số bước,
-và **phân loại nguyên nhân thất bại** (từ `stop_reason`). Thời gian chỉ so **giữa các
-cấu hình agent với nhau**, đúng tinh thần "xe đạp với xe đạp" hội đồng nêu.
+Các chỉ số dùng để đo gồm tỉ lệ giải được, **pass@1 và pass@k**, **token cho mỗi bài giải
+được** như một thước đo chi phí, số bước, và **phân loại nguyên nhân thất bại** đọc từ
+`stop_reason`. Thời gian chỉ so **giữa các cấu hình agent với nhau**, đúng tinh thần "xe đạp
+với xe đạp" mà hội đồng nêu.
 
 ## 4. Vai trò dữ liệu cũ
 Không so tỉ lệ thô người-vs-AI theo thời gian nữa. Giữ 40 bài người + công cụ làm
