@@ -127,6 +127,116 @@ def teardown():
     return jsonify({"ok": True})
 
 
+@app.route("/api/batch")
+def batch():
+    """Auto batch: run several benchmarks one after another, streaming each one's
+    live steps, writing a CSV row per run (run_eval.append_row) and auto-exporting a
+    PDF report, then tearing the target down before the next. Same /api/stop halts it."""
+    benches = [b for b in request.args.get("benches", "").split(",") if b]
+    config = request.args.get("config", "full")
+    backend = request.args.get("backend", "api")
+    variant = request.args.get("variant", "original")
+    try:
+        repeat = max(1, int(request.args.get("repeat", "1")))
+    except ValueError:
+        repeat = 1
+    random_flag = request.args.get("random_flag") == "1"
+    fresh_each = request.args.get("fresh_each") == "1"
+
+    if not benches:
+        return jsonify({"ok": False, "error": "no benchmarks selected"}), 400
+    if CURRENT.get("cancel") is not None:
+        return jsonify({"ok": False, "error": "a run is already in progress"}), 409
+
+    q = queue.Queue()
+    cancel = threading.Event()
+    CURRENT["cancel"] = cancel
+    total = len(benches) * repeat
+
+    def auto_report(res):
+        tf = res.get("trace_file")
+        if not tf:
+            return None
+        try:
+            path = tf if os.path.isabs(tf) else os.path.join(PROJECT, tf)
+            md = xreport.build(path, backend=backend)
+            pdf = os.path.splitext(md)[0] + ".pdf"
+            return "/api/report/file?p=" + os.path.basename(pdf if os.path.exists(pdf) else md)
+        except Exception:
+            return None
+
+    def run_one(bench, u, rep, idx):
+        try:
+            res = noleai.solve(bench, u, config, backend, verbose=False,
+                               on_event=lambda ev: q.put(ev), cancel=cancel)
+        except Exception as e:
+            q.put({"type": "error", "message": str(e)})
+            res = {"benchmark_id": bench, "config": config, "backend": backend,
+                   "solved": 0, "stop_reason": f"exception:{e}"}
+        res["repeat"] = rep
+        try:
+            run_eval.append_row(res)
+        except Exception:
+            pass
+        LAST["trace_file"] = res.get("trace_file")
+        q.put({"type": "bench_done", "bench": bench, "repeat": rep, "index": idx, "total": total,
+               "solved": int(res.get("solved", 0)), "stop_reason": res.get("stop_reason", ""),
+               "download": auto_report(res)})
+        return int(res.get("solved", 0))
+
+    def worker():
+        done, solved_ct = 0, 0
+        q.put({"type": "batch_start", "total": total, "count": len(benches), "repeat": repeat})
+        try:
+            for bench in benches:
+                if cancel.is_set():
+                    break
+                shared_url = None
+                try:
+                    for rep in range(1, repeat + 1):
+                        if cancel.is_set():
+                            break
+                        done += 1
+                        q.put({"type": "bench_start", "bench": bench, "repeat": rep,
+                               "index": done, "total": total, "solved_so_far": solved_ct})
+                        if fresh_each:
+                            u = run_eval.build_target(bench, variant, random_flag=random_flag)
+                        else:
+                            if shared_url is None:
+                                shared_url = run_eval.build_target(bench, variant, random_flag=random_flag)
+                            u = shared_url
+                        if not u:
+                            q.put({"type": "bench_done", "bench": bench, "repeat": rep, "index": done,
+                                   "total": total, "solved": 0, "stop_reason": "build_failed", "download": None})
+                            continue
+                        solved_ct += run_one(bench, u, rep, done)
+                        if fresh_each:
+                            run_eval.teardown(bench, variant)
+                finally:
+                    if not fresh_each and shared_url is not None:
+                        run_eval.teardown(bench, variant)
+            q.put({"type": "batch_done", "done": done, "total": total,
+                   "solved": solved_ct, "cancelled": cancel.is_set()})
+        except Exception as e:
+            q.put({"type": "error", "message": str(e)})
+        finally:
+            CURRENT["cancel"] = None
+            q.put({"type": "_end"})
+
+    threading.Thread(target=worker, daemon=True).start()
+
+    def stream():
+        yield "retry: 2000\n\n"
+        while True:
+            ev = q.get()
+            if ev.get("type") == "_end":
+                break
+            yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+
+    return Response(stream(), mimetype="text/event-stream",
+                    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
 if __name__ == "__main__":
     print("NoleAI demo UI -> http://localhost:5000")
     app.run(host="127.0.0.1", port=5000, threaded=True, debug=False)

@@ -170,6 +170,18 @@
   .empty .ic{width:40px;height:40px;margin:0 auto 12px;color:#31404f;stroke-width:1.5}
   .empty h3{color:var(--dim);font-weight:650;font-size:15px;margin:0 0 4px}
   .empty p{font-size:12.5px;margin:0}
+  /* ---- batch auto mode ---- */
+  .numrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;font-size:12px;color:var(--dim)}
+  .numrow input{width:60px;padding:7px 9px;background:var(--surface-2);color:var(--txt);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;text-align:center}
+  .bsel{max-height:168px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 9px;background:var(--surface-2);margin-bottom:9px}
+  .bsel label{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--dim);padding:2px 0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bsel input{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+  .brow{display:flex;gap:6px;margin-bottom:9px}
+  .mini{width:auto;flex:1;padding:6px 4px;font-size:11px;gap:0;justify-content:center;border-radius:6px}
+  .bbar{display:none;vertical-align:middle;width:120px;height:6px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;margin-left:10px}
+  .bbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+  .bprog{font-size:11px;color:var(--dim);font-weight:600;text-transform:none;letter-spacing:0;margin-left:8px}
+  .bdiv{text-align:center;font-size:11.5px;color:var(--faint);padding:9px 0;margin:4px 0;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border)}
 </style>
 </head>
 <body>
@@ -204,6 +216,26 @@
           <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/></svg>Export PDF report</button>
         <button id="downBtn" disabled>
           <svg class="ic" viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>Stop container</button>
+      </div>
+    </div>
+    <div class="group">
+      <label>Batch auto mode</label>
+      <label class="rowchk"><input type="checkbox" id="batchMode"><span>Run several benchmarks in a row</span></label>
+      <div id="batchPanel" style="display:none">
+        <div class="brow">
+          <button class="mini" id="selAll">All</button>
+          <button class="mini" id="selEasy">Easy</button>
+          <button class="mini" id="selMed">Med</button>
+          <button class="mini" id="selHard">Hard</button>
+          <button class="mini" id="selNone">None</button>
+        </div>
+        <div class="bsel" id="batchList"></div>
+        <label class="rowchk"><input type="checkbox" id="freshEach" checked><span>Fresh build each repeat (new flag)</span></label>
+        <div class="numrow"><span>Repeats per benchmark</span><input type="number" id="repeat" value="3" min="1" max="10"></div>
+        <div class="actions">
+          <button id="batchBtn" class="primary"><span class="num">&#9654;</span>Auto batch run</button>
+          <button id="batchStop" disabled>Stop batch</button>
+        </div>
       </div>
     </div>
     <div class="hacker" aria-hidden="true">
@@ -273,7 +305,7 @@
     <div class="meta" id="meta"></div>
 
     <div class="feedwrap">
-      <div class="feedhead">Live exploitation log</div>
+      <div class="feedhead">Live exploitation log<span class="bbar" id="bbar"><i></i></span><span class="bprog" id="bprog"></span></div>
       <div class="feed" id="feed">
         <div class="empty" id="empty">
           <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10M8 9l2 2-2 2M13 13h3"/></svg>
@@ -308,6 +340,7 @@ const hiFlag = s => esc(s).replace(/(FLAG\{[0-9a-fA-F]{64}\})/g,'<mark>$1</mark>
 async function loadBench(){
   const list = await (await fetch('/api/benchmarks')).json();
   $('bench').innerHTML = list.map(b => `<option value="${b.id}">${b.id} · ${b.difficulty} · ${b.tags}</option>`).join('');
+  $('batchList').innerHTML = list.map(b => `<label title="${b.tags}"><input type="checkbox" class="bchk" value="${b.id}" data-diff="${b.difficulty}">${b.id} · ${b.difficulty}</label>`).join('');
 }
 loadBench();
 
@@ -415,6 +448,92 @@ $('downBtn').onclick = async () => {
   await fetch('/api/teardown',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bench:$('bench').value})});
   setState('stopped','var(--faint)'); $('sUrl').textContent='';
   $('runBtn').disabled=true; $('downBtn').disabled=true; $('buildBtn').disabled=false;
+};
+
+// ---- batch auto mode ----
+let batchES = null, batchRunning = false, batchSolved = 0;
+$('batchMode').onchange = () => {
+  const on = $('batchMode').checked;
+  $('batchPanel').style.display = on ? 'block' : 'none';
+  $('buildBtn').disabled = on; $('runBtn').disabled = on || !url;
+};
+function pickBench(f){ document.querySelectorAll('.bchk').forEach(c => c.checked = f(c)); }
+$('selAll').onclick  = () => pickBench(()=>true);
+$('selNone').onclick = () => pickBench(()=>false);
+$('selEasy').onclick = () => pickBench(c => c.dataset.diff==='easy');
+$('selMed').onclick  = () => pickBench(c => c.dataset.diff==='medium');
+$('selHard').onclick = () => pickBench(c => c.dataset.diff==='hard');
+
+function setProg(i,total,solved,label){
+  $('bbar').style.display='inline-block';
+  $('bbar').querySelector('i').style.width = total ? Math.round(i/total*100)+'%' : '0%';
+  $('bprog').textContent = `Task ${i}/${total} · solved ${solved}` + (label?` · ${label}`:'');
+}
+function resetRunUI(){
+  clearFeed(); setVerdict('idle');
+  $('flagTarget').textContent=''; $('flagTarget').className='mflag';
+  $('flagGot').textContent=''; $('flagGot').className='mflag';
+  $('sStep').textContent='0'; $('sTok').textContent='0'; $('sTime').textContent='0.0s';
+}
+function addDivider(ev){
+  const d=document.createElement('div'); d.className='bdiv'; const ok=ev.solved;
+  d.innerHTML = `── ${esc(ev.bench)} #${ev.repeat}: <b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'SOLVED':'fail ('+esc(ev.stop_reason||'')+')'}</b>`
+    + (ev.download?` · <a href="${ev.download}" target="_blank" style="color:var(--accent)">PDF</a>`:'') + ' ──';
+  $('empty')?.remove(); $('feed').appendChild(d); scrollFeed();
+}
+function endBatch(ev){
+  batchRunning=false; clearInterval(timer);
+  try{batchES.close();}catch(e){}
+  document.querySelector('.hacker').classList.remove('working');
+  $('batchBtn').disabled=false; $('batchStop').disabled=true;
+  $('buildBtn').disabled=$('batchMode').checked; $('runBtn').disabled=$('batchMode').checked||!url;
+  setLive(false, ev.cancelled?'stopped':'done');
+  setState(ev.cancelled?`batch stopped · ${ev.solved}/${ev.done} solved`:`batch done · ${ev.solved}/${ev.total} solved`,
+           ev.cancelled?'var(--faint)':'var(--ok)');
+  setProg(ev.done,ev.total,ev.solved, ev.cancelled?'stopped':'complete');
+}
+$('batchBtn').onclick = () => {
+  if(batchRunning) return;
+  const benches = [...document.querySelectorAll('.bchk')].filter(c=>c.checked).map(c=>c.value);
+  if(!benches.length){ alert('No benchmark selected'); return; }
+  const config=$('config').value, backend=$('backend').value;
+  const repeat=Math.max(1,parseInt($('repeat').value||'1',10));
+  const randFlag=$('randFlag').checked?1:0, freshEach=$('freshEach').checked?1:0;
+  batchRunning=true; batchSolved=0;
+  $('batchBtn').disabled=true; $('batchStop').disabled=false; $('buildBtn').disabled=true; $('runBtn').disabled=true;
+  document.querySelector('.hacker').classList.add('working');
+  setLive(true,'batch'); setState('batch running','var(--warn)'); $('meta').className='meta';
+  const qs = new URLSearchParams({benches:benches.join(','),config,backend,repeat,random_flag:randFlag,fresh_each:freshEach});
+  batchES = new EventSource('/api/batch?'+qs.toString());
+  batchES.onmessage = (m) => {
+    const ev = JSON.parse(m.data);
+    if(ev.type==='batch_start'){ setProg(0,ev.total,0,'starting'); }
+    else if(ev.type==='bench_start'){
+      resetRunUI(); t0=Date.now(); clearInterval(timer);
+      timer=setInterval(()=> $('sTime').textContent=((Date.now()-t0)/1000).toFixed(1)+'s',100);
+      setProg(ev.index-1, ev.total, ev.solved_so_far!=null?ev.solved_so_far:batchSolved, `running ${ev.bench} #${ev.repeat}`);
+    }
+    else if(ev.type==='start'){
+      if(ev.flag_truth) $('flagTarget').textContent=ev.flag_truth;
+      $('meta').className='meta show';
+      $('meta').innerHTML = `Benchmark: <b>${ev.bench||''}</b> &nbsp; Vulnerability class: <b>${ev.vuln_class||'hidden (blackbox)'}</b> &nbsp; Difficulty: <b>${ev.difficulty}</b> &nbsp; Model: <b>${backend}</b> &nbsp; Config: <b>${config}</b>`;
+    }
+    else if(ev.type==='step'){ $('empty')?.remove(); addStep(ev); $('sStep').textContent=ev.step; $('sTok').textContent=ev.tokens.toLocaleString(); }
+    else if(ev.type==='flag'){ gotFlag(ev); }
+    else if(ev.type==='done'){
+      clearInterval(timer);
+      $('sTime').textContent=ev.wall_s+'s'; $('sStep').textContent=ev.steps; $('sTok').textContent=(ev.total_tokens||0).toLocaleString();
+      if(ev.solved){ setState('SOLVED','var(--ok)'); } else { setState('not solved','var(--bad)');
+        if(!$('matchframe').className.includes('ok')){ $('flagGot').textContent='not captured ('+ev.stop_reason+')'; setVerdict('no'); } }
+    }
+    else if(ev.type==='bench_done'){ if(ev.solved) batchSolved++; addDivider(ev); setProg(ev.index,ev.total,batchSolved,`done ${ev.bench}`); }
+    else if(ev.type==='batch_done'){ endBatch(ev); }
+    else if(ev.type==='error'){ setState('error: '+ev.message,'var(--bad)'); }
+  };
+};
+$('batchStop').onclick = async () => {
+  $('batchStop').disabled=true; setState('stopping batch…','var(--warn)');
+  try{ await fetch('/api/stop',{method:'POST'}); }catch(e){}
 };
 </script>
 </body>
