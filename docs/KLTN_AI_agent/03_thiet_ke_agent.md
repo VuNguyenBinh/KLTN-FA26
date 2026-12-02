@@ -9,6 +9,20 @@ hoặc hết ngân sách, **không cần người vận hành**. Đây là đi�
 (PentestGPT hỏi-đáp): toàn bộ quyết định và hành động do agent tự sinh, harness chỉ chạy
 lệnh trong sandbox và nạp kết quả lại.
 
+**Vì sao một harness lại biến model thành biết hành động.** Bản thân model ngôn ngữ chỉ nhận
+chữ vào và đoán chữ ra; nó không tự gửi được request, không tự chạy được lệnh, cũng không tự
+thấy kết quả. Nó giống một bộ não có kiến thức nhưng chưa có tay chân và giác quan. Harness là
+phần thân thể nối bộ não đó với mục tiêu: nó đọc hành động mà model mô tả bằng chữ, thực thi
+hành động thật trong sandbox, rồi đưa kết quả thật trở lại làm đầu vào cho vòng sau. Model cấp
+quyết định, harness cấp khả năng làm và đôi mắt để thấy hậu quả. Vì vậy model một mình không
+bắt được flag, nhưng model cùng harness thì bắt được, và đây chính là phần kỹ thuật nhóm tự xây.
+
+Để những hành động đó hợp lệ và bám đúng việc, harness ràng buộc model theo một hợp đồng chặt:
+mỗi lượt model phải trả về đúng một hành động JSON gồm suy nghĩ, công cụ và tham số, rồi mọi
+quyết định kế tiếp đều dựa trên quan sát thật vừa nhận chứ không phải tưởng tượng. Các mục bên
+dưới mô tả chi tiết phần đó: vòng lặp và hợp đồng hành động ở mục 2, bộ công cụ ở mục 3, và rào
+an toàn giữ hành động trong phạm vi ở mục 4.
+
 ## 2. Vòng lặp (ReAct)
 Mỗi bước: harness gửi cho model trạng thái (system prompt + kế hoạch hiện tại + cửa sổ
 quan sát gần nhất); model trả về **đúng một hành động JSON** `{thought, tool, args}`;
