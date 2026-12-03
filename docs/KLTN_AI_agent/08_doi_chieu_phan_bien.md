@@ -191,6 +191,54 @@ bổ sung hợp lý vì vậy không phải một benchmark mới hơn, mà mộ
 tự dựng không công bố để có bằng chứng sạch, vì không benchmark công khai đơn lẻ nào cho cả hai,
 và vì độ mới của benchmark không phải cách chống nhiễm.
 
+## 6.5. Phân vai hai bộ benchmark và phép so đa chiều
+
+Phần trên bác bỏ hướng đổi sang benchmark mới hơn. Phần này nói mặt ngược lại, vì sao vẫn giữ
+XBOW và vì sao tập giấu đáp án không mâu thuẫn mà bổ trợ cho nó. Hai bộ có hai vai khác nhau, và
+đặt cạnh nhau mới thành một phép so nhiều chiều.
+
+XBOW giữ vai định vị. Vì nó công khai và nhiều nhóm đã chạy, nó là chỗ duy nhất cho một mốc so
+sánh bên ngoài: đặt NoleAI cạnh các agent mạnh đã công bố như Codex, MAPTA và chính XBOW để biết
+agent nhóm tự thiết kế đứng ở đâu trong mặt bằng chung. Một bộ giấu đáp án không làm được việc
+này, vì không có leaderboard công khai để neo vào, nên nếu bỏ XBOW là mất đúng thứ thầy hội đồng
+yêu cầu. Nói cách khác, chính đặc tính công khai, thứ khiến XBOW bị nhiễm, lại là thứ cho nó giá
+trị định vị mà không bộ kín nào thay được.
+
+Tập giấu đáp án giữ vai kiểm chứng. Nó không nhằm định vị mà nhằm trả lời câu hỏi còn lại sau khi
+đã định vị: liệu điểm số có đến từ năng lực thật hay từ việc đã thấy bài. Vì đáp án và app không
+công khai trước khi đo, một model có nhớ bài cũng không có gì để nhớ. Tập này không đứng một mình
+mà ghép với hai cấu hình đã có trong đề tài. Cấu hình blackbox gỡ gợi ý lớp lỗ hổng để buộc agent
+tự nhận diện điểm yếu. Bản hint-free gỡ dấu hiệu nhận dạng bài để đo phần điểm đến từ việc nhận
+ra bài. Tập giấu đáp án gỡ nốt khả năng đã thấy bài lúc huấn luyện. Ba hướng này tấn công nghi
+ngờ học thuộc từ ba góc độc lập, nên nếu agent vẫn giải được qua cả ba thì kết luận năng lực thật
+đứng vững hơn nhiều so với dựa vào một phép đo duy nhất. Đây chính là phép so đa chiều: định vị
+ngoài bằng XBOW, cộng ba lớp kiểm chứng chống học thuộc chồng lên nhau.
+
+Ngoài hai lý do vai trò ở trên, việc chọn XBOW còn vững vì nhiều lẽ khác, đáng nêu khi hội đồng
+vặn.
+
+- **Chất lượng đã được kiểm.** Bộ bài do các công ty pentest chuyên nghiệp thiết kế, có phân bố
+  độ khó và khả năng khai thác đã xác nhận. Một tập tự dựng chưa có gì bảo chứng độ khó, nên XBOW
+  cho một nền đã được vetting để đối chiếu.
+- **Độ phủ và sức mạnh thống kê.** Một trăm linh tư bài trải nhiều lớp lỗ hổng và nhiều mức khó
+  cho phép lập bản đồ năng lực theo lớp và theo độ khó, điều một tập held-out nhỏ không làm được.
+  XBOW cho độ phủ, tập giấu đáp án cho độ sạch; dùng cả hai là lấy cả hai.
+- **Phần đã làm nằm trên XBOW.** Cả ba nhánh người, PentestGPT và NoleAI đã chạy trọn trên XBOW,
+  nên phép so cặp, tức trục lõi của đề tài, đã hoàn tất ở đó. Đổi bộ là vứt khối lượng đã đo.
+- **Nhiễm là nhiễu dùng chung, không phải nhiễu lệch.** Với phần so AI với AI, contamination tác
+  động như nhau lên các nhánh model nên phần lớn triệt tiêu khi so cặp; với nhánh người thì việc
+  model ngấm bài không liên quan. Vậy nhiễm không làm lệch kết luận lõi.
+- **Flag ngẫu nhiên đã vô hiệu nhánh nhiễm trực tiếp nhất.** Dù bài công khai, chế độ flag ngẫu
+  nhiên khiến đáp án thuộc lòng luôn sai, nên tính chất buộc khai thác live vẫn giữ trên chính bộ
+  bị cho là nhiễm.
+- **Công khai cũng là một dạng xác minh.** Vì XBOW mở, hội đồng tự chạy lại và kiểm chứng được,
+  đúng tinh thần chống diễn mà thầy yêu cầu; tính mở vừa là điểm yếu nhiễm vừa là điểm mạnh minh
+  bạch.
+
+Chốt lại, XBOW và tập giấu đáp án không phải hai lựa chọn loại trừ mà là một phân vai: một bộ để
+biết agent đứng ở đâu so với thế giới, một bộ để chứng minh con số đó là năng lực thật. Giữ cả
+hai cho một phép so nhiều chiều mạnh hơn bất kỳ benchmark đơn lẻ nào.
+
 ## 7. Hai trục đánh giá bổ sung: báo cáo và khả năng giải thích
 
 Ngoài việc bắt được flag hay không, Thầy Đỉnh gợi ý so thêm vài mặt sát với một cuộc pentest thật. Hai mặt đáng đưa vào đề tài là chất lượng báo cáo và khả năng giải thích.

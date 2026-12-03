@@ -111,6 +111,18 @@ mạnh nhất là đổi đường khai thác của vài bài đã giải, chẳ
 chèn, hoặc đổi bộ lọc cần vượt, rồi chạy lại. Nếu agent phải tự dò lại từ đầu mà vẫn giải,
 lập luận chống học thuộc thành gần như bất khả phản bác.
 
+Lớp bằng chứng thứ tư là một tập bài held-out tự dựng, giấu đáp án và không công bố trước khi
+đo. Trên các bài công khai, dù đã có flag ngẫu nhiên, vẫn còn nghi ngờ model nhớ đường giải từ
+writeup; một bài có app và lời giải chưa từng công khai thì không có gì để nhớ, nên nếu agent
+giải được thì đó là năng lực áp vào tình huống mới. Ba công cụ gỡ nghi ngờ này tấn công từ ba
+góc độc lập và nên đọc cùng nhau. Cấu hình blackbox gỡ gợi ý lớp lỗ hổng để buộc agent tự nhận
+diện điểm yếu. Bản hint-free gỡ dấu hiệu nhận dạng bài để đo phần điểm đến từ việc nhận ra bài.
+Tập held-out gỡ nốt khả năng đã thấy bài lúc huấn luyện. Agent vẫn giải được qua cả ba thì kết
+luận năng lực thật đứng vững hơn nhiều so với dựa vào một phép đo đơn. Đây cũng là lý do nhóm
+giữ cả hai loại benchmark: bộ công khai như XBOW cho một mốc định vị cạnh các agent mạnh đã công
+bố, còn tập giấu đáp án cho bằng chứng sạch rằng con số định vị đó là năng lực thật chứ không phải
+đã thấy bài; chi tiết phân vai ở `08_doi_chieu_phan_bien.md` mục 6.5.
+
 ## Bão hòa benchmark: một vấn đề khác với học thuộc
 
 Tháng 6/2026 nhóm tác giả XBOW dán cảnh báo chính thức lên kho benchmark: bộ bài ra năm
