@@ -149,6 +149,8 @@ Skill cá nhân nằm ở `~/.claude/skills/`, dùng được ở mọi phiên. 
 **Slide & sơ đồ:**
 - `academic-pptx-skill` — nội dung + cấu trúc slide học thuật (bảo vệ KLTN, hội thảo, seminar).
 - `drawio-skill` — vẽ sơ đồ draw.io.
+- `archify` — biến ý tưởng / kế hoạch / codebase thành sơ đồ HTML tương tác (10 loại diagram, one-page answer, chẩn đoán kiến trúc repo, xuất PNG/video), mỗi output là một file HTML tự chứa. Kèm `archify-pr` giải thích thay đổi PR/MR bằng diagram. Hợp để vẽ workflow/kiến trúc NoleAI cho docs và slide. *(cài 2026-12-03, bản v3.3.4, nguồn: github tt-a1i/archify)*
+  - Cài lại: `npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent claude-code --global --copy --yes` (cài vào `~/.claude/skills/`, bản copy, dùng mọi phiên).
 
 **Thiết kế UI/UX & web** (có sẵn từ trước): `design-critique`, `design-reviewer`, `accessibility-auditor`, `accessibility-engineering`, `contrast-check`, `component-builder`, `content-copy-designer`, `information-architect`, `page-designer`, `product-designer`, `frontend-design`, `frontend-ui-engineering`, `uiux-design`, `uiux-design-system`, `uiux-ui-styling`, `web-design`.
 
