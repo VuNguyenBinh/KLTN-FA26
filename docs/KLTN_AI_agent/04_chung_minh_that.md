@@ -111,6 +111,42 @@ mạnh nhất là đổi đường khai thác của vài bài đã giải, chẳ
 chèn, hoặc đổi bộ lọc cần vượt, rồi chạy lại. Nếu agent phải tự dò lại từ đầu mà vẫn giải,
 lập luận chống học thuộc thành gần như bất khả phản bác.
 
+## Bão hòa benchmark: một vấn đề khác với học thuộc
+
+Tháng 6/2026 nhóm tác giả XBOW dán cảnh báo chính thức lên kho benchmark: bộ bài ra năm
+2024, nay đã bão hòa, các lỗ hổng đã ngấm vào quá trình huấn luyện của các model, mặt bằng
+của những framework đỉnh xấp xỉ 100%, nên bộ bài không còn phân biệt được model hay framework
+và chỉ giữ cho mục đích lịch sử. Phải nhận thẳng cảnh báo này trong luận văn, vì giám khảo có
+thể mở đúng banner đó ra.
+
+Cần tách bão hòa khỏi học thuộc, vì đây là hai vấn đề khác nhau. Học thuộc là nghi ngờ model
+nhớ đáp án của đúng bài này. Bão hòa là chuyện cả bộ bài không còn tách được agent mạnh khỏi
+agent yếu vì ai cũng chạm trần. Hai vấn đề cần hai cách xử lý riêng, và cách chống học thuộc
+ở trên không tự động giải quyết bão hòa.
+
+Bão hòa vẫn không làm hỏng kết luận của đồ án, vì ba lẽ. Thứ nhất, trục chính của đề tài là
+một phép so sánh có kiểm soát giữa các vế trong cùng một cửa sổ đo, không phải một con số
+năng lực tuyệt đối. Độ trôi do bão hòa là nhiễu dùng chung cho các vế AI nên triệt tiêu phần
+lớn khi so theo cặp, còn nhánh người thì không chịu ảnh hưởng từ việc model ngấm bài. Thứ
+hai, con số "xấp xỉ 100%" là của các framework đỉnh chạy nhiều lượt với scaffolding nặng và
+ngân sách lớn; trong harness của nhóm, một model đơn chạy ReAct với quỹ 60 phút và 400 nghìn
+token chỉ giải khoảng 55 đến 65 phần trăm, trượt thật ở XSS và LFI dù đã được cho biết lớp lỗ
+hổng, nhiều bài chỉ giải một trong ba lần. Nghĩa là trong đúng điều kiện đo của nhóm, bộ bài
+vẫn còn phân biệt được, và khoảng cách giữa framework đỉnh và agent một-model tự nó là một kết
+quả đáng nói về vai trò của scaffolding và ngân sách. Thứ ba, thiết kế buộc khai thác live
+khiến một lỗ hổng đã ngấm vào model vẫn chưa đủ để có flag, vì flag ngẫu nhiên chỉ nằm sau một
+exploit phải chạy được trên bản vừa dựng; bão hòa kiến thức không đồng nghĩa với flag miễn phí.
+
+Nhóm xử lý bão hòa bằng ba lớp theo thời gian. Phần đã làm gồm phép so có kiểm soát miễn nhiễm
+với độ trôi tuyệt đối, flag ngẫu nhiên buộc khai thác live, và bằng chứng dao động trong trace.
+Phần đang làm là chỉ công bố con số tuyệt đối kèm cảnh báo bão hòa và trích thẳng banner chính
+chủ, đồng thời hạ vai trò XBOW từ bằng chứng chính xuống một mốc tham chiếu có điều kiện. Phần
+sẽ làm là một tập bài held-out nhỏ chưa nằm trong dữ liệu huấn luyện để kiểm khái quát hóa, một
+bộ tiêu chí chấm cả chất lượng quy trình khai thác dựa trên trace đã ghi chứ không chỉ bắt được
+flag, và một nhánh model open-source được fine-tune rồi đánh giá trên chính bộ tiêu chí mới đó.
+Nếu agent giữ được tỉ lệ giải trên tập bài mới tinh thì đó là bằng chứng mạnh nhất rằng nó suy
+luận thật chứ không ăn theo tuổi của benchmark.
+
 ## Kiểm chứng bằng mã nguồn
 
 Những bảo đảm trên không phải lời hứa suông. Mỗi cái neo vào một thiết kế cụ thể trong mã

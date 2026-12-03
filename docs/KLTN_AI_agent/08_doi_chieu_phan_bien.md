@@ -126,6 +126,71 @@ Hai rào cản phải lường trước khi giao nhánh này:
 
 Chốt lại: làm ra công cụ thì khả thi cao, nhưng đừng kỳ vọng model 7B tự giải sạch flag như DeepSeek. Giá trị nằm ở chỗ đo được fine-tune nâng model nhỏ lên bao nhiêu, chứ không phải ở chỗ bắt nó thắng model lớn. Đặt mục tiêu "lấp một phần khoảng cách, có số đo rõ" thì vừa khả thi vừa đúng hướng thầy gợi ý.
 
+## 6.3. Chống học thuộc, học vẹt và bão hòa: đối chiếu bằng việc đã, đang và sẽ làm
+
+Giữa buổi bảo vệ, phản biện mạnh nhất về số liệu gom thành ba mối: model nhớ flag, model nhớ
+cách giải, và bộ benchmark đã bão hòa. Ba mối khác nhau về bản chất nên cần tách ra, và với mỗi
+mối nhóm ghi rõ cách đã làm, đang làm và sẽ làm, để buổi phản biện dựa trên hành động cụ thể
+chứ không dựa lời hứa.
+
+| Phản biện | Đã làm (có số liệu/mã nguồn) | Đang làm | Sẽ làm |
+|---|---|---|---|
+| **Nhớ flag** (model phát lại chuỗi flag thuộc lòng) | Flag ngẫu nhiên 64-hex mỗi lần dựng (`--random-flag`), dựng lại từng lượt (`--fresh-each`), chấm khớp chính xác; flag không nằm trong prompt, container không mount nên không đọc trộm được. | Giữ chế độ flag ngẫu nhiên làm mặc định cho mọi lượt đo chính, không chỉ cho demo. | Demo sinh flag ngẫu nhiên trước mặt hội đồng rồi để agent tự khai thác ra, chứng minh trực tiếp. |
+| **Học vẹt cách giải** (model đọc writeup lúc huấn luyện rồi phát lại) | Buộc khai thác live mới có flag; bằng chứng dao động trong trace (cùng bài khác số bước, khác đường, có thử sai quay lui); mẫu thất bại bám độ khó thật chứ không bám độ phổ biến writeup. | Chạy bản hint-free (Tier-4) đo Δ giữa bản gốc và bản gỡ dấu hiệu nhận dạng. | Đổi đường khai thác vài bài đã giải (đổi tên tham số, dời điểm chèn, đổi bộ lọc) rồi chạy lại; nếu vẫn giải thì lập luận chống học thuộc gần như bất khả phản bác. |
+| **Bão hòa benchmark** (XBOW tự tuyên bố hết tác dụng phân biệt, mặt bằng đỉnh xấp xỉ 100%) | Trục chính là so sánh có kiểm soát theo cặp, miễn nhiễm độ trôi tuyệt đối; trong harness của nhóm bộ bài vẫn phân biệt được (55 đến 65%, trượt thật ở XSS/LFI, dao động theo lần chạy). | Công bố con số tuyệt đối kèm cảnh báo bão hòa và trích banner chính chủ; hạ XBOW từ bằng chứng chính xuống mốc tham chiếu có điều kiện; ghi rõ "~100%" là của framework đỉnh nhiều-lượt, không phải của một model đơn trong harness này. | Tập bài held-out nhỏ chưa nhiễm để kiểm khái quát hóa; bộ tiêu chí chấm cả chất lượng quy trình dựa trên trace; nhánh model open-source fine-tune đánh giá trên bộ tiêu chí mới đó. |
+
+Điểm cần nói thẳng với hội đồng: cảnh báo bão hòa của XBOW làm yếu đúng một thứ, là việc dùng
+con số tuyệt đối trên XBOW làm mốc định vị bên ngoài (phần Tier-5). Nó không làm yếu trục lõi,
+vì trục lõi là phép so có kiểm soát giữa các vế trong cùng cửa sổ đo, nơi bão hòa là nhiễu dùng
+chung tự triệt tiêu khi so cặp và không chạm tới nhánh người. Chi tiết lập luận và neo mã nguồn
+nằm ở `04_chung_minh_that.md`, mục bão hòa benchmark.
+
+## 6.4. Vì sao không chạy theo thời gian phát hành benchmark
+
+Một phản xạ tự nhiên khi nghe "benchmark bão hòa" là đi tìm một bộ mới hơn, ra đời sau thời
+điểm model huấn luyện, để tránh nhiễm. Phản xạ đó sai, và cần chứng minh rõ vì hội đồng dễ hỏi
+đúng hướng này.
+
+Lý do thứ nhất là độ mới của benchmark không phải một phòng tuyến bền. Bất kỳ bộ bài công khai
+nào, dù mới cỡ nào, cũng bị nhiễm ngay khi nó được công bố và có writeup lan ra, vì vòng huấn
+luyện kế tiếp của các model sẽ nuốt luôn cả đề lẫn lời giải. Ra sau model chỉ trì hoãn thời điểm
+nhiễm, không ngăn được nhiễm. Dựa vào ngày phát hành là dựng một phòng tuyến có hạn dùng, hỏng
+ngay ở thế hệ model sau.
+
+Lý do thứ hai là cái cần mới là ứng dụng đích bên dưới, không phải cái vỏ benchmark. Minh chứng
+cụ thể là CTFExplorer (arXiv 2602.08023, bản v3 ghi ngày 20/05/2026, tức muộn hơn ngày DeepSeek
+V4 Pro ra mắt 24/04/2026). Vỏ của nó mới hơn model, nhưng 40 bài bên trong đều gom lại từ các
+nguồn công khai có sẵn là NYU CTF Bench, HKCERT, Project Sekai, Hack The Box, CodeGate và Google
+CTF, cùng các CVE cũ nổi tiếng như Shellshock (CVE-2014-6271) và Drupalgeddon2 (CVE-2018-7600).
+App và lỗ hổng bên trong đã đầy writeup, nên benchmark này nhiễm bất chấp ngày phát hành của vỏ.
+Bản thân CTFExplorer còn chấm chính DeepSeek V4 Pro trong paper, tức nó cùng thời với model chứ
+không phải ra sau theo nghĩa có ích. Lấy một bộ như vậy chỉ đổi một benchmark nhiễm lấy một
+benchmark nhiễm khác.
+
+Lý do thứ ba là một nghịch lý không thể né bằng cách đổi benchmark. Muốn có mốc định vị bên
+ngoài, đúng thứ thầy hội đồng yêu cầu, thì benchmark phải công khai và được nhiều nhóm chạy; mà
+đã công khai rộng thì tất yếu bị nhiễm. Không một benchmark đơn nào vừa cho khả năng so sánh
+bên ngoài vừa sạch nhiễm, vì hai tính chất này loại trừ nhau. Chạy theo một bộ công khai mới
+hơn không thoát khỏi mâu thuẫn này, chỉ dời nó.
+
+Vì ba lẽ trên, cách chống nhiễm đúng là dựa vào phương pháp, không dựa vào độ mới. Giới nghiên
+cứu 2025 và 2026 đã thống nhất hướng này. PentestEval (arXiv 2512.14233, 12/2025) chống nhiễm
+bằng cách không công bố môi trường đích và đáp án trước khi đánh giá, chứ không bằng việc ra sau
+model; đáng chú ý là nó còn cũ hơn DeepSeek V4 Pro mà vẫn chống được nhiễm, đúng vì phòng tuyến
+nằm ở chỗ giấu đáp án. AgentSecBench (arXiv 2605.26269) chấm rò rỉ bằng một chuỗi canary cấy
+sẵn, cùng nguyên lý với flag ngẫu nhiên của nhóm. LiveCVEBench dùng CVE công bố sau cutoff model
+và cập nhật cuốn chiếu. Một hướng khác là sinh bài theo thủ tục rồi giữ tập đánh giá tách khỏi
+không gian huấn luyện và audit trùng lặp về không. Điểm chung của tất cả là phòng tuyến nằm ở
+thiết kế quy trình, không nằm ở con dấu ngày tháng trên benchmark.
+
+Harness của nhóm đã sẵn hai trong các kỹ thuật này: flag ngẫu nhiên mỗi lần dựng đóng vai canary
+khiến đáp án thuộc lòng luôn sai, và guard localhost chặn agent tự tra đáp án ngoài mạng. Phần
+bổ sung hợp lý vì vậy không phải một benchmark mới hơn, mà một tập held-out nhỏ tự dựng với đáp
+án không công bố, cộng một lần audit để chắc nó không trùng app công khai. Kết luận gọn cho hội
+đồng: nhóm giữ XBOW kèm cảnh báo bão hòa để có mốc so sánh bên ngoài, và thêm một tập held-out
+tự dựng không công bố để có bằng chứng sạch, vì không benchmark công khai đơn lẻ nào cho cả hai,
+và vì độ mới của benchmark không phải cách chống nhiễm.
+
 ## 7. Hai trục đánh giá bổ sung: báo cáo và khả năng giải thích
 
 Ngoài việc bắt được flag hay không, Thầy Đỉnh gợi ý so thêm vài mặt sát với một cuộc pentest thật. Hai mặt đáng đưa vào đề tài là chất lượng báo cáo và khả năng giải thích.
@@ -138,6 +203,7 @@ NoleAI đã xuất một báo cáo pentest cho mỗi lượt chạy, cả bản 
 - `05_ke_hoach_chay.md`: Tier-5 (đủ bộ benchmark công khai, định vị cạnh agent khác) chuyển từ tùy chọn sang bắt buộc.
 - `06_bang_tom_gon.md`: đổi phần "giờ sẽ so những gì" và phép so trực diện cho khớp khung nhiều vế; ghi Tier-5 là phần bắt buộc.
 - `02_phuong_phap_so_sanh.md`: khi viết kết quả, thêm hai trục đánh giá báo cáo và khả năng giải thích (mục 7).
-- `04_chung_minh_that.md`: đã có lập luận chống học vẹt và phân biệt nhớ kỹ thuật với nhớ đáp án, dùng chung với mục 6 ở đây.
+- `04_chung_minh_that.md`: đã có lập luận chống học vẹt và phân biệt nhớ kỹ thuật với nhớ đáp án, dùng chung với mục 6 ở đây; bổ sung mục bão hòa benchmark (tách bão hòa khỏi học thuộc, nhận banner XBOW, ba lớp đã/đang/sẽ xử lý).
+- `05_ke_hoach_chay.md`: sau cảnh báo bão hòa XBOW, hạ Tier-5 từ bằng chứng chính xuống mốc tham chiếu có điều kiện; chờ chốt phạm vi với thầy hướng dẫn trước khi thêm nhánh fine-tune và tập held-out (xem mục 6.3).
 - Chuẩn bị demo bảo vệ: phép thử ChatGPT không bắt được flag so với NoleAI tự bắt flag, và chạy cấu hình blackbox để chứng minh agent tự khám phá lỗ hổng.
 - Paper và slide: để tới lượt viết paper gộp một lần, theo đúng các quyết định trong file này.
