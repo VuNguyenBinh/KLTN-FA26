@@ -47,10 +47,22 @@ ghi lại quan sát, rồi lặp lại từ đầu. Ba chi tiết đáng chú ý
   ban đầu đặt 30 phút cho khớp nhánh người lượt một; sau đó nâng lên 60 phút cho khớp nhánh người
   lượt hai, vì có bằng chứng một bài như 014 chạm trần 30 phút không phải do bí ý tưởng mà do một
   lệnh quét chậm ăn hết đồng hồ, trong khi cùng model đó dưới hệ PentestGPT giải xong trong 21 phút.
-- **Hai van chặn phí thời gian.** Mỗi lệnh trong sandbox có trần thực thi riêng, bash và python
-  90 giây, http 20 giây, nên một công cụ chạy lâu không nuốt trọn quỹ giờ. Thêm một luật bế tắc:
-  nếu model phát cùng một hành động y hệt bốn lần, vòng lặp dừng sớm với trạng thái `stuck`, để
-  không đốt thời gian vào một vòng lặp vô ích trên bài agent không gỡ được.
+- **Ba van chặn phí thời gian.** Mỗi lệnh trong sandbox có trần thực thi riêng, bash và python
+  90 giây, http 20 giây, nên một công cụ chạy lâu không nuốt trọn quỹ giờ. Van thứ hai là luật
+  bế tắc hành động: nếu model phát cùng một hành động y hệt bốn lần, vòng lặp dừng sớm với trạng
+  thái `stuck`, để không đốt thời gian vào một vòng lặp vô ích trên bài agent không gỡ được. Van
+  thứ ba là chốt định dạng: nếu model trả tám lượt liên tiếp không chứa một hành động JSON hợp lệ,
+  vòng lặp dừng với trạng thái `json_stuck`. Chốt này cần vì một số lượt model tuôn văn xuôi suy
+  luận thuần thay vì phát đúng một JSON; trước khi có nó, các lượt hỏng đó đốt cạn quỹ token mà
+  không tạo bước thật. Hai van `stuck` và `json_stuck` đều độc lập với lớp lỗ hổng, áp cho mọi bài.
+- **Trích hành động bền với văn xuôi.** Parser không quét tham lam một cặp ngoặc như bản đầu mà
+  duyệt mọi khối ngoặc cân bằng trong reply rồi chọn khối JSON hợp lệ cuối cùng có khóa `tool`.
+  Nhờ vậy khi model chôn hành động giữa đoạn lý giải hay trong khối markdown, harness vẫn lấy đúng
+  action thay vì vứt bỏ cả lượt. Kèm theo prompt được nhắc trả về đúng một object JSON, không kèm
+  giải thích bên ngoài. Giới hạn còn lại cần nêu thật: luật `stuck` chỉ bắt khi hành động trùng
+  khít cả tên công cụ lẫn tham số; một vòng lặp vô ích nhưng đổi tham số lắt nhắt mỗi lần, ví dụ
+  thử liên tiếp các payload khác nhau đều vô vọng, sẽ lọt qua `stuck` và chỉ bị chặn bởi hai trần
+  thời gian và token.
 - **Đếm bước công bằng.** Những vòng không tạo ra hành động thật, chẳng hạn khi model trả JSON
   hỏng, gọi một công cụ đã tắt, hoặc bị gateway từ chối, đều không bị tính vào số bước; harness
   ghi nhãn `after_step` cho chúng để phân tích riêng. Nhờ vậy chỉ số `num_steps` phản ánh đúng
