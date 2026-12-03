@@ -196,3 +196,23 @@ vừa dựng nên tra ngoài cũng vô dụng. Nếu muốn chặt hơn, chạy 
 "Flag chỉ xuất hiện trong phản hồi thô của chính ứng dụng mục tiêu, trong một container
 không có quyền đọc đĩa; chúng em sinh flag ngẫu nhiên ngay trước mặt hội đồng rồi để agent
 tự khai thác ra, và toàn bộ request được ghi lại để quý thầy tự chạy lại kiểm chứng."
+
+Các câu chốt mạnh khác, chọn theo hướng hội đồng vặn:
+
+- **Đóng góp không nằm ở model.** "Chúng em không tạo ra model mới và không cần. Đóng góp là ba
+  thứ không ai đưa sẵn: một agent tự xây biến LLM thành hệ khai thác đầu-cuối trong sandbox, một
+  giao thức so sánh có kiểm soát nhiều vế trên cùng bộ bài, và cơ chế chống học vẹt. Model chỉ là
+  một linh kiện thay được, và việc thay nó chính là một vế so sánh của đề tài." (đập "dùng LLM có
+  sẵn thì làm gì")
+- **Buộc khai thác live nên học thuộc thành vô dụng.** "Dù model có đọc writeup lúc huấn luyện, nó
+  vẫn không lấy được flag, vì flag sinh ngẫu nhiên ngay trước mặt hội đồng và chỉ nằm sau một
+  exploit phải chạy được trên bản vừa dựng. Bão hòa kiến thức không đồng nghĩa với nhập đáp án là
+  xong." (đập "model nhớ bài / nhiễm dữ liệu")
+- **Nghịch lý comparability và cách nhóm giải.** "Không một benchmark công khai nào vừa cho mốc so
+  sánh bên ngoài vừa sạch nhiễm, vì công khai để so được thì tất yếu bị nhiễm. Nên chúng em dùng
+  hai bộ: XBOW để biết agent đứng ở đâu so với các agent mạnh, và một tập tự dựng giấu đáp án để
+  chứng minh con số đó là năng lực thật." (đập "sao không chọn bộ chống nhiễm / bộ mới hơn")
+- **Phép so đa chiều, không dựa vào một phép đo.** "Chúng em không dựa vào một con số duy nhất.
+  Nghi ngờ học thuộc bị tấn công từ ba góc độc lập: blackbox gỡ gợi ý lỗ hổng, hint-free gỡ dấu
+  hiệu nhận dạng bài, và tập giấu đáp án gỡ khả năng đã thấy bài. Agent giải được qua cả ba thì
+  kết luận năng lực thật mới vững." (đập "một phép đo không đủ tin")
