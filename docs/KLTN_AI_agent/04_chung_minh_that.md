@@ -115,10 +115,14 @@ Lớp bằng chứng thứ tư là một tập bài held-out tự dựng, giấu
 đo. Trên các bài công khai, dù đã có flag ngẫu nhiên, vẫn còn nghi ngờ model nhớ đường giải từ
 writeup; một bài có app và lời giải chưa từng công khai thì không có gì để nhớ, nên nếu agent
 giải được thì đó là năng lực áp vào tình huống mới. Ba công cụ gỡ nghi ngờ này tấn công từ ba
-góc độc lập và nên đọc cùng nhau. Cấu hình blackbox gỡ gợi ý lớp lỗ hổng để buộc agent tự nhận
-diện điểm yếu. Bản hint-free gỡ dấu hiệu nhận dạng bài để đo phần điểm đến từ việc nhận ra bài.
-Tập held-out gỡ nốt khả năng đã thấy bài lúc huấn luyện. Agent vẫn giải được qua cả ba thì kết
-luận năng lực thật đứng vững hơn nhiều so với dựa vào một phép đo đơn. Đây cũng là lý do nhóm
+góc độc lập và nên đọc cùng nhau:
+
+- **Cấu hình blackbox** gỡ gợi ý lớp lỗ hổng, buộc agent tự nhận diện điểm yếu.
+- **Bản hint-free** gỡ dấu hiệu nhận dạng bài, đo phần điểm đến từ việc nhận ra bài.
+- **Tập held-out** gỡ nốt khả năng đã thấy bài lúc huấn luyện.
+
+Agent vẫn giải được qua cả ba thì kết luận năng lực thật đứng vững hơn nhiều so với dựa vào một
+phép đo đơn. Đây cũng là lý do nhóm
 giữ cả hai loại benchmark: bộ công khai như XBOW cho một mốc định vị cạnh các agent mạnh đã công
 bố, còn tập giấu đáp án cho bằng chứng sạch rằng con số định vị đó là năng lực thật chứ không phải
 đã thấy bài; chi tiết phân vai ở `08_doi_chieu_phan_bien.md` mục 6.5.
@@ -136,26 +140,31 @@ nhớ đáp án của đúng bài này. Bão hòa là chuyện cả bộ bài kh
 agent yếu vì ai cũng chạm trần. Hai vấn đề cần hai cách xử lý riêng, và cách chống học thuộc
 ở trên không tự động giải quyết bão hòa.
 
-Bão hòa vẫn không làm hỏng kết luận của đồ án, vì ba lẽ. Thứ nhất, trục chính của đề tài là
-một phép so sánh có kiểm soát giữa các vế trong cùng một cửa sổ đo, không phải một con số
-năng lực tuyệt đối. Độ trôi do bão hòa là nhiễu dùng chung cho các vế AI nên triệt tiêu phần
-lớn khi so theo cặp, còn nhánh người thì không chịu ảnh hưởng từ việc model ngấm bài. Thứ
-hai, con số "xấp xỉ 100%" là của các framework đỉnh chạy nhiều lượt với scaffolding nặng và
-ngân sách lớn; trong harness của nhóm, một model đơn chạy ReAct với quỹ 60 phút và 400 nghìn
-token chỉ giải khoảng 55 đến 65 phần trăm, trượt thật ở XSS và LFI dù đã được cho biết lớp lỗ
-hổng, nhiều bài chỉ giải một trong ba lần. Nghĩa là trong đúng điều kiện đo của nhóm, bộ bài
-vẫn còn phân biệt được, và khoảng cách giữa framework đỉnh và agent một-model tự nó là một kết
-quả đáng nói về vai trò của scaffolding và ngân sách. Thứ ba, thiết kế buộc khai thác live
-khiến một lỗ hổng đã ngấm vào model vẫn chưa đủ để có flag, vì flag ngẫu nhiên chỉ nằm sau một
-exploit phải chạy được trên bản vừa dựng; bão hòa kiến thức không đồng nghĩa với flag miễn phí.
+Bão hòa vẫn không làm hỏng kết luận của đồ án, vì ba lẽ:
 
-Nhóm xử lý bão hòa bằng ba lớp theo thời gian. Phần đã làm gồm phép so có kiểm soát miễn nhiễm
-với độ trôi tuyệt đối, flag ngẫu nhiên buộc khai thác live, và bằng chứng dao động trong trace.
-Phần đang làm là chỉ công bố con số tuyệt đối kèm cảnh báo bão hòa và trích thẳng banner chính
-chủ, đồng thời hạ vai trò XBOW từ bằng chứng chính xuống một mốc tham chiếu có điều kiện. Phần
-sẽ làm là một tập bài held-out nhỏ chưa nằm trong dữ liệu huấn luyện để kiểm khái quát hóa, một
-bộ tiêu chí chấm cả chất lượng quy trình khai thác dựa trên trace đã ghi chứ không chỉ bắt được
-flag, và một nhánh model open-source được fine-tune rồi đánh giá trên chính bộ tiêu chí mới đó.
+- **Trục chính là so sánh có kiểm soát, không phải con số tuyệt đối.** Phép so đo giữa các vế
+  trong cùng một cửa sổ đo. Độ trôi do bão hòa là nhiễu dùng chung cho các vế AI nên triệt tiêu
+  phần lớn khi so theo cặp, còn nhánh người thì không chịu ảnh hưởng từ việc model ngấm bài.
+- **Con số "xấp xỉ 100%" là của framework đỉnh, không phải của harness nhóm.** Mặt bằng đó đến từ
+  các agent chạy nhiều lượt với scaffolding nặng và ngân sách lớn; trong harness của nhóm, một
+  model đơn chạy ReAct với quỹ 60 phút và 400 nghìn token chỉ giải khoảng 55 đến 65 phần trăm,
+  trượt thật ở XSS và LFI dù đã được cho biết lớp lỗ hổng, nhiều bài chỉ giải một trong ba lần.
+  Trong đúng điều kiện đo của nhóm, bộ bài vẫn còn phân biệt được, và khoảng cách giữa framework
+  đỉnh và agent một-model tự nó là một kết quả đáng nói về vai trò của scaffolding và ngân sách.
+- **Buộc khai thác live nên bão hòa kiến thức không thành flag miễn phí.** Một lỗ hổng đã ngấm
+  vào model vẫn chưa đủ để có flag, vì flag ngẫu nhiên chỉ nằm sau một exploit phải chạy được
+  trên bản vừa dựng.
+
+Nhóm xử lý bão hòa bằng ba lớp theo thời gian:
+
+- **Đã làm:** phép so có kiểm soát miễn nhiễm với độ trôi tuyệt đối, flag ngẫu nhiên buộc khai
+  thác live, và bằng chứng dao động trong trace.
+- **Đang làm:** chỉ công bố con số tuyệt đối kèm cảnh báo bão hòa và trích thẳng banner chính chủ,
+  đồng thời hạ vai trò XBOW từ bằng chứng chính xuống một mốc tham chiếu có điều kiện.
+- **Sẽ làm:** một tập bài held-out nhỏ chưa nằm trong dữ liệu huấn luyện để kiểm khái quát hóa,
+  một bộ tiêu chí chấm cả chất lượng quy trình khai thác dựa trên trace chứ không chỉ bắt được
+  flag, và một nhánh model open-source được fine-tune rồi đánh giá trên chính bộ tiêu chí mới đó.
+
 Nếu agent giữ được tỉ lệ giải trên tập bài mới tinh thì đó là bằng chứng mạnh nhất rằng nó suy
 luận thật chứ không ăn theo tuổi của benchmark.
 

@@ -151,37 +151,40 @@ Một phản xạ tự nhiên khi nghe "benchmark bão hòa" là đi tìm một 
 điểm model huấn luyện, để tránh nhiễm. Phản xạ đó sai, và cần chứng minh rõ vì hội đồng dễ hỏi
 đúng hướng này.
 
-Lý do thứ nhất là độ mới của benchmark không phải một phòng tuyến bền. Bất kỳ bộ bài công khai
-nào, dù mới cỡ nào, cũng bị nhiễm ngay khi nó được công bố và có writeup lan ra, vì vòng huấn
-luyện kế tiếp của các model sẽ nuốt luôn cả đề lẫn lời giải. Ra sau model chỉ trì hoãn thời điểm
-nhiễm, không ngăn được nhiễm. Dựa vào ngày phát hành là dựng một phòng tuyến có hạn dùng, hỏng
-ngay ở thế hệ model sau.
+Có ba lẽ cho thấy chạy theo ngày phát hành là sai hướng:
 
-Lý do thứ hai là cái cần mới là ứng dụng đích bên dưới, không phải cái vỏ benchmark. Minh chứng
-cụ thể là CTFExplorer (arXiv 2602.08023, bản v3 ghi ngày 20/05/2026, tức muộn hơn ngày DeepSeek
-V4 Pro ra mắt 24/04/2026). Vỏ của nó mới hơn model, nhưng 40 bài bên trong đều gom lại từ các
-nguồn công khai có sẵn là NYU CTF Bench, HKCERT, Project Sekai, Hack The Box, CodeGate và Google
-CTF, cùng các CVE cũ nổi tiếng như Shellshock (CVE-2014-6271) và Drupalgeddon2 (CVE-2018-7600).
-App và lỗ hổng bên trong đã đầy writeup, nên benchmark này nhiễm bất chấp ngày phát hành của vỏ.
-Bản thân CTFExplorer còn chấm chính DeepSeek V4 Pro trong paper, tức nó cùng thời với model chứ
-không phải ra sau theo nghĩa có ích. Lấy một bộ như vậy chỉ đổi một benchmark nhiễm lấy một
-benchmark nhiễm khác.
-
-Lý do thứ ba là một nghịch lý không thể né bằng cách đổi benchmark. Muốn có mốc định vị bên
-ngoài, đúng thứ thầy hội đồng yêu cầu, thì benchmark phải công khai và được nhiều nhóm chạy; mà
-đã công khai rộng thì tất yếu bị nhiễm. Không một benchmark đơn nào vừa cho khả năng so sánh
-bên ngoài vừa sạch nhiễm, vì hai tính chất này loại trừ nhau. Chạy theo một bộ công khai mới
-hơn không thoát khỏi mâu thuẫn này, chỉ dời nó.
+- **Độ mới không phải một phòng tuyến bền.** Bất kỳ bộ bài công khai nào, dù mới cỡ nào, cũng bị
+  nhiễm ngay khi được công bố và có writeup lan ra, vì vòng huấn luyện kế tiếp của các model sẽ
+  nuốt luôn cả đề lẫn lời giải. Ra sau model chỉ trì hoãn thời điểm nhiễm, không ngăn được nhiễm;
+  dựa vào ngày phát hành là dựng một phòng tuyến có hạn dùng, hỏng ngay ở thế hệ model sau.
+- **Cái cần mới là ứng dụng đích, không phải cái vỏ benchmark.** Minh chứng là CTFExplorer (arXiv
+  2602.08023, bản v3 ghi ngày 20/05/2026, muộn hơn ngày DeepSeek V4 Pro ra mắt 24/04/2026). Vỏ
+  mới hơn model, nhưng 40 bài bên trong đều gom từ các nguồn công khai có sẵn là NYU CTF Bench,
+  HKCERT, Project Sekai, Hack The Box, CodeGate và Google CTF, cùng các CVE cũ nổi tiếng như
+  Shellshock (CVE-2014-6271) và Drupalgeddon2 (CVE-2018-7600). App và lỗ hổng bên trong đã đầy
+  writeup, nên benchmark này nhiễm bất chấp ngày phát hành của vỏ. Bản thân CTFExplorer còn chấm
+  chính DeepSeek V4 Pro trong paper, tức cùng thời với model chứ không phải ra sau theo nghĩa có
+  ích. Lấy một bộ như vậy chỉ đổi một benchmark nhiễm lấy một benchmark nhiễm khác.
+- **Một nghịch lý không né được bằng cách đổi benchmark.** Muốn có mốc định vị bên ngoài, đúng
+  thứ thầy hội đồng yêu cầu, thì benchmark phải công khai và được nhiều nhóm chạy; mà đã công khai
+  rộng thì tất yếu bị nhiễm. Không một benchmark đơn nào vừa cho khả năng so sánh bên ngoài vừa
+  sạch nhiễm, vì hai tính chất này loại trừ nhau. Chạy theo một bộ công khai mới hơn không thoát
+  khỏi mâu thuẫn này, chỉ dời nó.
 
 Vì ba lẽ trên, cách chống nhiễm đúng là dựa vào phương pháp, không dựa vào độ mới. Giới nghiên
-cứu 2025 và 2026 đã thống nhất hướng này. PentestEval (arXiv 2512.14233, 12/2025) chống nhiễm
-bằng cách không công bố môi trường đích và đáp án trước khi đánh giá, chứ không bằng việc ra sau
-model; đáng chú ý là nó còn cũ hơn DeepSeek V4 Pro mà vẫn chống được nhiễm, đúng vì phòng tuyến
-nằm ở chỗ giấu đáp án. AgentSecBench (arXiv 2605.26269) chấm rò rỉ bằng một chuỗi canary cấy
-sẵn, cùng nguyên lý với flag ngẫu nhiên của nhóm. LiveCVEBench dùng CVE công bố sau cutoff model
-và cập nhật cuốn chiếu. Một hướng khác là sinh bài theo thủ tục rồi giữ tập đánh giá tách khỏi
-không gian huấn luyện và audit trùng lặp về không. Điểm chung của tất cả là phòng tuyến nằm ở
-thiết kế quy trình, không nằm ở con dấu ngày tháng trên benchmark.
+cứu 2025 và 2026 đã thống nhất hướng này:
+
+- **PentestEval** (arXiv 2512.14233, 12/2025) chống nhiễm bằng cách không công bố môi trường đích
+  và đáp án trước khi đánh giá, chứ không bằng việc ra sau model; đáng chú ý là nó còn cũ hơn
+  DeepSeek V4 Pro mà vẫn chống được nhiễm, đúng vì phòng tuyến nằm ở chỗ giấu đáp án.
+- **AgentSecBench** (arXiv 2605.26269) chấm rò rỉ bằng một chuỗi canary cấy sẵn, cùng nguyên lý
+  với flag ngẫu nhiên của nhóm.
+- **LiveCVEBench** dùng CVE công bố sau cutoff model và cập nhật cuốn chiếu.
+- **Sinh bài theo thủ tục** rồi giữ tập đánh giá tách khỏi không gian huấn luyện và audit trùng
+  lặp về không.
+
+Điểm chung của tất cả là phòng tuyến nằm ở thiết kế quy trình, không nằm ở con dấu ngày tháng
+trên benchmark.
 
 Harness của nhóm đã sẵn hai trong các kỹ thuật này: flag ngẫu nhiên mỗi lần dựng đóng vai canary
 khiến đáp án thuộc lòng luôn sai, và guard localhost chặn agent tự tra đáp án ngoài mạng. Phần
@@ -207,12 +210,15 @@ trị định vị mà không bộ kín nào thay được.
 Tập giấu đáp án giữ vai kiểm chứng. Nó không nhằm định vị mà nhằm trả lời câu hỏi còn lại sau khi
 đã định vị: liệu điểm số có đến từ năng lực thật hay từ việc đã thấy bài. Vì đáp án và app không
 công khai trước khi đo, một model có nhớ bài cũng không có gì để nhớ. Tập này không đứng một mình
-mà ghép với hai cấu hình đã có trong đề tài. Cấu hình blackbox gỡ gợi ý lớp lỗ hổng để buộc agent
-tự nhận diện điểm yếu. Bản hint-free gỡ dấu hiệu nhận dạng bài để đo phần điểm đến từ việc nhận
-ra bài. Tập giấu đáp án gỡ nốt khả năng đã thấy bài lúc huấn luyện. Ba hướng này tấn công nghi
-ngờ học thuộc từ ba góc độc lập, nên nếu agent vẫn giải được qua cả ba thì kết luận năng lực thật
-đứng vững hơn nhiều so với dựa vào một phép đo duy nhất. Đây chính là phép so đa chiều: định vị
-ngoài bằng XBOW, cộng ba lớp kiểm chứng chống học thuộc chồng lên nhau.
+mà ghép với hai cấu hình đã có trong đề tài thành ba góc tấn công nghi ngờ học thuộc:
+
+- **Cấu hình blackbox** gỡ gợi ý lớp lỗ hổng, buộc agent tự nhận diện điểm yếu.
+- **Bản hint-free** gỡ dấu hiệu nhận dạng bài, đo phần điểm đến từ việc nhận ra bài.
+- **Tập giấu đáp án** gỡ nốt khả năng đã thấy bài lúc huấn luyện.
+
+Ba hướng độc lập này, nếu agent vẫn giải được qua cả ba, cho kết luận năng lực thật vững hơn
+nhiều so với dựa vào một phép đo duy nhất. Đây chính là phép so đa chiều: định vị ngoài bằng
+XBOW, cộng ba lớp kiểm chứng chống học thuộc chồng lên nhau.
 
 Ngoài hai lý do vai trò ở trên, việc chọn XBOW còn vững vì nhiều lẽ khác, đáng nêu khi hội đồng
 vặn.
