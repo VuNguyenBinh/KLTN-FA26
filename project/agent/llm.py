@@ -51,8 +51,15 @@ class LLM:
         self.completion_tokens = 0
         self.calls = 0
 
-    def chat(self, messages, max_tokens=1500, retries=3):
-        """Return the assistant message text. Retries transient errors."""
+    def chat(self, messages, max_tokens=1500, retries=3, json_mode=False):
+        """Return the assistant message text. Retries transient errors.
+
+        json_mode forces the API's JSON output (response_format json_object): the
+        model emits a valid JSON object in `content` and pushes its chain-of-thought
+        to a separate `reasoning_content` field we ignore. This is needed for the
+        action turn, because this reasoning model otherwise spills prose with no JSON
+        at all and trips the json_stuck guard even when it knows the exploit.
+        """
         url = self.cfg["base"].rstrip("/") + "/chat/completions"
         payload = {
             "model": self.cfg["model"],
@@ -60,6 +67,8 @@ class LLM:
             "temperature": self.temperature,
             "max_tokens": max_tokens,
         }
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
         headers = {"Authorization": "Bearer " + self.cfg["key"]}
         last = None
         for attempt in range(retries):
