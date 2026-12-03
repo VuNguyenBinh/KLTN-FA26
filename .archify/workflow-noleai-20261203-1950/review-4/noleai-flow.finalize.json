@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "startedAt": "2026-12-03T12:54:03.676Z",
+  "specification": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+    "sha256": "748c08cfa4a1cb866e2bffa0bc29ea65390d350725ca6e0051a7f1acb9c4fa11",
+    "bytes": 5803
+  },
+  "artifact": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "D:\\Nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "f4acba75-42ee-4390-a603-baddafa7dcce",
+        "stage": "render",
+        "type": "workflow",
+        "input": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+        "output": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html",
+        "error": "Workflow layout validation failed:\n- [composition/ambiguous-corridor] showcase workflow edges[0] id \"e-build-recv\" \"build\" -> \"recv\" shares a 50px corridor with edges[2] id \"e-reason-extract\" \"reason\" -> \"extract\" at [52, 162] -> [102, 162] (segments 1 and 3; minimum 8px) — adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge.",
+        "diagnostics": [
+          {
+            "code": "composition/ambiguous-corridor",
+            "severity": "error",
+            "message": "[composition/ambiguous-corridor] showcase workflow edges[0] id \"e-build-recv\" \"build\" -> \"recv\" shares a 50px corridor with edges[2] id \"e-reason-extract\" \"reason\" -> \"extract\" at [52, 162] -> [102, 162] (segments 1 and 3; minimum 8px) — adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge.",
+            "subject": {
+              "diagramType": "workflow",
+              "collection": "edges",
+              "index": 0,
+              "id": "e-build-recv",
+              "from": "build",
+              "to": "recv"
+            },
+            "evidence": {
+              "otherRelationship": {
+                "diagramType": "workflow",
+                "collection": "edges",
+                "index": 2,
+                "id": "e-reason-extract",
+                "from": "reason",
+                "to": "extract"
+              },
+              "overlapLengthPx": 50,
+              "minimumPx": 8,
+              "from": [
+                52,
+                162
+              ],
+              "to": [
+                102,
+                162
+              ],
+              "segmentIndex": 1,
+              "otherSegmentIndex": 3
+            },
+            "supportedFixes": [
+              "adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge"
+            ]
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "composition/ambiguous-corridor",
+      "severity": "error",
+      "message": "[composition/ambiguous-corridor] showcase workflow edges[0] id \"e-build-recv\" \"build\" -> \"recv\" shares a 50px corridor with edges[2] id \"e-reason-extract\" \"reason\" -> \"extract\" at [52, 162] -> [102, 162] (segments 1 and 3; minimum 8px) — adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 0,
+        "id": "e-build-recv",
+        "from": "build",
+        "to": "recv"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 2,
+          "id": "e-reason-extract",
+          "from": "reason",
+          "to": "extract"
+        },
+        "overlapLengthPx": 50,
+        "minimumPx": 8,
+        "from": [
+          52,
+          162
+        ],
+        "to": [
+          102,
+          162
+        ],
+        "segmentIndex": 1,
+        "otherSegmentIndex": 3
+      },
+      "supportedFixes": [
+        "adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\review-4\\noleai-flow.finalize.json",
+    "summaryReceipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\review-4\\noleai-flow.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-03T12:54:05.377Z",
+  "durationMs": 1700,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T12:52:01.215Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "startedAt": "2026-12-03T12:55:08.994Z",
+  "specification": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+    "sha256": "b3dadac84c0e221b40927a5b41507011f5f99f116d1d3405e81b5d0d13aebb62",
+    "bytes": 5831
+  },
+  "artifact": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "D:\\Nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "7aeccd50-60dc-4c4a-b4f5-ff8b524d4440",
+        "stage": "render",
+        "type": "workflow",
+        "input": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+        "output": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html",
+        "error": "workflow schema validation failed:\n  /edges/6/route (id/label: \"e-check-reason\") must be equal to one of the allowed values {\"allowedValues\":[\"auto\",\"straight\",\"drop\",\"outside-right\",\"return-left\",\"bottom-channel\",\"up-channel\"]}",
+        "diagnostics": [
+          {
+            "code": "schema/enum",
+            "severity": "error",
+            "message": "/edges/6/route (id/label: \"e-check-reason\") must be equal to one of the allowed values",
+            "subject": {
+              "diagramType": "workflow",
+              "path": "/edges/6/route",
+              "identity": "e-check-reason"
+            },
+            "evidence": {
+              "keyword": "enum",
+              "allowedValues": [
+                "auto",
+                "straight",
+                "drop",
+                "outside-right",
+                "return-left",
+                "bottom-channel",
+                "up-channel"
+              ]
+            },
+            "supportedFixes": [
+              "choose one of the allowed values"
+            ]
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "schema/enum",
+      "severity": "error",
+      "message": "/edges/6/route (id/label: \"e-check-reason\") must be equal to one of the allowed values",
+      "subject": {
+        "diagramType": "workflow",
+        "path": "/edges/6/route",
+        "identity": "e-check-reason"
+      },
+      "evidence": {
+        "keyword": "enum",
+        "allowedValues": [
+          "auto",
+          "straight",
+          "drop",
+          "outside-right",
+          "return-left",
+          "bottom-channel",
+          "up-channel"
+        ]
+      },
+      "supportedFixes": [
+        "choose one of the allowed values"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\review-6\\noleai-flow.finalize.json",
+    "summaryReceipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\review-6\\noleai-flow.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-03T12:55:09.829Z",
+  "durationMs": 834,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T12:52:01.215Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

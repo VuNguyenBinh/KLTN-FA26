@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\candidate.json",
+    "sha256": "0de384c89a726fc8a703cf9d8759c89f90ff601a6a322c8985d5e45087af4068",
+    "bytes": 5612
+  },
+  "artifact": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\noleai-flow-en.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Label \"Load observation + scan for flag\" (~218px) is wider than component \"check\" (200px) — shorten the label or increase node.width.",
+      "subject": {
+        "diagramType": "workflow"
+      }
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[1] id \"e-recv-reason\" \"recv\" -> \"reason\" crosses edges[3] id \"e-extract-exec\" \"extract\" -> \"exec\" at [387, 308] (segments 1 and 2) — adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 1,
+        "id": "e-recv-reason",
+        "from": "recv",
+        "to": "reason"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 3,
+          "id": "e-extract-exec",
+          "from": "extract",
+          "to": "exec"
+        },
+        "point": [
+          387,
+          308
+        ],
+        "segmentIndex": 1,
+        "otherSegmentIndex": 2
+      },
+      "supportedFixes": [
+        "adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+      ]
+    },
+    {
+      "code": "composition/ambiguous-corridor",
+      "severity": "error",
+      "message": "[composition/ambiguous-corridor] showcase workflow edges[6] id \"e-check-reason\" \"check\" -> \"reason\" shares a 40px corridor with edges[8] id \"e-check-failed\" \"check\" -> \"failed\" at [708, 279] -> [708, 319] (segments 0 and 0; minimum 8px) — if the authored route/fromSide/toSide/labelDx/labelSegment are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 6,
+        "id": "e-check-reason",
+        "from": "check",
+        "to": "reason"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 8,
+          "id": "e-check-failed",
+          "from": "check",
+          "to": "failed"
+        },
+        "overlapLengthPx": 40,
+        "minimumPx": 8,
+        "from": [
+          708,
+          279
+        ],
+        "to": [
+          708,
+          319
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 0
+      },
+      "supportedFixes": [
+        "if the authored route/fromSide/toSide/labelDx/labelSegment are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[2] id \"e-reason-extract\" \"reason\" -> \"extract\" crosses edges[3] id \"e-extract-exec\" \"extract\" -> \"exec\" at [387, 253] (segments 0 and 2) — adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 2,
+        "id": "e-reason-extract",
+        "from": "reason",
+        "to": "extract"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 3,
+          "id": "e-extract-exec",
+          "from": "extract",
+          "to": "exec"
+        },
+        "point": [
+          387,
+          253
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 2
+      },
+      "supportedFixes": [
+        "adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[5] id \"e-target-check\" \"target\" -> \"check\" crosses edges[7] id \"e-check-solved\" \"check\" -> \"solved\" at [870, 506] (segments 0 and 2) — adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 5,
+        "id": "e-target-check",
+        "from": "target",
+        "to": "check"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 7,
+          "id": "e-check-solved",
+          "from": "check",
+          "to": "solved"
+        },
+        "point": [
+          870,
+          506
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 2
+      },
+      "supportedFixes": [
+        "adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[5] id \"e-target-check\" \"target\" -> \"check\" crosses edges[8] id \"e-check-failed\" \"check\" -> \"failed\" at [708, 506] (segments 0 and 0) — adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 5,
+        "id": "e-target-check",
+        "from": "target",
+        "to": "check"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 8,
+          "id": "e-check-failed",
+          "from": "check",
+          "to": "failed"
+        },
+        "point": [
+          708,
+          506
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 0
+      },
+      "supportedFixes": [
+        "adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[5] id \"e-target-check\" \"target\" -> \"check\" crosses edges[9] id \"e-solved-record\" \"solved\" -> \"record\" at [932, 506] (segments 0 and 1) — adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 5,
+        "id": "e-target-check",
+        "from": "target",
+        "to": "check"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 9,
+          "id": "e-solved-record",
+          "from": "solved",
+          "to": "record"
+        },
+        "point": [
+          932,
+          506
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+      ]
+    },
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase workflow edges[5] id \"e-target-check\" \"target\" -> \"check\" crosses edges[10] id \"e-failed-record\" \"failed\" -> \"record\" at [972, 506] (segments 0 and 2) — adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+      "subject": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 5,
+        "id": "e-target-check",
+        "from": "target",
+        "to": "check"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "workflow",
+          "collection": "edges",
+          "index": 10,
+          "id": "e-failed-record",
+          "from": "failed",
+          "to": "record"
+        },
+        "point": [
+          972,
+          506
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 2
+      },
+      "supportedFixes": [
+        "adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 8,
+    "shown": 8,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\noleai-flow-en.finalize.json",
+    "summaryReceipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\noleai-flow-en.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T12:52:01.215Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5686,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

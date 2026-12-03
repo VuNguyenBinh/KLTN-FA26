@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\candidate.json",
+    "sha256": "2848016c90b5edbbd7f5a1c09eb8923a695ffaae18c28714444eeae9398586a8",
+    "bytes": 5600
+  },
+  "artifact": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\noleai-flow-en.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "workflow/explicit-pin-conflict",
+      "severity": "error",
+      "message": "Workflow edge \"e-check-reason\" has explicit geometry that violates explicit route-route crossing.",
+      "subject": {
+        "diagramType": "workflow",
+        "edge": "e-check-reason",
+        "from": "check",
+        "to": "reason",
+        "path": "/edges/6/route"
+      },
+      "evidence": {
+        "invariant": "explicit route-route crossing",
+        "conflictingPins": [
+          {
+            "edge": "e-check-reason",
+            "field": "route",
+            "path": "/edges/6/route",
+            "value": "bottom-channel"
+          }
+        ],
+        "point": [
+          588,
+          319
+        ],
+        "segmentIndex": 1,
+        "otherSegmentIndex": 0,
+        "routeSegments": [
+          {
+            "edge": "e-check-reason",
+            "from": [
+              708,
+              319
+            ],
+            "to": [
+              468,
+              319
+            ]
+          },
+          {
+            "edge": "e-extract-exec",
+            "from": [
+              588,
+              146
+            ],
+            "to": [
+              588,
+              346
+            ]
+          }
+        ],
+        "sourceRouteSegments": [
+          {
+            "edge": "e-check-reason",
+            "from": [
+              708,
+              319
+            ],
+            "to": [
+              468,
+              319
+            ]
+          },
+          {
+            "edge": "e-extract-exec",
+            "from": [
+              588,
+              146
+            ],
+            "to": [
+              588,
+              346
+            ]
+          }
+        ]
+      },
+      "supportedFixes": [
+        "remove route from edge \"e-check-reason\" so readable-v2 can replan the remaining authored route assertions"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\review-4\\noleai-flow-en.finalize.json",
+    "summaryReceipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\review-4\\noleai-flow-en.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T12:52:01.215Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3859,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "startedAt": "2026-12-03T12:52:00.836Z",
+  "specification": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+    "sha256": "a605a9d09c5ae206996f9160ec7120d5e82cb8ff84ed3132976379918ee86a6f",
+    "bytes": 5911
+  },
+  "artifact": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "D:\\Nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "8d2da30b-b0fb-4810-bddb-de886a0a797d",
+        "stage": "render",
+        "type": "workflow",
+        "input": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+        "output": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html",
+        "error": "Workflow edge \"e-check-reason\" cannot satisfy route preset \"return-left\": candidate violates perpendicular endpoint-side direction.",
+        "diagnostics": [
+          {
+            "code": "workflow/route-preset-conflict",
+            "severity": "error",
+            "message": "Workflow edge \"e-check-reason\" cannot satisfy route preset \"return-left\": candidate violates perpendicular endpoint-side direction.",
+            "subject": {
+              "diagramType": "workflow",
+              "edge": "e-check-reason",
+              "from": "check",
+              "to": "reason",
+              "route": "return-left"
+            },
+            "evidence": {
+              "invariant": "perpendicular endpoint-side direction",
+              "attemptedCandidateFamily": "return-left",
+              "points": [
+                [
+                  761.2,
+                  120
+                ],
+                [
+                  361.6,
+                  120
+                ],
+                [
+                  361.6,
+                  253
+                ],
+                [
+                  533.6,
+                  253
+                ]
+              ],
+              "fromSide": "left",
+              "toSide": "right",
+              "requiredEndpointStubPx": 8,
+              "requiredInteriorSegmentPx": 16,
+              "requiredDirectClearancePx": 28
+            },
+            "supportedFixes": []
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "workflow/route-preset-conflict",
+      "severity": "error",
+      "message": "Workflow edge \"e-check-reason\" cannot satisfy route preset \"return-left\": candidate violates perpendicular endpoint-side direction.",
+      "subject": {
+        "diagramType": "workflow",
+        "edge": "e-check-reason",
+        "from": "check",
+        "to": "reason",
+        "route": "return-left"
+      },
+      "evidence": {
+        "invariant": "perpendicular endpoint-side direction",
+        "attemptedCandidateFamily": "return-left",
+        "points": [
+          [
+            761.2,
+            120
+          ],
+          [
+            361.6,
+            120
+          ],
+          [
+            361.6,
+            253
+          ],
+          [
+            533.6,
+            253
+          ]
+        ],
+        "fromSide": "left",
+        "toSide": "right",
+        "requiredEndpointStubPx": 8,
+        "requiredInteriorSegmentPx": 16,
+        "requiredDirectClearancePx": 28
+      },
+      "supportedFixes": []
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.finalize.json",
+    "summaryReceipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-03T12:52:02.250Z",
+  "durationMs": 1414,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T12:52:01.215Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

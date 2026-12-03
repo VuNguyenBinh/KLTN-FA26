@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+    "sha256": "c4e74d38df4ea889b1e9760ff1a44dfff27faae8f2633365e4e7fbcd477bd60b",
+    "bytes": 5891
+  },
+  "artifact": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html",
+    "sha256": "276d47e72d29892f2e43d7e5f64232b1f5cc7d5954eb320944a278b64427af7c",
+    "bytes": 951712
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\review-10\\noleai-flow.finalize.json",
+    "summaryReceipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\review-10\\noleai-flow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\review-10\\noleai-flow.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T12:52:01.215Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9093,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

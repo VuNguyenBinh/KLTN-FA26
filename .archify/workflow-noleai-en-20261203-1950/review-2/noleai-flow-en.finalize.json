@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "startedAt": "2026-12-03T13:04:31.753Z",
+  "specification": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\candidate.json",
+    "sha256": "3f2370c68c9a7e77f0f1f11bb69894a96720e5ef5371765980159fe269ca7880",
+    "bytes": 5565
+  },
+  "artifact": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\noleai-flow-en.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "D:\\Nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\candidate.json",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\noleai-flow-en.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "319b85a1-830b-4b64-8ec2-f02b35a1e53c",
+        "stage": "render",
+        "type": "workflow",
+        "input": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\candidate.json",
+        "output": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\noleai-flow-en.html",
+        "error": "Workflow edge \"e-check-reason\" cannot satisfy route preset \"bottom-channel\": candidate violates placed edge-label clearance.",
+        "diagnostics": [
+          {
+            "code": "workflow/route-preset-conflict",
+            "severity": "error",
+            "message": "Workflow edge \"e-check-reason\" cannot satisfy route preset \"bottom-channel\": candidate violates placed edge-label clearance.",
+            "subject": {
+              "diagramType": "workflow",
+              "edge": "e-check-reason",
+              "from": "check",
+              "to": "reason",
+              "route": "bottom-channel"
+            },
+            "evidence": {
+              "invariant": "placed edge-label clearance",
+              "conflictType": "label-route",
+              "candidateEdge": {
+                "edge": "e-check-reason",
+                "from": "check",
+                "to": "reason",
+                "path": "/edges/6"
+              },
+              "otherEdge": {
+                "edge": "e-extract-exec",
+                "from": "extract",
+                "to": "exec",
+                "path": "/edges/3"
+              },
+              "candidateLabel": {
+                "label": "budget left",
+                "rect": {
+                  "x": 556.6,
+                  "y": 299,
+                  "width": 62.8,
+                  "height": 14
+                }
+              },
+              "segment": {
+                "edge": "other",
+                "index": 0,
+                "from": [
+                  588,
+                  146
+                ],
+                "to": [
+                  588,
+                  346
+                ]
+              },
+              "measuredClearancePx": 0,
+              "requiredClearancePx": 4,
+              "attemptedCandidateFamily": "bottom-channel",
+              "points": [
+                [
+                  708,
+                  279
+                ],
+                [
+                  708,
+                  319
+                ],
+                [
+                  468,
+                  319
+                ],
+                [
+                  468,
+                  287
+                ]
+              ],
+              "fromSide": "bottom",
+              "toSide": "bottom",
+              "requiredEndpointStubPx": 8,
+              "requiredInteriorSegmentPx": 16,
+              "requiredDirectClearancePx": 28
+            },
+            "supportedFixes": []
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "workflow/route-preset-conflict",
+      "severity": "error",
+      "message": "Workflow edge \"e-check-reason\" cannot satisfy route preset \"bottom-channel\": candidate violates placed edge-label clearance.",
+      "subject": {
+        "diagramType": "workflow",
+        "edge": "e-check-reason",
+        "from": "check",
+        "to": "reason",
+        "route": "bottom-channel"
+      },
+      "evidence": {
+        "invariant": "placed edge-label clearance",
+        "conflictType": "label-route",
+        "candidateEdge": {
+          "edge": "e-check-reason",
+          "from": "check",
+          "to": "reason",
+          "path": "/edges/6"
+        },
+        "otherEdge": {
+          "edge": "e-extract-exec",
+          "from": "extract",
+          "to": "exec",
+          "path": "/edges/3"
+        },
+        "candidateLabel": {
+          "label": "budget left",
+          "rect": {
+            "x": 556.6,
+            "y": 299,
+            "width": 62.8,
+            "height": 14
+          }
+        },
+        "segment": {
+          "edge": "other",
+          "index": 0,
+          "from": [
+            588,
+            146
+          ],
+          "to": [
+            588,
+            346
+          ]
+        },
+        "measuredClearancePx": 0,
+        "requiredClearancePx": 4,
+        "attemptedCandidateFamily": "bottom-channel",
+        "points": [
+          [
+            708,
+            279
+          ],
+          [
+            708,
+            319
+          ],
+          [
+            468,
+            319
+          ],
+          [
+            468,
+            287
+          ]
+        ],
+        "fromSide": "bottom",
+        "toSide": "bottom",
+        "requiredEndpointStubPx": 8,
+        "requiredInteriorSegmentPx": 16,
+        "requiredDirectClearancePx": 28
+      },
+      "supportedFixes": []
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\review-2\\noleai-flow-en.finalize.json",
+    "summaryReceipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\review-2\\noleai-flow-en.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-03T13:04:33.106Z",
+  "durationMs": 1352,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T12:52:01.215Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

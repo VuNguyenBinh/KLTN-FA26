@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "startedAt": "2026-12-03T12:53:18.181Z",
+  "specification": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+    "sha256": "8d570e0e967bd5c4c63fbf70f7ef2eb7c9783bca17846659973fb9482a1baa64",
+    "bytes": 5882
+  },
+  "artifact": {
+    "path": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "D:\\Nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+        "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "81352d60-4693-4b1a-93e0-57bba9a977e7",
+        "stage": "render",
+        "type": "workflow",
+        "input": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\candidate.json",
+        "output": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\noleai-flow.html",
+        "error": "Workflow edge \"e-reason-extract\" has no feasible readable-v2 automatic route.",
+        "diagnostics": [
+          {
+            "code": "workflow/solver-budget-exhausted",
+            "severity": "error",
+            "message": "Workflow edge \"e-reason-extract\" has no feasible readable-v2 automatic route.",
+            "subject": {
+              "diagramType": "workflow",
+              "edge": "e-reason-extract",
+              "from": "reason",
+              "to": "extract"
+            },
+            "evidence": {
+              "attemptedCandidateFamilies": [
+                "facing-straight",
+                "horizontal-then-vertical",
+                "vertical-then-horizontal",
+                "lane-gap-corridor",
+                "column-gap-corridor",
+                "outside-left",
+                "outside-right",
+                "top-corridor",
+                "bottom-corridor",
+                "lane-gap-corridor",
+                "column-gap-corridor",
+                "lane-gap-corridor",
+                "column-gap-corridor",
+                "lane-gap-corridor",
+                "column-gap-corridor",
+                "lane-gap-corridor",
+                "column-gap-corridor"
+              ],
+              "candidateCount": 17
+            },
+            "supportedFixes": []
+          }
+        ],
+        "provenance": "absent",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "workflow/solver-budget-exhausted",
+      "severity": "error",
+      "message": "Workflow edge \"e-reason-extract\" has no feasible readable-v2 automatic route.",
+      "subject": {
+        "diagramType": "workflow",
+        "edge": "e-reason-extract",
+        "from": "reason",
+        "to": "extract"
+      },
+      "evidence": {
+        "attemptedCandidateFamilies": [
+          "facing-straight",
+          "horizontal-then-vertical",
+          "vertical-then-horizontal",
+          "lane-gap-corridor",
+          "column-gap-corridor",
+          "outside-left",
+          "outside-right",
+          "top-corridor",
+          "bottom-corridor",
+          "lane-gap-corridor",
+          "column-gap-corridor",
+          "lane-gap-corridor",
+          "column-gap-corridor",
+          "lane-gap-corridor",
+          "column-gap-corridor",
+          "lane-gap-corridor",
+          "column-gap-corridor"
+        ],
+        "candidateCount": 17
+      },
+      "supportedFixes": []
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\review-3\\noleai-flow.finalize.json",
+    "summaryReceipt": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-20261203-1950\\review-3\\noleai-flow.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-03T12:53:19.695Z",
+  "durationMs": 1513,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T12:52:01.215Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "022ddcb6-7471-456a-bd27-3eac161a4afc",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\candidate.json",
+  "output": "D:\\Bình\\KLTN new\\.archify\\workflow-noleai-en-20261203-1950\\noleai-flow-en.html",
+  "specification": {
+    "sha256": "796b62782237d50ea2b6bd4d50c7d4ba0d083d0b56ea060a24752dbd66fddfae",
+    "bytes": 5496
+  },
+  "artifact": {
+    "sha256": "4e419ab7987bc4c8150fc6a8fd05e925aa56cbf2d99972fadcea31bd0c9b98c9",
+    "bytes": 950010
+  }
+}
