@@ -152,4 +152,17 @@ Skill cá nhân nằm ở `~/.claude/skills/`, dùng được ở mọi phiên. 
 
 **Thiết kế UI/UX & web** (có sẵn từ trước): `design-critique`, `design-reviewer`, `accessibility-auditor`, `accessibility-engineering`, `contrast-check`, `component-builder`, `content-copy-designer`, `information-architect`, `page-designer`, `product-designer`, `frontend-design`, `frontend-ui-engineering`, `uiux-design`, `uiux-design-system`, `uiux-ui-styling`, `web-design`.
 
+---
+
+# Repo gợi ý (tham khảo)
+
+- **Everything Claude Code (ECC)** — `affaan-m/ECC` (github.com/affaan-m/ECC): kho tổng hợp cộng đồng về cấu hình, skill, hook, subagent, MCP và mẹo dùng Claude Code. Tham khảo khi cần ý tưởng thiết lập workflow, skill hoặc hook mới cho đề tài.
+- **Superpowers** — `obra/superpowers` (github.com/obra/superpowers): bộ skill/khung quy trình cho Claude Code, nhấn vào cách tổ chức công việc nhiều bước và tái dùng kỹ năng. Tham khảo thêm cho ý tưởng skill và workflow.
+- **Unslop** — `heydanir/unslop` (github.com/heydanir/unslop): skill gỡ văn phong AI "slop", làm chữ tự nhiên hơn. Bổ sung cho nhóm "Viết tài liệu cho rõ" khi biên tập docs/paper.
+- **Figma Context MCP** — `GLips/Figma-Context-MCP` (github.com/GLips/Figma-Context-MCP): MCP server đưa dữ liệu layout/thiết kế từ Figma vào Claude Code để dựng UI sát bản thiết kế. Tham khảo khi làm giao diện demo/slide từ file Figma.
+
+**Skill thiết kế gợi ý (tham khảo thêm):** `logo-design`, `pixelfx`, `impeccable`, `UI/UX pro max` — nhóm skill về logo, hiệu ứng ảnh/pixel và thiết kế UI/UX; tham khảo khi cần làm hình ảnh, biểu tượng hoặc giao diện cho demo/slide. (Kiểm tên chính xác và nguồn trước khi cài.)
+
+**Spec-driven development.** Với việc nhiều bước hoặc dễ lệch hướng, viết một bản đặc tả ngắn trước khi code: nêu rõ mục tiêu, phạm vi, tiêu chí nghiệm thu và các ràng buộc; thống nhất bản đặc tả rồi mới triển khai, và dùng chính nó làm thước đo "xong". Hợp với mục 4 (Goal-Driven Execution) ở trên, giúp chống lệch hướng ở tác vụ dài. Công cụ tham khảo: `github/spec-kit`.
+
 Lưu ý: skill mới cài có ở các phiên mới; ngay phiên vừa cài vẫn gọi được qua Skill tool. Thư mục `~/.claude/skills/synced/` là skill đồng bộ tên-UUID, không gọi theo tên.
