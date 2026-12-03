@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "NoleAI operating flow (one solve attempt)",
+    "subtitle": "Autonomous ReAct loop: reason, act, read result until the flag is captured or the budget runs out",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "output": ".archify/workflow-noleai-en-20261203-1950/noleai-flow-en.html"
+  },
+  "lanes": [
+    { "id": "harness", "label": "Harness (build, orchestrate, measure)" },
+    { "id": "agent", "label": "Agent (decision making)" },
+    { "id": "sandbox", "label": "Sandbox (isolated container)" },
+    { "id": "target", "label": "Target (live application)" },
+    { "id": "outcome", "label": "Stop & outcome", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "setup", "label": "Build target", "fromCol": 0, "toCol": 1 },
+    { "id": "loop", "label": "ReAct loop", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "end", "label": "Finish", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "core_loop", "label": "Core loop", "lane": "agent", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "stop_group", "label": "Stop states", "lane": "outcome", "fromCol": 4, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": ["build", "recv", "reason", "extract", "exec", "target", "check", "solved", "record"],
+  "nodes": [
+    { "id": "build", "lane": "harness", "col": 0, "type": "backend", "icon": "start", "label": "Build target", "sublabel": "Docker + inject random flag" },
+    { "id": "recv", "lane": "agent", "col": 1, "type": "external", "label": "Receive target", "sublabel": "URL + vulnerability class (grey-box)", "tag": "flag held aside for scoring" },
+    { "id": "reason", "lane": "agent", "col": 2, "type": "backend", "label": "Model picks one action", "sublabel": "{thought, tool, args}", "tag": "context: 8 observations + plan" },
+    { "id": "extract", "lane": "harness", "col": 3, "type": "backend", "label": "Extract action", "sublabel": "prose-robust parser" },
+    { "id": "exec", "lane": "sandbox", "col": 3, "type": "messagebus", "label": "Run tool", "sublabel": "http / bash / python / submit", "tag": "no-mount, isolated" },
+    { "id": "target", "lane": "target", "col": 4, "type": "cloud", "label": "Live target", "sublabel": "localhost-guarded", "tag": "flag only via HTTP" },
+    { "id": "check", "lane": "agent", "col": 4, "type": "backend", "icon": "decision", "label": "Scan result for flag" },
+    { "id": "failed", "lane": "outcome", "col": 4, "type": "backend", "icon": "failure", "label": "Failed", "sublabel": "budget spent / stuck / json_stuck" },
+    { "id": "solved", "lane": "outcome", "col": 5, "type": "backend", "icon": "success", "label": "Solved", "sublabel": "exact-match flag" },
+    { "id": "record", "lane": "harness", "col": 5, "type": "database", "label": "Record result", "sublabel": "CSV + JSON trace + PDF; analyze.py" }
+  ],
+  "edges": [
+    { "id": "e-build-recv", "from": "build", "to": "recv", "label": "return address", "variant": "default" },
+    { "id": "e-recv-reason", "from": "recv", "to": "reason", "label": "enter loop", "variant": "emphasis" },
+    { "id": "e-reason-extract", "from": "reason", "to": "extract", "label": "one JSON action", "variant": "emphasis" },
+    { "id": "e-extract-exec", "from": "extract", "to": "exec", "label": "tool + args", "variant": "default" },
+    { "id": "e-exec-target", "from": "exec", "to": "target", "label": "request / command", "variant": "default" },
+    { "id": "e-target-check", "from": "target", "to": "check", "label": "real result", "variant": "default", "role": "return" },
+    { "id": "e-check-reason", "from": "check", "to": "reason", "label": "budget left", "variant": "dashed", "role": "return" },
+    { "id": "e-check-solved", "from": "check", "to": "solved", "label": "flag matches", "variant": "emphasis", "role": "branch" },
+    { "id": "e-check-failed", "from": "check", "to": "failed", "label": "budget spent / stuck 4x / json_stuck 8x", "variant": "security", "role": "error" },
+    { "id": "e-solved-record", "from": "solved", "to": "record", "variant": "default" },
+    { "id": "e-failed-record", "from": "failed", "to": "record", "variant": "default" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Budget & caps",
+      "items": [
+        "Stops at 60 minutes or 400K tokens, whichever comes first",
+        "Hard cap of 500 iterations only blocks infinite loops on broken JSON",
+        "No step cap, so the agent can exploit to the end"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Stop valves (vulnerability-class independent)",
+      "items": [
+        "stuck: emits the exact same action 4 times",
+        "json_stuck: 8 consecutive replies with no valid JSON",
+        "Per-command caps: bash/python 90s, http 20s"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Safety boundary (fixed in code)",
+      "items": [
+        "No-mount container: cannot read the flag from disk",
+        "Guard blocks every destination outside localhost / 127.0.0.1",
+        "The flag never enters the model context"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Planner & memory (runs within the loop)",
+      "items": [
+        "Every few steps the model rewrites a compact plan",
+        "Three parts: confirmed / dead ends / next action",
+        "Keeps continuity when context holds only the last 8 observations"
+      ]
+    }
+  ]
+}

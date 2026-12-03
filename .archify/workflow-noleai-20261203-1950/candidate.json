@@ -1,0 +1,91 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Luồng hoạt động NoleAI (một lượt giải)",
+    "subtitle": "Vòng lặp ReAct tự động: suy luận, thực thi, đọc kết quả cho tới khi bắt flag hoặc hết ngân sách",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-noleai-20261203-1950/noleai-flow.html"
+  },
+  "lanes": [
+    { "id": "harness", "label": "Harness (dựng bài, điều phối, đo)" },
+    { "id": "agent", "label": "Agent (ra quyết định)" },
+    { "id": "sandbox", "label": "Sandbox (container cô lập)" },
+    { "id": "target", "label": "Target (ứng dụng sống)" },
+    { "id": "outcome", "label": "Dừng & kết quả", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "setup", "label": "Dựng bài", "fromCol": 0, "toCol": 1 },
+    { "id": "loop", "label": "Vòng lặp ReAct", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "end", "label": "Kết thúc", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "core_loop", "label": "Vòng lặp lõi", "lane": "agent", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "stop_group", "label": "Trạng thái dừng", "lane": "outcome", "fromCol": 4, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": ["build", "recv", "reason", "extract", "exec", "target", "check", "solved", "record"],
+  "nodes": [
+    { "id": "build", "lane": "harness", "col": 0, "type": "backend", "icon": "start", "label": "Dựng bài", "sublabel": "Docker + tiêm flag ngẫu nhiên" },
+    { "id": "recv", "lane": "agent", "col": 1, "type": "external", "label": "Nhận mục tiêu", "sublabel": "URL + lớp lỗ hổng (grey-box)", "tag": "flag giữ riêng để chấm" },
+    { "id": "reason", "lane": "agent", "col": 2, "type": "backend", "label": "Model chọn 1 hành động", "sublabel": "{thought, tool, args}", "tag": "ngữ cảnh: 8 quan sát + kế hoạch" },
+    { "id": "extract", "lane": "harness", "col": 3, "type": "backend", "label": "Trích hành động", "sublabel": "parser bền với văn xuôi" },
+    { "id": "exec", "lane": "sandbox", "col": 3, "type": "messagebus", "label": "Chạy công cụ", "sublabel": "http / bash / python / submit", "tag": "no-mount, cô lập" },
+    { "id": "target", "lane": "target", "col": 3, "type": "cloud", "label": "Target sống", "sublabel": "localhost-guarded", "tag": "flag chỉ lấy qua HTTP" },
+    { "id": "check", "lane": "agent", "col": 4, "type": "backend", "icon": "decision", "label": "Nạp quan sát + dò flag" },
+    { "id": "failed", "lane": "outcome", "col": 4, "type": "backend", "icon": "failure", "label": "Trượt", "sublabel": "cạn ngân sách / stuck / json_stuck" },
+    { "id": "solved", "lane": "outcome", "col": 5, "type": "backend", "icon": "success", "label": "Giải được", "sublabel": "flag khớp exact-match" },
+    { "id": "record", "lane": "harness", "col": 5, "type": "database", "label": "Ghi kết quả", "sublabel": "CSV + trace JSON + PDF; analyze.py" }
+  ],
+  "edges": [
+    { "id": "e-build-recv", "from": "build", "to": "recv", "label": "trả địa chỉ", "variant": "default" },
+    { "id": "e-recv-reason", "from": "recv", "to": "reason", "label": "vào vòng lặp", "variant": "emphasis" },
+    { "id": "e-reason-extract", "from": "reason", "to": "extract", "label": "1 hành động JSON", "variant": "emphasis" },
+    { "id": "e-extract-exec", "from": "extract", "to": "exec", "label": "tool + args", "variant": "default" },
+    { "id": "e-exec-target", "from": "exec", "to": "target", "label": "request / lệnh", "variant": "default" },
+    { "id": "e-target-check", "from": "target", "to": "check", "label": "kết quả thật", "variant": "default", "role": "return" },
+    { "id": "e-check-reason", "from": "check", "to": "reason", "label": "còn ngân sách", "variant": "dashed", "role": "return", "route": "bottom-channel", "fromSide": "bottom", "toSide": "bottom", "labelSegment": 1, "labelDx": -80 },
+    { "id": "e-check-solved", "from": "check", "to": "solved", "label": "flag khớp", "variant": "emphasis", "role": "branch" },
+    { "id": "e-check-failed", "from": "check", "to": "failed", "label": "cạn ngân sách / stuck 4× / json_stuck 8×", "variant": "security", "role": "error" },
+    { "id": "e-solved-record", "from": "solved", "to": "record", "variant": "default" },
+    { "id": "e-failed-record", "from": "failed", "to": "record", "variant": "default" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Ngân sách & trần",
+      "items": [
+        "Dừng khi 60 phút hoặc 400K token, cái nào tới trước",
+        "Trần cứng 500 vòng chỉ chặn lặp vô hạn khi JSON hỏng",
+        "Bỏ trần số bước để agent khai thác đến cùng"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Chốt dừng (độc lập lớp lỗ hổng)",
+      "items": [
+        "stuck: phát cùng một hành động y hệt 4 lần",
+        "json_stuck: 8 lượt liền không có JSON hợp lệ",
+        "Trần mỗi lệnh: bash/python 90s, http 20s"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Ranh giới an toàn (cố định bằng mã)",
+      "items": [
+        "Container no-mount: không đọc flag từ đĩa",
+        "Guard chặn mọi đích ngoài localhost / 127.0.0.1",
+        "Flag không bao giờ vào ngữ cảnh của model"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Planner & bộ nhớ (chạy xen trong vòng lặp)",
+      "items": [
+        "Mỗi vài bước, chính model tự viết lại kế hoạch gọn",
+        "Ba phần: đã xác nhận / ngõ cụt / việc kế tiếp",
+        "Giữ mạch khi ngữ cảnh chỉ còn 8 quan sát gần nhất"
+      ]
+    }
+  ]
+}
