@@ -25,8 +25,10 @@ ALLOWED_HOSTS = {"localhost", "127.0.0.1", "0.0.0.0"}
 
 
 def _docker(args, timeout=120, inp=None):
+    # docker exec output can carry non-UTF-8 bytes (raw binary from a target); decode
+    # leniently so a reader-thread UnicodeDecodeError cannot kill the whole run
     return subprocess.run(["docker", *args], capture_output=True, text=True,
-                          timeout=timeout, input=inp)
+                          encoding="utf-8", errors="replace", timeout=timeout, input=inp)
 
 
 def ensure_image():
