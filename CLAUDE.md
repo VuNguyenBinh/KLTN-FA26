@@ -141,7 +141,7 @@ Skill cá nhân nằm ở `~/.claude/skills/`, dùng được ở mọi phiên. 
 
 **Viết tài liệu cho rõ** (cài 2026-11-30, dùng cho docs/paper/slide):
 - `writing-clearly-and-concisely` — quy tắc Strunk: câu chủ động, cụ thể, bỏ chữ thừa. *(nguồn: github richyuh/claude-skills)*
-- `humanizer` — gỡ văn phong AI: not-X-but-Y, câu chốt sáo, triad gượng, gạch ngang tràn, sáo ngữ, nhãn bôi đậm thừa. *(nguồn: github blader/humanizer)*
+- `humanizer` — gỡ văn phong AI: not-X-but-Y, câu chốt sáo, triad gượng, gạch ngang tràn, sáo ngữ, nhãn bôi đậm thừa. *(nguồn: github blader/humanizer)* Cài lại: `npx skills add blader/humanizer --agent claude-code --global` (bỏ `--global` để cài theo dự án và commit chung); hoặc plugin: `/plugin marketplace add blader/humanizer` rồi `/plugin install humanizer@humanizer`. Cài xong mở phiên mới hoặc reload skill.
 - `doc-coauthoring` — quy trình viết tài liệu có cấu trúc (proposal, spec, decision doc). *(nguồn: github anthropics/skills)*
 - `brand-guidelines` — áp màu + kiểu chữ thương hiệu Anthropic cho artifact. *(nguồn: github anthropics/skills)*
 - `internal-comms` — mẫu văn bản nội bộ: status report, update, FAQ, incident report. *(nguồn: github anthropics/skills)*
@@ -163,6 +163,7 @@ Skill cá nhân nằm ở `~/.claude/skills/`, dùng được ở mọi phiên. 
 - **Unslop** — `heydanir/unslop` (github.com/heydanir/unslop): skill gỡ văn phong AI "slop", làm chữ tự nhiên hơn. Bổ sung cho nhóm "Viết tài liệu cho rõ" khi biên tập docs/paper.
 - **Figma Context MCP** — `GLips/Figma-Context-MCP` (github.com/GLips/Figma-Context-MCP): MCP server đưa dữ liệu layout/thiết kế từ Figma vào Claude Code để dựng UI sát bản thiết kế. Tham khảo khi làm giao diện demo/slide từ file Figma.
 - **Spec Kit** — `github/spec-kit` (github.com/github/spec-kit): bộ công cụ cho spec-driven development — viết đặc tả (mục tiêu, phạm vi, tiêu chí nghiệm thu) trước rồi mới sinh code từ đó, dùng chính spec làm thước đo "xong". Tham khảo cho tác vụ nhiều bước/dễ lệch hướng (xem mục "Spec-driven development" bên dưới).
+- **Emil Kowalski skills (Apple design)** — `emilkowalski/skills` (github.com/emilkowalski/skills), MIT, của Emil Kowalski (tác giả Sonner, Vaul, khóa "Animations on the Web"). Skill `apple-design` chuyển nguyên tắc giao diện và chuyển động của Apple (đúc kết từ các talk WWDC, nhất là "Designing Fluid Interfaces") sang web: UI điều khiển bằng cử chỉ, spring, chuyển cảnh ngắt được (interruptible), momentum, vật liệu (materials), typography. Skill bên thứ ba, không phải sản phẩm Apple chính thức. Repo còn có `emil-design-eng` (skill chính về animation/design), `review`, `animation-vocabulary`. Cài: `npx skills add https://github.com/emilkowalski/skills --skill apple-design` (một skill) hoặc `npx skills@latest add emilkowalski/skills` (cả bộ). Tham khảo khi làm giao diện/animation demo mượt cho web hoặc slide. *(tra 2026-12-05)*
 
 **Skill thiết kế gợi ý (tham khảo thêm):** `logo-design`, `pixelfx`, `impeccable` — nhóm skill về logo, hiệu ứng ảnh/pixel; tham khảo khi cần làm hình ảnh, biểu tượng cho demo/slide. (Kiểm tên chính xác và nguồn trước khi cài.)
 
