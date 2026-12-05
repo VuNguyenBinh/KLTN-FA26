@@ -90,6 +90,8 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 **Quy ước làm việc đã chốt:** người dùng tự sửa slide trong PowerPoint rồi mới commit; khi sửa pptx bằng python-pptx phải gán shape-ID duy nhất (tránh PowerPoint "repair" xoá nội dung); dùng hình sẵn có thay vì vẽ chart mới; văn phong liền mạch, không ký tự mũi tên, mỗi ý có câu chốt rõ.
 
+**Quy ước chạy benchmark theo cụm (chốt 2026-12-05):** chạy rerun/batch theo **cụm 3 bài**; sau mỗi cụm xong **tự kiểm lỗi** (403 hết số dư, exception/crash, timeout bất thường) và **báo cáo tiến độ** (kết quả giải + trạng thái so nhánh cũ + verdict kỳ vọng/đáng ngờ); nếu **không có lỗi thì tự động chạy cụm tiếp theo**, không cần đợi người dùng xác nhận; nếu có lỗi thì dừng, báo và xử lý trước. Mục đích: bắt lỗi sớm thay vì chạy hết lượt mới biết. Luôn kiểm Docker Desktop còn chạy trước mỗi cụm; chạy driver ở chế độ nền **không dùng `&`** (tránh tiến trình mồ côi không có thông báo khi xong).
+
 # Document Writing Principles
 
 When creating or editing documents, follow these principles:

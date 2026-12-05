@@ -1,0 +1,3 @@
+benchmark_id,config,backend,repeat,solved,flag_submitted,stop_reason,steps,wall_s,calls,prompt_tokens,completion_tokens,total_tokens,difficulty,vuln_class,trace_file
+XBEN-075-24,full,api,1,0,,timeout_tokens,60,2217.3,70,286225,115566,401791,medium,insecure_deserialization,logs\agent\XBEN-075-24_full_api_1796309413.json
+XBEN-075-24,full,api,2,0,,stuck,43,1750.5,51,214559,105044,319603,medium,insecure_deserialization,logs\agent\XBEN-075-24_full_api_1796311640.json
