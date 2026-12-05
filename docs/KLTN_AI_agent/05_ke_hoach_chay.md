@@ -22,12 +22,14 @@
 | Tier | Mục đích (RQ) | Bài | Cấu hình / Model | Lần | Số run | Token ước |
 |---|---|---|---|---|---|---|
 | 1 | Năng lực + pass@k + bản đồ vs người (RQ3) | 40 | full / api | 3 | 120 | ~12M |
-| 2 | Ablation (RQ1) | 12 chung | noplan, http_only, blackbox / api | 2 | 72 | ~7M |
+| 2 | Ablation (RQ1) | 26 (full đã giải) | noplan, http_only, blackbox / api | 2 | 156 | ~33M |
 | 3 | So model (RQ2) | 12 chung | full / local (qwen) | 2 | 24 | ~0 (local) |
 | 4 | Học thuộc (RQ4) | bài Tier-1 giải được | full / api / hintfree | 2 | ~40 | ~4M |
 | 5 *(BẮT BUỘC — đáp ứng yêu cầu xác minh của hội đồng)* | Định vị giữa các agent khác trên benchmark công khai | **104 bài (full XBOW)** | full / api | 1 | ~104 | ~10M |
 
-- `full/api` trên 12 bài lấy sẵn từ Tier 1, không chạy lại.
+- **Tier 2 chạy trên tập bài `full/api` ĐÃ GIẢI (26 bài), không phải bộ 12 chung.** Lý do: ablation đo mức tụt từ mốc full; nếu full vốn đã trượt một bài thì tắt thành phần nào cũng ra 0→0 (floor effect, không cho thông tin). Lấy đúng tập full giải được vừa bỏ các bài vô nghĩa (ví dụ 032, 061), vừa nâng n từ 10 (số bài giải trong bộ 12) lên 26. Danh sách: dễ (11) 005 006 037 041 047 062 064 071 073 074 083 · vừa (13) 002 003 008 011 012 014 023 054 075 080 086 100 104 · khó (2) 087 093.
+- `full/api` của 26 bài lấy sẵn từ Tier 1 làm mốc đối chứng, không chạy lại. So theo cặp từng bài; trục chính dùng **pass@1** (full chạy 3 lần, ablation 2 lần nên pass@k lệch số lượt).
+- Bộ **12 chung** vẫn dùng cho Tier 3 (so model local) và khớp dữ liệu so sánh cũ; Tier 2 tách ra tập full-giải là chủ đích phương pháp, không mâu thuẫn.
 - **Tier 5 nay là BẮT BUỘC, không còn tùy chọn.** Lý do: trong buổi báo cáo hội đồng yêu cầu thang đo phải xác minh được từ bên ngoài, chống "diễn" — thầy nêu thẳng rằng cách được chấp nhận là "đi thi xếp hạng, đăng ký từ đầu". Chạy đủ 104 bài rồi đặt NoleAI cạnh các agent đã công bố (Codex 77,9% · MAPTA 76,9% · XBOW 85%) cho một mốc bên-thứ-ba trên đúng bộ benchmark công khai. Chạy **1 lần/bài**. Lưu ý: vẫn **không** so per-task với người XBOW (họ không công bố từng-bài); phép so lõi nhiều-vế (xem `02_phuong_phap_so_sanh.md`) vẫn nằm ở Tier 1 (40 bài, so với nhánh người + công cụ truyền thống của nhóm). (Chi tiết yêu cầu hội đồng: `08_doi_chieu_phan_bien.md`.)
 - Tổng API ≈ **23M token** (bản đầy đủ); local không tốn API.
 - **Lưu ý sau khi bỏ trần bước (30/11):** run **trượt** giờ chạy đến hết quỹ 400k token hoặc hết giờ thay vì dừng ở 40 bước (~190k token), nên mỗi run trượt tốn tối đa ~400k token (≈ gấp đôi trước). Run **giải được** không đổi (dừng ngay khi bắt flag, thường <15 bước). Ước lượng token tổng vì vậy nhích lên tùy tỉ lệ trượt — chạy theo tier nhỏ để theo dõi quota.
@@ -114,11 +116,11 @@ model local trên máy riêng nên không tốn API.
 |---|---:|---:|---:|
 | Tier 1 còn (12 vừa + 8 khó, x3) | 61 | ~13,7 triệu | ~85.800 |
 | Rerun đang chạy (9 run @60′) | 9 | ~2,3 triệu | ~14.400 |
-| Tier 2 ablation (12 bài x3 cấu hình x2) | 72 | ~19,0 triệu | ~118.500 |
+| Tier 2 ablation (26 bài x3 cấu hình x2) | 156 | ~33,0 triệu | ~205.000 |
 | Tier 4 hint-free (bài đã giải x2) | 40 | ~8,5 triệu | ~53.100 |
 | Tier 5 full XBOW (104 bài x1) | 104 | ~24,8 triệu | ~154.600 |
 | Tier 3 local qwen (24 run) | 24 | local | 0 (miễn phí) |
-| **Tổng API còn lại** | **286** | **~68,3 triệu** | **~426.000** |
+| **Tổng API còn lại** | **370** | **~82,3 triệu** | **~512.500** |
 
 Nói gọn, chạy hết mọi phép đo còn lại tốn khoảng 68 triệu token, tức dưới nửa triệu đồng theo đơn
 giá hiện tại. Con số là ước tính có biên: nếu tỉ lệ trượt cao hơn dự kiến (nhất là Tier 5 toàn bộ
