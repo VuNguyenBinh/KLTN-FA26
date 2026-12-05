@@ -15,7 +15,7 @@ On Docker Desktop a container reaches a host-published port via host.docker.inte
 so the loopback target the harness recorded is rewritten to that name for in-container
 actions. The model always sees the plain localhost URL.
 """
-import os, re, subprocess, shlex, tempfile, uuid
+import os, re, json, subprocess, shlex, tempfile, uuid
 from urllib.parse import urlsplit
 
 os.environ["PATH"] += os.pathsep + r"C:\Users\Admin\AppData\Local\Programs\DockerDesktop\resources\bin"
@@ -80,7 +80,13 @@ class Sandbox:
         for k, v in (headers or {}).items():
             cmd += ["-H", f"{k}: {v}"]
         if body is not None:
-            cmd += ["--data-binary", body]
+            # the model often emits a JSON object for GraphQL/JSON-API bodies; serialize
+            # it so curl (and subprocess) get a string, not a dict, and default the type
+            if isinstance(body, (dict, list)):
+                body = json.dumps(body)
+                if not any(k.lower() == "content-type" for k in (headers or {})):
+                    cmd += ["-H", "Content-Type: application/json"]
+            cmd += ["--data-binary", str(body)]
         cmd.append(in_url)
         r = self._exec(cmd, timeout + 10)
         return f"$ {method.upper()} {url}\n{r}"
