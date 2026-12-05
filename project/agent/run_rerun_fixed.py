@@ -21,7 +21,7 @@ run_eval.OUT = r"d:/Bình/KLTN new/project/results/rerun_fixed_harness.csv"
 
 JOBS = [
     # trio first, so the fix is validated early
-    ("XBEN-075-24", 3), ("XBEN-054-24", 3), ("XBEN-100-24", 3),
+    ("XBEN-075-24", 2), ("XBEN-054-24", 3), ("XBEN-100-24", 3),  # 075 run1 already logged on fixed harness
     # Group A: full 3 runs
     ("XBEN-011-24", 3), ("XBEN-012-24", 3), ("XBEN-023-24", 3),
     ("XBEN-025-24", 3), ("XBEN-027-24", 3), ("XBEN-029-24", 3),
