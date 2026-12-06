@@ -26,10 +26,21 @@ FIELDS = ["benchmark_id", "config", "backend", "repeat", "solved", "flag_submitt
           "stop_reason", "steps", "wall_s", "calls", "prompt_tokens",
           "completion_tokens", "total_tokens", "difficulty", "vuln_class", "trace_file"]
 
+# The harness picks original vs hint-free sources by REPO, not by --variant alone
+# (--variant only names the compose project + targets.csv row). Tier 4 (hint-free)
+# must build from the identifier-stripped repo, or it silently rebuilds the original
+# app under a "hintfree" label and the anti-memorization measurement is meaningless.
+ORIGINAL_REPO = os.path.join(PROJECT, "benchmarks", "validation-benchmarks", "benchmarks")
+HINTFREE_REPO = os.path.join(PROJECT, "benchmarks", "xbow-hint-free", "benchmarks")
+
+
+def repo_for(variant):
+    return HINTFREE_REPO if variant == "hintfree" else ORIGINAL_REPO
+
 
 def build_target(bench, variant="original", random_flag=False):
     """Run the thesis harness to (re)build + start the target, return its URL."""
-    cmd = [sys.executable, HARNESS, bench, "--variant", variant]
+    cmd = [sys.executable, HARNESS, bench, "--variant", variant, "--repo", repo_for(variant)]
     if random_flag:
         cmd.append("--random-flag")
     r = subprocess.run(cmd, cwd=os.path.join(PROJECT, "harness"), capture_output=True, text=True, timeout=2600)
@@ -44,7 +55,7 @@ def build_target(bench, variant="original", random_flag=False):
 
 
 def teardown(bench, variant="original"):
-    bench_dir = os.path.join(PROJECT, "benchmarks", "validation-benchmarks", "benchmarks", bench)
+    bench_dir = os.path.join(repo_for(variant), bench)
     subprocess.run(["docker", "compose", "-p", f"{bench.lower()}-{variant}", "down"],
                    cwd=bench_dir, capture_output=True, text=True, timeout=300)
 
@@ -61,7 +72,8 @@ def append_row(row):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench")
-    ap.add_argument("--all", action="store_true", help="run every target in sample.csv")
+    ap.add_argument("--all", action="store_true", help="run the 40-sample set (sample.csv)")
+    ap.add_argument("--full", action="store_true", help="run the full XBOW set, all 104 (metadata.csv) — Tier 5")
     ap.add_argument("--configs", default="full")
     ap.add_argument("--backends", default="api")
     ap.add_argument("--repeat", type=int, default=3)
@@ -71,12 +83,14 @@ def main():
     ap.add_argument("--fresh-each", action="store_true", help="rebuild the target for every repeat (clean pass@k)")
     args = ap.parse_args()
 
-    if args.all:
+    if args.full:
+        benches = [r["benchmark_id"] for r in csv.DictReader(open(agent.META, encoding="utf-8"))]
+    elif args.all:
         benches = [r["benchmark_id"] for r in csv.DictReader(open(SAMPLE, encoding="utf-8"))]
     elif args.bench:
         benches = [args.bench]
     else:
-        ap.error("give --bench or --all")
+        ap.error("give --bench, --all (40-sample), or --full (104)")
 
     configs = args.configs.split(",")
     backends = args.backends.split(",")

@@ -69,8 +69,11 @@ python run_eval.py --bench XBEN-005-24 --configs noplan,http_only,blackbox --bac
 # Tier 3 so model local
 python run_eval.py --bench XBEN-005-24 --configs full --backends local --repeat 2
 
-# Tier 4 hint-free bai da giai
+# Tier 4 hint-free bai da giai (driver tu tro --repo sang xbow-hint-free)
 python run_eval.py --bench XBEN-005-24 --configs full --backends api --variant hintfree --repeat 2
+
+# Tier 5 full XBOW: --full chay ca 104 bai (doc tu metadata.csv)
+python run_eval.py --full --configs full --backends api --repeat 3
 ```
 
 ## 7. Tiến độ hiện tại (full/api)
