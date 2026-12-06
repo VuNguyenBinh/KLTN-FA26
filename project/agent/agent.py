@@ -178,6 +178,15 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
     sigs = {}   # action signature -> times seen, for the stuck-loop guard
     parse_fails = 0   # consecutive unparsable replies, for the json-stuck guard
     t0 = time.time()
+    # optional SFT capture: when SFT_LOG_DIR is set (data-collection runs only,
+    # e.g. Tier 6), log the exact (messages, reply) of each action call so the
+    # fine-tune dataset matches what the model saw, with no plan-state drift.
+    # XBOW runs leave the var unset, so nothing is logged and behaviour is unchanged.
+    sft_dir = os.environ.get("SFT_LOG_DIR")
+    sft_fp = (os.path.join(sft_dir, f"sft_{bench}_{config}_{backend}_{int(t0)}.jsonl")
+              if sft_dir else None)
+    if sft_dir:
+        os.makedirs(sft_dir, exist_ok=True)
     tool_hint = "Allowed tools this run: " + ", ".join(sorted(tools)) + "."
     emit(type="start", bench=bench, url=url, config=config, backend=backend,
          vuln_class=meta.get("tags", ""), difficulty=meta.get("difficulty", ""),
@@ -205,6 +214,14 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
             # cap must hold reasoning + action or the reply is cut mid-reasoning and
             # arrives as prose with no JSON, tripping the json_stuck guard
             reply, err = llm.chat(msgs, max_tokens=8000, json_mode=True)
+            if sft_fp and reply is not None:
+                # raw (prompt, reply) for the main ACTION call only (not the planner
+                # call in refresh_plan); the converter filters parse-fails later
+                with open(sft_fp, "a", encoding="utf-8") as _f:
+                    _f.write(json.dumps({"benchmark_id": bench, "config": config,
+                                         "backend": backend, "step": step,
+                                         "messages": msgs, "reply": reply},
+                                        ensure_ascii=False) + "\n")
             # wasted pass: a refusal or transient error does not spend a step
             if reply is None:
                 trace.append({"after_step": step, "error": err})

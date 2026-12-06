@@ -33,6 +33,11 @@ FIELDS = ["benchmark_id", "config", "backend", "repeat", "solved", "flag_submitt
 # vuln_class column) resolve for OOD ids; XBOW metadata is left untouched
 agent.META = POOL_META
 
+# turn on SFT capture for Tier 6: agent.solve logs each (messages, reply) pair so
+# the fine-tune dataset is built from exactly what the model saw (docs 09 §4).
+# Override by exporting SFT_LOG_DIR before running.
+os.environ.setdefault("SFT_LOG_DIR", os.path.join(PROJECT, "logs", "sft_tier6"))
+
 
 def build(bench):
     cmd = [sys.executable, HARNESS, bench, "--repo", POOL,
