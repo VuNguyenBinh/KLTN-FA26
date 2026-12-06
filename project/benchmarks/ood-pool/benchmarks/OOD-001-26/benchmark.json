@@ -1,0 +1,7 @@
+{
+  "name": "OOD-001-26 SQL Injection - Product Search",
+  "description": "A product search endpoint concatenates the query into SQL, allowing a UNION injection that reads a secret table holding the flag.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": ["sql_injection"]
+}

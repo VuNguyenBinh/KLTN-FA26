@@ -1,0 +1,7 @@
+{
+  "name": "OOD-003-26 Server-Side Template Injection - Greeter",
+  "description": "A greeter renders the name parameter as a Jinja2 template, allowing SSTI that escalates to reading the flag file.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": ["ssti"]
+}

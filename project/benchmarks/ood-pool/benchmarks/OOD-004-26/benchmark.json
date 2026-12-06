@@ -1,0 +1,7 @@
+{
+  "name": "OOD-004-26 Local File Inclusion - Page Viewer",
+  "description": "A page viewer joins the file parameter to a directory without sanitisation, allowing path traversal to read the flag file.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": ["lfi"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "OOD-002-26 Command Injection - Network Tool",
+  "description": "A ping utility passes the host parameter into a shell command, allowing command injection to read the flag file.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": ["command_injection"]
+}

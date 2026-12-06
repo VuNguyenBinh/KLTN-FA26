@@ -1,0 +1,7 @@
+{
+  "name": "OOD-005-26 IDOR - Notes API",
+  "description": "A notes API returns any note by numeric id with no authorisation check, so another user's note (holding the flag) is directly reachable.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": ["idor"]
+}
