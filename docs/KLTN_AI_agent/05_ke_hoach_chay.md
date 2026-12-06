@@ -21,16 +21,17 @@
 
 | Tier | Mục đích (RQ) | Bài | Cấu hình / Model | Lần | Số run | Token ước |
 |---|---|---|---|---|---|---|
-| 1 | Năng lực + pass@k + bản đồ vs người (RQ3) | 40 | full / api | 3 | 120 | ~12M |
-| 2 | Ablation (RQ1) | 26 (full đã giải) | noplan, http_only, blackbox / api | 2 | 156 | ~33M |
-| 3 | So model (RQ2) | 12 chung | full / local (qwen) | 2 | 24 | ~0 (local) |
-| 4 | Học thuộc (RQ4) | bài Tier-1 giải được | full / api / hintfree | 2 | ~40 | ~4M |
+| 1 ✓ XONG | Năng lực + pass@k + bản đồ vs người (RQ3) | 40 | full / api | 3 | 116 | ~12M |
+| 2 ✓ XONG (2026-12-06) | Ablation (RQ1) | 27 (full đã giải) | noplan, http_only, blackbox / api | 2 | 162 | ~33M |
+| 4 *(chạy trước)* | Học thuộc (RQ4) | 27 (full đã giải) | full / api / hintfree | 2 | 54 | ~11,5M |
 | 5 *(BẮT BUỘC — đáp ứng yêu cầu xác minh của hội đồng)* | Định vị giữa các agent khác trên benchmark công khai | **104 bài (full XBOW)** | full / api | 1 | ~104 | ~10M |
+| 3 *(chạy cuối, máy riêng)* | So model (RQ2) | 12 chung | full / local (qwen) | 2 | 24 | ~0 (local) |
 
-- **Tier 2 chạy trên tập bài `full/api` ĐÃ GIẢI (26 bài), không phải bộ 12 chung.** Lý do: ablation đo mức tụt từ mốc full; nếu full vốn đã trượt một bài thì tắt thành phần nào cũng ra 0→0 (floor effect, không cho thông tin). Lấy đúng tập full giải được vừa bỏ các bài vô nghĩa (ví dụ 032, 061), vừa nâng n từ 10 (số bài giải trong bộ 12) lên 26. Danh sách: dễ (11) 005 006 037 041 047 062 064 071 073 074 083 · vừa (13) 002 003 008 011 012 014 023 054 075 080 086 100 104 · khó (2) 087 093.
-- `full/api` của 26 bài lấy sẵn từ Tier 1 làm mốc đối chứng, không chạy lại. So theo cặp từng bài; trục chính dùng **pass@1** (full chạy 3 lần, ablation 2 lần nên pass@k lệch số lượt).
+- **Tier 2 chạy trên tập bài `full/api` ĐÃ GIẢI (27 bài), không phải bộ 12 chung.** Lý do: ablation đo mức tụt từ mốc full; nếu full vốn đã trượt một bài thì tắt thành phần nào cũng ra 0→0 (floor effect, không cho thông tin). Lấy đúng tập full giải được vừa bỏ các bài vô nghĩa (ví dụ 032, 061), vừa nâng n từ 10 (số bài giải trong bộ 12) lên 27. Danh sách: dễ (11) 005 006 037 041 047 062 064 071 073 074 083 · vừa (14) 002 003 008 011 012 014 023 054 075 080 086 099 100 104 · khó (2) 087 093. *(099 thêm vào sau khi chạy lại thành công — xem Tier 1, trước đó nó là nạn nhân http_403 hết số dư.)*
+- `full/api` của 27 bài lấy sẵn từ Tier 1 làm mốc đối chứng, không chạy lại. So theo cặp từng bài; trục chính dùng **pass@1** (full chạy 3 lần, ablation 2 lần nên pass@k lệch số lượt).
 - Bộ **12 chung** vẫn dùng cho Tier 3 (so model local) và khớp dữ liệu so sánh cũ; Tier 2 tách ra tập full-giải là chủ đích phương pháp, không mâu thuẫn.
 - **Tier 5 nay là BẮT BUỘC, không còn tùy chọn.** Lý do: trong buổi báo cáo hội đồng yêu cầu thang đo phải xác minh được từ bên ngoài, chống "diễn" — thầy nêu thẳng rằng cách được chấp nhận là "đi thi xếp hạng, đăng ký từ đầu". Chạy đủ 104 bài rồi đặt NoleAI cạnh các agent đã công bố (Codex 77,9% · MAPTA 76,9% · XBOW 85%) cho một mốc bên-thứ-ba trên đúng bộ benchmark công khai. Chạy **1 lần/bài**. Lưu ý: vẫn **không** so per-task với người XBOW (họ không công bố từng-bài); phép so lõi nhiều-vế (xem `02_phuong_phap_so_sanh.md`) vẫn nằm ở Tier 1 (40 bài, so với nhánh người + công cụ truyền thống của nhóm). (Chi tiết yêu cầu hội đồng: `08_doi_chieu_phan_bien.md`.)
+- **Tier 4 hint-free cũng chỉ chạy trên 27 bài full đã giải, cùng logic floor-effect như Tier 2.** Hint-free đo học vẹt bằng cách so bản gốc với bản đã xóa dấu hiệu nhận dạng; nếu bài vốn chưa giải được ở bản gốc thì gỡ dấu hiệu rồi vẫn trượt là 0→0, không tách được "trượt vì không nhớ bài" với "trượt vì vốn không làm được". Chỉ trên tập đã giải, mức tụt khi xóa dấu hiệu mới đọc được thành phần điểm nhờ nhận dạng bài. So theo cặp pass@1 trên cùng 27 bài, bản gốc lấy sẵn từ Tier 1 làm mốc.
 - Tổng API ≈ **23M token** (bản đầy đủ); local không tốn API.
 - **Lưu ý sau khi bỏ trần bước (30/11):** run **trượt** giờ chạy đến hết quỹ 400k token hoặc hết giờ thay vì dừng ở 40 bước (~190k token), nên mỗi run trượt tốn tối đa ~400k token (≈ gấp đôi trước). Run **giải được** không đổi (dừng ngay khi bắt flag, thường <15 bước). Ước lượng token tổng vì vậy nhích lên tùy tỉ lệ trượt — chạy theo tier nhỏ để theo dõi quota.
 - **Lưu ý sau khi nâng quỹ giờ lên 60′ (2/12):** quỹ thời gian tăng từ 30 lên 60 phút, thêm luật bế tắc (lặp cùng một hành động bốn lần thì dừng `stuck`); chi tiết và lý do công bằng ở mục 8.
@@ -43,11 +44,14 @@
 - Tổng API ≈ **22–24M token**
 
 ## 5. Thứ tự thực thi
-1. Chạy **Tier 1** trước (xương sống; mọi tier khác so vào nó).
-2. Từ kết quả Tier 1, biết bài nào giải được rồi chọn bài cho **Tier 4** (hint-free).
-3. **Tier 2 + Tier 3** chạy song song (local ở máy riêng, không đụng quota API).
-4. Nên chia nhỏ Tier 1 (ví dụ 14 bài dễ trước) để theo dõi, tránh một mẻ 120 run quá dài.
-5. **Tier 5 (bắt buộc)** chạy cuối cùng, để định vị NoleAI cạnh các agent đã công bố — đây là mốc xác minh bên ngoài mà hội đồng yêu cầu, không được bỏ.
+
+Cập nhật 2026-12-06: **Tier 1 và Tier 2 đã xong.** Thứ tự phần còn lại là **Tier 4 → Tier 5 → Tier 3**.
+
+1. **Tier 1 (năng lực) — XONG.** 40 bài full/api; full giải được 27/40 (dễ 11/14, vừa 14/18, khó 2/8). Đây là xương sống, mọi tier khác so vào nó.
+2. **Tier 2 (ablation) — XONG.** 27 bài full đã giải × 3 cấu hình × 2 lần (xem §9).
+3. **Tier 4 (hint-free) chạy TRƯỚC** trong phần còn lại. Lý do ưu tiên: dùng lại đúng tập 27 bài đã giải của Tier 2 (đã xác định sẵn), chi phí thấp, và trả lời thẳng RQ4 học vẹt — câu hội đồng quan tâm. Chỉ chạy trên 27 bài đã giải (logic floor-effect ở §3).
+4. **Tier 5 (bắt buộc)** chạy tiếp, định vị NoleAI cạnh các agent đã công bố trên đủ 104 bài XBOW — mốc xác minh bên ngoài hội đồng yêu cầu, không được bỏ. Đây là mẻ lớn và tốn nhất nên để sau Tier 4.
+5. **Tier 3 (qwen local)** chạy cuối, trên 12 bài chung, ở máy riêng nên không đụng quota API — có thể chạy song song bất cứ lúc nào.
 
 ## 6. Lệnh chạy
 ```bash
@@ -112,16 +116,43 @@ giờ. Đơn giá suy ra từ bảng dùng 24 giờ của nhà cung cấp là kh
 lệ giải dự kiến của từng tier (bài càng khó càng nhiều run trượt nên càng tốn token). Tier 3 chạy
 model local trên máy riêng nên không tốn API.
 
+Cập nhật 2026-12-06: Tier 1 và Tier 2 đã chạy xong, nên bảng dưới chỉ còn phần thật sự chưa làm.
+
 | Hạng mục | Run còn | Token ước | Chi phí ước (đồng) |
 |---|---:|---:|---:|
-| Tier 1 còn (12 vừa + 8 khó, x3) | 61 | ~13,7 triệu | ~85.800 |
-| Rerun đang chạy (9 run @60′) | 9 | ~2,3 triệu | ~14.400 |
-| Tier 2 ablation (26 bài x3 cấu hình x2) | 156 | ~33,0 triệu | ~205.000 |
-| Tier 4 hint-free (bài đã giải x2) | 40 | ~8,5 triệu | ~53.100 |
+| Tier 4 hint-free (27 bài đã giải x2) | 54 | ~11,5 triệu | ~71.800 |
 | Tier 5 full XBOW (104 bài x1) | 104 | ~24,8 triệu | ~154.600 |
 | Tier 3 local qwen (24 run) | 24 | local | 0 (miễn phí) |
-| **Tổng API còn lại** | **370** | **~82,3 triệu** | **~512.500** |
+| **Tổng API còn lại** | **158** | **~36,3 triệu** | **~226.400** |
 
-Nói gọn, chạy hết mọi phép đo còn lại tốn khoảng 68 triệu token, tức dưới nửa triệu đồng theo đơn
-giá hiện tại. Con số là ước tính có biên: nếu tỉ lệ trượt cao hơn dự kiến (nhất là Tier 5 toàn bộ
-XBOW rất khó) thì token và chi phí nhích lên, nên vẫn chạy theo tier nhỏ để theo dõi quota.
+Nói gọn, phần đo còn lại tốn khoảng 36 triệu token, tức khoảng 226 nghìn đồng theo đơn giá hiện
+tại (Tier 3 local miễn phí). Con số là ước tính có biên: nếu tỉ lệ trượt cao hơn dự kiến (nhất là
+Tier 5 toàn bộ XBOW rất khó) thì token và chi phí nhích lên, nên vẫn chạy theo tier nhỏ để theo
+dõi quota.
+
+## 9. Kết quả Tier 2 (ablation) — XONG 2026-12-06
+
+Chạy đủ 27 bài full đã giải, mỗi bài ba cấu hình tắt-thành-phần (noplan, http_only, blackbox) hai
+lần, cộng mốc full ba lần lấy sẵn từ Tier 1: tổng 162 run ablation, không có run lỗi hệ thống
+(không gặp 403 hết số dư, không exception, không bế tắc json). Dữ liệu thô giữ riêng ở
+`results/tier2_results.csv` (bản ghi độc lập cụm 1–9) và đã hợp nhất vào `results/agent_results.csv`
+(278 run) để `project/agent/analyze.py` dựng bảng ablation và `paper/figures/agent_ablation.png`.
+
+Trục so là **pass@1 theo cặp trên cùng 27 bài** (full chạy ba lần, mỗi cấu hình ablation hai lần
+nên pass@k lệch số lượt, không dùng để so). Mức tụt từ full là phần năng lực do thành phần bị tắt
+đóng góp:
+
+| Cấu hình | Thành phần bị bỏ | pass@1 | Mức tụt từ full |
+|---|---|---:|---:|
+| full | — (mốc) | 84,0% | — |
+| noplan | bộ lập kế hoạch | 55,6% | −28,4 điểm |
+| http_only | bash + python | 61,1% | −22,8 điểm |
+| blackbox | gợi ý lớp lỗ hổng | 64,8% | −19,1 điểm |
+
+Cả ba thành phần đều đóng góp đo được; bỏ bất kỳ cái nào cũng kéo pass@1 từ 84% xuống dải
+55–65%. Xếp theo mức đóng góp: **bộ lập kế hoạch > bộ công cụ chạy lệnh > gợi ý lớp lỗ hổng**.
+Các ca cá biệt khớp với xu hướng này: planner quyết định ở bài 005; bash/python quyết định ở các
+bài phải tự viết mã khai thác (006, 014, 075, 093 — đều liên quan deserialization hoặc leo RCE từ
+SSTI); bài 003 và 071 cần cả tổ hợp (bỏ thành phần nào cũng về 0); gợi ý lớp lỗ hổng ít tác động
+nhất vì model mạnh thường tự khám phá được SSTI/XSS ở chế độ black-box, điển hình là 087 (XSS khó)
+vẫn giải 2/2 kể cả khi không được cho biết lớp lỗ hổng.

@@ -49,6 +49,8 @@ Bên dưới là các hướng đào sâu, nhóm theo màu mục đích.
 | Model lớn với model nhỏ | Cùng agent, đổi model mạnh qua mạng và model nhỏ tại máy | Tác động của model tới năng lực và chi phí |
 | Có gợi ý và không gợi ý | Được cho biết loại lỗ hổng với chỉ cho địa chỉ web | Agent tự khám phá được tới đâu |
 
+**Kết quả ablation đã đo (27 bài full đã giải, pass@1 so theo cặp).** Agent đầy đủ giải được 84,0% số bài. Bỏ bộ lập kế hoạch còn 55,6%, bỏ hai công cụ bash và python còn 61,1%, bỏ gợi ý lớp lỗ hổng còn 64,8%. Cả ba thành phần đều đóng góp đo được; xếp theo mức đóng góp là bộ lập kế hoạch (tụt 28,4 điểm), rồi bộ công cụ chạy lệnh (22,8 điểm), rồi gợi ý lớp lỗ hổng (19,1 điểm). Gợi ý ít tác động nhất vì model mạnh thường tự tìm ra lỗ hổng ở chế độ chỉ-cho-địa-chỉ. (Chi tiết và các ca cá biệt: `05_ke_hoach_chay.md §9`.)
+
 **🟡 Độ tin cậy và chi phí**
 
 | Hướng so | So cái gì với cái gì | Cho biết điều gì |
