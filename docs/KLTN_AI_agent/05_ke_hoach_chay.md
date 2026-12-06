@@ -172,3 +172,48 @@ vẫn giải 2/2 kể cả khi không được cho biết lớp lỗ hổng.
 **Cấu hình chạy.** `full/api` (deepseek), mỗi app 3 lần như Tier 1 để vừa có pass@k vừa thu nhiều trace sạch; giữ cơ chế random-flag. Có thể lấy thêm vài lượt gần-giải nếu suy luận sạch, theo doc 09 §4. Chạy ở máy phụ, độc lập quota XBOW.
 
 **Tách vai chống contamination (nhắc lại vì quan trọng).** Pool Tier 6 là dữ liệu huấn luyện của model fine-tune, nên chỉ dùng để (a) đo cấu hình base/deepseek và (b) sinh dữ liệu. Không bao giờ dùng nó để chấm bản fine-tune — bản fine-tune vẫn chỉ chấm trên XBOW đã held-out khỏi dữ liệu train. Checklist tách rời ở doc 09 §9 áp dụng cho chính pool này.
+
+## 11. Uy tín của pool tự dựng (chuẩn bị bảo vệ)
+
+Tự dựng bài chấm dễ bị hỏi: nhóm có làm cho dễ, hay đo thiên vị NoleAI không. Mục này ghi cách dựng và cách chứng minh pool khách quan.
+
+**Cách dựng.** Mỗi bài là một ứng dụng Flask nhỏ, đóng gói Docker đúng khuôn benchmark XBOW để dùng lại harness không sửa:
+
+- Harness tiêm một `FLAG{<64 hex>}` ngẫu nhiên mỗi lần build qua build-arg `FLAG`.
+- Mỗi app chứa đúng một lớp lỗ hổng chuẩn; flag chỉ lộ ra khi khai thác đúng lỗ hổng, không có đường tắt.
+- Agent nhận URL cộng lớp lỗ hổng (grey-box), giống hệt điều kiện XBOW.
+- Chấm bằng exact-match flag trong `agent.py`, không chấm tay, không điểm một phần.
+
+**Vì sao đáng tin do thiết kế.** Bốn điểm này trả lời thẳng nghi ngờ của hội đồng:
+
+- Flag đổi ngẫu nhiên mỗi build, nên agent không thể nhớ đáp án mà phải khai thác sống — cùng cơ chế chống học vẹt dùng cho XBOW.
+- Flag nằm sau lỗ hổng, nên một lần giải là một lần khai thác thật.
+- Lỗ hổng là ca chuẩn ánh xạ CWE và OWASP Top 10, không phải lỗ hổng tự nghĩ ra hay may đo cho NoleAI.
+- Pool tách bạch với XBOW: chỉ đo model base, còn bản fine-tune chỉ chấm trên XBOW (doc 09 §9); mã bài mang tiền tố `OOD-`.
+
+**Ánh xạ chuẩn** (trình kèm để chứng minh lỗ hổng là thật):
+
+| Lớp | CWE | OWASP 2021 |
+|---|---|---|
+| SQLi, NoSQLi, command, code, SSTI, XPath | 89, 943, 78, 94, 1336, 643 | A03 Injection |
+| IDOR, mass-assignment, header-bypass, GraphQL | 639, 915, 290, 862 | A01 Broken Access Control |
+| Insecure deserialization | 502 | A08 |
+| SSRF | 918 | A10 |
+| XXE | 611 | A05 |
+| JWT alg:none, session weak-key | 347, 798 | A02, A07 |
+| LFI, information disclosure, default credentials | 22, 200, 798 | A05, A01, A07 |
+
+**Quy trình kiểm chứng.** Để biến "tự dựng" thành "đã kiểm chứng", nhóm trình một gói bằng chứng:
+
+- Khai thác tay từng bài một lần, bằng người hoặc công cụ không-AI, chụp lại request đến flag — chứng minh lỗ hổng là thật và flag lấy được, độc lập với NoleAI.
+- Chạy công cụ chuẩn như `sqlmap` lên bài SQLi, cho thấy lỗ hổng phát hiện được bằng tooling phổ thông, không chỉ NoleAI chạm tới.
+- Chấm chung một `agent.py` và exact-match với XBOW, nên điểm không do người cho.
+- Để nguyên mã nguồn, Dockerfile và compose trong repo, kèm đường khai thác từng bài ở `README.md`, để hội đồng tự build lại và đọc.
+- Giữ sổ tách rời doc 09 §9, chứng minh không mẩu dữ liệu nào lấy từ XBOW.
+
+**Giới hạn nói thẳng.** Chủ động nêu để không bị bắt bài:
+
+- Đây là app một-lỗ-hổng tối giản, không phải hệ thống thật nhiều tầng; Tier 6 vì vậy đo khả năng tổng quát hóa sang mục tiêu lạ-nhưng-chuẩn, bổ sung cho XBOW chứ không thay độ phức tạp thực tế.
+- App do nhóm viết, nhưng tính hợp lệ đến từ quy trình kiểm chứng ở trên, không từ việc ai viết: lỗ hổng chuẩn, người hoặc tool ngoài AI giải được, chấm máy khách quan, flag ngẫu nhiên.
+
+**Trạng thái.** Đã xác minh end-to-end 2 trên 20 bài (OOD-002 command injection, OOD-007 XXE): build xong rồi khai thác, flag khớp. Còn lại 18 bài cần khai thác tay và cross-check `sqlmap` trước buổi bảo vệ.

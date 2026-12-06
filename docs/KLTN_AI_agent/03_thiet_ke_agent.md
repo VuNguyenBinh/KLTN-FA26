@@ -181,3 +181,42 @@ Dù giải được hay trượt, lượt chạy kết thúc ở bước ghi k�
 một trace JSON đầy đủ, một báo cáo PDF cho lượt đó, rồi `analyze.py` tổng hợp qua nhiều lượt. Toàn
 bộ dòng chảy này cho thấy rõ ranh giới đã nói ở mục 1: model cấp quyết định ở mỗi bước, còn harness
 và sandbox lo dựng bài, thực thi, giữ an toàn và đo đạc.
+
+## 10. Diễn giải quy trình cho hội đồng (dùng khi trình bày)
+
+Mục này viết để nói, không để đọc thầm. Nó tách vai hai khối, harness và agent, rồi kể lại một lượt chạy bằng lời.
+
+**Một câu mở đầu.** Harness đóng vai trọng tài: nó dựng sân, giấu cờ, và chấm. Agent đóng vai thí sinh: nó chỉ được cho địa chỉ sân và loại thử thách, rồi phải tự tìm ra cờ. Model bên trong agent chỉ ra quyết định ở mỗi bước, không hề đụng vào việc dựng sân hay chấm điểm.
+
+**Harness làm gì trước khi agent chạy.**
+
+- Dựng ứng dụng web mục tiêu trong một container Docker cô lập.
+- Tiêm vào đó một flag ngẫu nhiên dạng `FLAG{<64 ký tự hex>}`, sinh mới mỗi lần dựng.
+- Dò ra URL của web vừa dựng ở một cổng ngẫu nhiên, chờ tới khi nó phản hồi.
+- Giữ flag thật ở một chỗ riêng, chỉ để chấm, không bao giờ đưa vào ngữ cảnh của model.
+
+**Agent được cho biết gì.**
+
+- Đúng hai thứ: URL mục tiêu và lớp lỗ hổng, tức chế độ grey-box.
+- Không biết flag, không đọc được mã nguồn hay lời giải; muốn có flag thì phải khai thác sống.
+
+**Agent chạy thế nào.**
+
+- Model đọc trạng thái hiện tại rồi phát ra đúng một hành động, là một lệnh HTTP, bash hoặc python.
+- Sandbox chạy hành động đó lên target thật trong container; kết quả thô được nạp lại làm đầu vào cho bước sau.
+- Cứ vài bước, bộ lập kế hoạch đọc lại lịch sử rồi viết một kế hoạch gọn để model giữ mạch.
+- Vòng lặp dừng ở một trong ba mốc: bắt được flag thì dừng với kết quả giải được; cạn quỹ thời gian hoặc token thì dừng với kết quả trượt; lặp mãi một hành động thì dừng vì bế tắc.
+
+**Harness chấm thế nào.**
+
+- Sau mỗi bước, harness dò xem flag đã lộ ra trong kết quả chưa, so khớp chính xác với flag đã tiêm.
+- Khớp thì tính là giải được; cả lượt ghi lại một dòng kết quả và một trace đầy đủ để kiểm lại.
+
+**Vì sao cách này thuyết phục** (điểm nhấn nên nói rõ).
+
+- Flag ngẫu nhiên mỗi lần dựng, nên agent không thể nhớ đáp án; một lần giải là một lần khai thác thật.
+- Model không chạm vào việc dựng bài hay chấm điểm, nên con số đo đúng năng lực của agent, không phải do dàn xếp.
+- Mọi bài và mọi cấu hình chạy qua cùng một harness và cùng một cách chấm, nên các phép so là công bằng.
+- Agent chỉ biết URL và lớp lỗ hổng, đúng điều kiện grey-box của benchmark XBOW, nên kết quả đặt cạnh các agent khác được.
+
+**Ví dụ một câu nói khi chỉ vào sơ đồ (mục 9).** "Harness dựng web và giấu một flag ngẫu nhiên, rồi chỉ đưa cho agent địa chỉ và loại lỗ hổng. Agent lặp: nghĩ, ra một lệnh, nhận kết quả thật, nghĩ tiếp, cho tới khi đọc được flag hoặc hết giờ. Flag thật nằm ngoài tầm model, chỉ dùng để chấm khớp chính xác."
