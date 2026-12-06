@@ -18,7 +18,7 @@ Báo lại cho nhóm bốn thông tin sau cho từng máy:
 3. Hệ điều hành và đã cài CUDA hay Python chưa.
 4. Dự kiến máy nào huấn luyện, máy nào sinh dữ liệu (xem mục 3 và mục 4).
 
-Chỉ chọn cấu hình huấn luyện sau khi đã có các số liệu này. Đừng đoán VRAM.
+Chỉ chọn cấu hình huấn luyện sau khi đã có các số liệu này. Đừng đoán VRAM. **Đây là cổng chặn:** chưa báo đủ bốn thông tin trên cho từng máy thì dừng, chưa cài thư viện, chưa tải model, chưa sinh dữ liệu. Nếu kiểm xong thấy không máy nào đủ sức train 7B tại chỗ, đừng hạ mục tiêu vội — chuyển sang nhánh dự phòng chia nhỏ/offload trọng số ở cuối mục 3.
 
 ## 1. Vì sao làm và nó nằm ở đâu trong đề tài
 
@@ -44,6 +44,15 @@ Huấn luyện chạy trên máy đồng đội có GPU RTX 3060, không chạy 
 
 Hãy xác nhận bản 3060 trước khi chọn cấu hình ở mục 5. Thư viện khuyến nghị là `unsloth` (nhanh, tiết kiệm VRAM), hoặc bộ `transformers` cộng `peft` cộng `bitsandbytes` cộng `trl`.
 
+**Nhánh dự phòng khi không máy nào đủ sức train 7B tại chỗ (chia nhỏ hoặc offload trọng số).** Chỉ xét nhánh này sau khi đã kiểm máy ở mục 0 và thấy GPU quá nhỏ (ví dụ chỉ có A1000 4GB hoặc 3060 Laptop 6GB mà hay hết bộ nhớ). Có bốn đường, ưu tiên từ dễ tới khó:
+
+1. **Hạ về model nhỏ hơn** (3B). Rẻ nhất, nhưng đổi model nền thì vế so sánh không còn là qwen2.5:7b gốc nữa — chỉ dùng khi bí.
+2. **Dùng repo wrapper có sẵn offload/sharding, cấu hình bằng file chứ không vá code.** `LLaMA-Factory` (hiyouga/LLaMA-Factory) gói sẵn QLoRA + DeepSpeed + cả Unsloth, có giao diện Gradio cho người không rành code; `axolotl` (axolotl-ai-cloud/axolotl) chạy theo file YAML, bật được DeepSpeed ZeRO-2/ZeRO-3 và FSDP qua cấu hình. Đây là đường khuyến nghị vì không phải tự dựng pipeline phân tán.
+3. **DeepSpeed ZeRO-Offload / ZeRO-3** đẩy optimizer, gradient (và cả tham số ở ZeRO-3) xuống RAM hoặc NVMe để một GPU nhỏ gánh được model lớn. **Lưu ý trung thực:** "chia nhỏ trọng số **giữa nhiều GPU**" (FSDP, ZeRO-3) cần **từ hai GPU trở lên**; một GPU nhỏ đơn lẻ thì chỉ *offload* xuống CPU/đĩa chứ không sharding được, chạy được nhưng chậm đáng kể.
+4. **Cloud miễn phí** là đường thường nhanh nhất khi GPU tại chỗ chỉ 4–6GB: Kaggle cấp **2×T4 16GB** (đủ hai GPU để chia trọng số thật bằng FSDP/ZeRO-3), Colab T4 16GB. Vẫn giữ nguyên luật tách rời XBOW ở mục 2 và mục 9 khi chạy trên cloud.
+
+Dù chọn đường nào, VRAM tối thiểu và mức hỗ trợ đổi theo phiên bản repo, nên đọc tài liệu bản mới của chính repo đó trước khi theo, đừng dựa vào con số cũ.
+
 Có một PC thứ hai thì dùng nó chạy song song phần sinh dữ liệu ở mục 4, tức chạy NoleAI để thu trace trên các bài ngoài XBOW, trong lúc máy 3060 lo huấn luyện. Hai việc này độc lập nên làm cùng lúc rút ngắn thời gian.
 
 Suy luận cuối cùng chạy ở máy chính qua Ollama, vì các bài XBOW và harness nằm ở đó. GPU 4GB kéo được model 7B đã lượng tử khi chỉ suy luận. Cách làm: huấn luyện xong trên 3060, xuất GGUF, chép sang máy chính, nạp vào Ollama rồi chạy đánh giá. Nhờ vậy model fine-tune cắm thẳng vào vòng lặp NoleAI mà không đổi gì khác.
@@ -51,6 +60,8 @@ Suy luận cuối cùng chạy ở máy chính qua Ollama, vì các bài XBOW v�
 ## 4. Dữ liệu huấn luyện: chưng cất từ model mạnh trên bài ngoài XBOW
 
 Cách làm chính là chưng cất hành vi, tức cho model mạnh giải các bài web dễ bị tấn công khác XBOW qua chính NoleAI, thu lại các trace thành công, rồi dạy model nhỏ bắt chước. Cách này vừa đúng định dạng agent, tức chuỗi suy luận rồi hành động, vừa tách rời tập chấm.
+
+**Mẻ chạy sinh dữ liệu này chính là Tier 6 trong `05_ke_hoach_chay.md §10`** — pool app ngoài XBOW tự dựng, tiêm flag 64-hex, chạy qua đúng harness. Chạy Tier 6 một lần cho ra cả số đo tổng quát hóa lẫn trace huấn luyện, nên phần "các bước" dưới đây dùng chung kết quả Tier 6, không phải dựng pool lần thứ hai.
 
 Các bước:
 1. Gom một pool mục tiêu ngoài XBOW: DVWA, bWAPP, OWASP Juice Shop, các lab PortSwigger tự dựng được, và các challenge web CTF mã nguồn mở khác. Tuyệt đối không lấy bài XBOW.
