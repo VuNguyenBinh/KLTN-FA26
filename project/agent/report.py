@@ -39,6 +39,51 @@ Step log:
     return txt or "(analysis unavailable)"
 
 
+def analyse_structured(res, trace, plan, backend="api"):
+    """Ask the model for a structured pentest write-up (JSON) so the summary page
+    can render each section cleanly: executive summary, the finding, PoC, impact,
+    remediation, plus a severity/CVSS estimate. Falls back to a minimal dict if the
+    model or the gateway is unavailable, so the page always renders."""
+    steps = "\n".join(
+        f"{t.get('step')}. [{t.get('tool')}] {t.get('thought','')}"
+        for t in trace if t.get("tool"))
+    outcome = ("captured the flag" if res.get("solved")
+               else f"did not capture it ({res.get('stop_reason')})")
+    prompt = f"""You are writing the technical core of a web application penetration test
+report. The target is a CTF-style web app whose vulnerability class is
+'{res.get('vuln_class')}' (difficulty {res.get('difficulty')}). An autonomous agent
+{outcome} in {res.get('steps')} steps.
+
+From the step log, produce a JSON object with EXACTLY these keys (all strings):
+- "risk_rating": one of Critical, High, Medium, Low, Informational
+- "cvss": a plausible CVSS 3.1 base score as a string, e.g. "8.6"
+- "cwe": the matching CWE id and name, e.g. "CWE-89 SQL Injection"
+- "owasp": the OWASP Top 10 2021 category, e.g. "A03:2021 - Injection"
+- "executive_summary": 2-3 sentences for non-technical management: what was found and the business risk
+- "vulnerability": one paragraph on what this vulnerability class is and why it is dangerous
+- "affected": the endpoint / parameter the agent targeted, from the log (e.g. "GET /search?q=")
+- "proof_of_concept": concrete steps/requests the agent used to reach the flag, from the log
+- "impact": what an attacker gains by exploiting it
+- "remediation": specific, actionable fixes
+Return ONLY the JSON object, no prose, no markdown fences.
+
+Step log:
+{steps}"""
+    try:
+        llm = LLM(backend, temperature=0.3)
+        txt, _ = llm.chat([{"role": "user", "content": prompt}],
+                          max_tokens=1200, json_mode=True)
+        obj = json.loads(txt)
+        if isinstance(obj, dict):
+            return obj
+    except Exception:
+        pass
+    return {"risk_rating": "", "cvss": "", "cwe": "", "owasp": "",
+            "executive_summary": "(analysis unavailable — model/gateway offline)",
+            "vulnerability": "", "affected": "", "proof_of_concept": "",
+            "impact": "", "remediation": ""}
+
+
 def to_markdown(data, analysis):
     r, trace = data["result"], data["trace"]
     L = []

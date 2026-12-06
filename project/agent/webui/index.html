@@ -182,6 +182,15 @@
   .bbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
   .bprog{font-size:11px;color:var(--dim);font-weight:600;text-transform:none;letter-spacing:0;margin-left:8px}
   .bdiv{text-align:center;font-size:11.5px;color:var(--faint);padding:9px 0;margin:4px 0;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border)}
+  .bgroup{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);
+    padding:7px 0 3px;position:sticky;top:0;background:var(--surface-2)}
+  .bgroup:first-child{padding-top:0}
+  /* summarize action at the bottom of the chat feed */
+  .sumrow{display:flex;justify-content:center;padding:6px 0 2px;animation:rise .26s ease}
+  .sumbtn{width:auto;padding:12px 22px;gap:11px;font-size:14px;
+    background:linear-gradient(180deg,#1d2a3c,#15202e);border-color:var(--border-str)}
+  .sumbtn:hover{border-color:var(--accent);background:var(--raised)}
+  .sumbtn .ic{width:18px;height:18px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -337,10 +346,21 @@ const ICON = {
 const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const hiFlag = s => esc(s).replace(/(FLAG\{[0-9a-fA-F]{64}\})/g,'<mark>$1</mark>');
 
+const POOL_LABEL = {xbow:'XBOW benchmark (40-sample)', ood:'OOD pool · non-XBOW (Tier 6)'};
+function groupByPool(list){
+  const g = {}; list.forEach(b => { (g[b.pool] = g[b.pool] || []).push(b); }); return g;
+}
 async function loadBench(){
   const list = await (await fetch('/api/benchmarks')).json();
-  $('bench').innerHTML = list.map(b => `<option value="${b.id}">${b.id} · ${b.difficulty} · ${b.tags}</option>`).join('');
-  $('batchList').innerHTML = list.map(b => `<label title="${b.tags}"><input type="checkbox" class="bchk" value="${b.id}" data-diff="${b.difficulty}">${b.id} · ${b.difficulty}</label>`).join('');
+  const g = groupByPool(list);
+  const opt = b => `<option value="${b.id}" data-pool="${b.pool}">${b.id} · ${b.difficulty} · ${b.tags}</option>`;
+  const chk = b => `<label title="${b.tags}"><input type="checkbox" class="bchk" value="${b.id}" data-diff="${b.difficulty}" data-pool="${b.pool}">${b.id} · ${b.difficulty}</label>`;
+  const groups = Object.keys(g).map(p =>
+    `<optgroup label="${POOL_LABEL[p]||p}">${g[p].map(opt).join('')}</optgroup>`).join('');
+  const blocks = Object.keys(g).map(p =>
+    `<div class="bgroup">${POOL_LABEL[p]||p}</div>${g[p].map(chk).join('')}`).join('');
+  $('bench').innerHTML = groups;
+  $('batchList').innerHTML = blocks;
 }
 loadBench();
 
@@ -420,6 +440,20 @@ function addStep(ev){
   $('feed').appendChild(d); scrollFeed();
 }
 function scrollFeed(){ const w=document.querySelector('.feedwrap'); w.scrollTop=w.scrollHeight; }
+function openSummary(trace){
+  if(!trace){ return; }
+  const u = 'summary.html?trace='+encodeURIComponent(trace)+'&backend='+encodeURIComponent($('backend').value);
+  window.open(u,'_blank');
+}
+function addSummarize(trace){
+  if(!trace) return;
+  const d=document.createElement('div'); d.className='sumrow';
+  d.innerHTML = `<button class="sumbtn">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+    Summarize this run</button>`;
+  d.querySelector('button').onclick = () => openSummary(trace);
+  $('feed').appendChild(d); scrollFeed();
+}
 
 function gotFlag(ev){ $('flagGot').textContent=ev.flag||'(empty)'; $('flagGot').className='mflag got'; setVerdict(ev.correct?'ok':'no'); }
 function finish(ev){
@@ -430,6 +464,7 @@ function finish(ev){
   else { setState('not solved','var(--bad)'); setLive(false,'failed');
     if(!$('matchframe').className.includes('ok')){ $('flagGot').textContent='not captured ('+ev.stop_reason+')'; setVerdict('no'); } }
   es.close(); window._trace=ev.trace_file;
+  addSummarize(ev.trace_file);
 }
 
 $('reportBtn').onclick = async () => {
@@ -478,7 +513,9 @@ function resetRunUI(){
 function addDivider(ev){
   const d=document.createElement('div'); d.className='bdiv'; const ok=ev.solved;
   d.innerHTML = `── ${esc(ev.bench)} #${ev.repeat}: <b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'SOLVED':'fail ('+esc(ev.stop_reason||'')+')'}</b>`
-    + (ev.download?` · <a href="${ev.download}" target="_blank" style="color:var(--accent)">PDF</a>`:'') + ' ──';
+    + (ev.download?` · <a href="${ev.download}" target="_blank" style="color:var(--accent)">PDF</a>`:'')
+    + (ev.trace_file?` · <a href="#" class="sumlink" style="color:var(--accent)">Summarize</a>`:'') + ' ──';
+  const sl=d.querySelector('.sumlink'); if(sl) sl.onclick=(e)=>{e.preventDefault();openSummary(ev.trace_file);};
   $('empty')?.remove(); $('feed').appendChild(d); scrollFeed();
 }
 function endBatch(ev){

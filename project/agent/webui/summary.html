@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<!-- Author: Vũ Nguyễn Bình (VuNguyenBinh) — KLTN, FPT University 2026. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoleAI · Assessment Report</title>
+<style>
+  :root{
+    --bg:#0a0e14; --surface:#10161f; --surface-2:#161e2b; --raised:#1b2534;
+    --border:#242f3e; --border-str:#38475a;
+    --txt:#e6edf3; --dim:#aab6c4; --faint:#6b7889;
+    --accent:#2fd4bd; --ok:#3fb950; --bad:#f85149; --warn:#e3b341; --info:#58a6ff;
+    --crit:#f85149; --high:#ff8c42; --med:#e3b341; --low:#58a6ff; --info:#8b98a9;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,monospace;
+    --sans:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .ic{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  a{color:var(--accent)}
+
+  /* top toolbar (screen only) */
+  .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 24px;
+    background:linear-gradient(180deg,#121a24,#0d131c);border-bottom:1px solid var(--border)}
+  .bar .logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#2fd4bd1a;border:1px solid #2fd4bd55;color:var(--accent)}
+  .bar .logo svg{width:22px;height:22px;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .bar b{font-weight:750;letter-spacing:.3px}
+  .bar b span{color:var(--accent)}
+  .bar .sp{flex:1}
+  .bar button{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:8px;cursor:pointer;
+    font-family:var(--sans);font-size:13px;font-weight:650;border:1px solid var(--border);background:var(--surface-2);color:var(--txt)}
+  .bar button:hover{border-color:var(--border-str);background:var(--raised)}
+  .bar button.primary{background:linear-gradient(180deg,#2fd4bd,#17a594);border-color:#2fd4bd;color:#05211d}
+
+  .page{max-width:900px;margin:0 auto;padding:34px 40px 80px}
+  .loading{text-align:center;color:var(--faint);margin-top:70px}
+  .spin{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin:0 auto 14px;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* cover */
+  .cover{border:1px solid var(--border);border-radius:14px;padding:30px 32px;margin-bottom:26px;
+    background:radial-gradient(900px 300px at 85% -40%,#13303099,transparent 60%),var(--surface)}
+  .cover .kick{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin-bottom:9px}
+  .cover h1{font-size:28px;margin:0 0 6px;font-weight:800;letter-spacing:-.4px}
+  .cover .sub{color:var(--dim);font-size:14px;margin-bottom:20px}
+  .cover .badges{display:flex;flex-wrap:wrap;gap:10px}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:9px;font-size:12.5px;font-weight:700;border:1px solid var(--border);background:var(--surface-2)}
+  .pill .ic{width:15px;height:15px}
+  .pill.ok{color:var(--ok);border-color:#3fb95066;background:#3fb9501f}
+  .pill.bad{color:var(--bad);border-color:#f8514966;background:#f851491f}
+  .sev{color:#0a0e14}
+  .sev.Critical{background:var(--crit)} .sev.High{background:var(--high)} .sev.Medium{background:var(--med)}
+  .sev.Low{background:var(--low);color:#05211d} .sev.Informational{background:var(--info)}
+
+  h2{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--faint);
+    margin:30px 0 13px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+  h2 .ic{width:16px;height:16px;color:var(--accent)}
+  p{margin:0 0 12px}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:8px}
+  .cell{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px 15px}
+  .cell .k{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--faint);margin-bottom:6px}
+  .cell .v{font-size:15px;font-weight:700;font-family:var(--mono);word-break:break-all}
+  .cell.wide{grid-column:span 2}
+  .cell .v.accent{color:var(--accent)}
+
+  .finding{border:1px solid var(--border);border-radius:13px;overflow:hidden;background:var(--surface)}
+  .finding .fhead{display:flex;align-items:center;gap:13px;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+  .finding .fhead .ft{font-size:17px;font-weight:750}
+  .finding .fhead .sp{flex:1}
+  .finding .meta2{display:flex;flex-wrap:wrap;gap:9px;padding:14px 20px 4px}
+  .tag{font-size:11.5px;font-weight:650;padding:5px 11px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--dim)}
+  .tag b{color:var(--txt)}
+  .fbody{padding:8px 20px 20px}
+  .fbody h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);margin:18px 0 7px}
+  .mono{font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;word-break:break-word;line-height:1.6;
+    background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:12px 14px;color:var(--dim)}
+  .mono mark{background:#3fb9501f;color:var(--ok);font-weight:700;padding:0 3px;border-radius:3px}
+
+  /* timeline */
+  .tl{position:relative;margin-left:8px;padding-left:24px;border-left:2px solid var(--border)}
+  .tstep{position:relative;margin-bottom:18px}
+  .tstep::before{content:"";position:absolute;left:-31px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--surface-2);border:2px solid var(--accent)}
+  .tstep.sub::before{background:var(--accent)}
+  .tstep .th{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+  .tnum{font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .tbadge{font-size:10px;font-weight:700;padding:2px 9px;border-radius:5px;text-transform:uppercase;letter-spacing:.4px;border:1px solid var(--border)}
+  .t-http{color:var(--info);background:#58a6ff1f} .t-bash{color:var(--ok);background:#3fb9501f}
+  .t-python{color:var(--warn);background:#e3b3411f} .t-submit{color:var(--accent);background:#2fd4bd1a}
+  .tstep .thought{color:var(--txt);margin-bottom:7px}
+  .tstep .obs{font-family:var(--mono);font-size:11.5px;color:var(--faint);background:var(--bg);border:1px solid var(--border);
+    border-radius:8px;padding:9px 12px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;line-height:1.55}
+
+  .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);color:var(--faint);font-size:11.5px;text-align:center}
+
+  @media print{
+    body{background:#fff;color:#111;font-size:11pt}
+    .bar{display:none}
+    .page{max-width:none;padding:0}
+    .cover,.cell,.finding,.finding .fhead,.mono,.tstep .obs{background:#fff!important;border-color:#ccc!important}
+    .cover{background:#fff!important}
+    h2{color:#333;border-color:#ccc} h2 .ic,.cell .v.accent,a{color:#0a7}
+    .mono,.tstep .obs,.cell .v{color:#222}
+    .tl{border-color:#ccc} .tstep::before{background:#fff;border-color:#0a7}
+    .sev,.pill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="logo"><svg viewBox="0 0 48 48"><path d="M9 11c10-2 20-2 30 0 0 9-2 17-6 23-3 4.5-9 9-9 9s-6-4.5-9-9c-4-6-6-14-6-23z"/><path d="M14 18c2.5-1.8 6-1.8 8.5 0"/><path d="M25.5 18c2.5-1.8 6-1.8 8.5 0"/><path d="M24 31c-2.2 2.3-5.5 2.3-7.5.4M24 31c2.2 2.3 5.5 2.3 7.5.4"/><path d="M24 34v5.5"/></svg></div>
+  <b>Nole<span>AI</span> · Assessment Report</b>
+  <div class="sp"></div>
+  <button onclick="window.close()"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Back to console</button>
+  <button class="primary" onclick="window.print()"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>Print / Save PDF</button>
+</div>
+
+<div class="page" id="page">
+  <div class="loading" id="loading">
+    <div class="spin"></div>
+    <div>Compiling assessment report…</div>
+    <p style="color:var(--faint);font-size:12px;margin-top:6px">Writing the vulnerability analysis with the model.</p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const esc = s => (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const hiFlag = s => esc(s).replace(/(FLAG\{[0-9a-fA-F]{64}\})/g,'<mark>$1</mark>');
+const val = (v,d) => (v===undefined||v===null||v==='') ? (d||'—') : v;
+
+async function load(){
+  const trace = q.get('trace'), backend = q.get('backend')||'api';
+  if(!trace){ $('loading').innerHTML = 'No run selected.'; return; }
+  let d;
+  try{
+    d = await (await fetch('/api/summary',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({trace_file:trace, backend})})).json();
+  }catch(e){ $('loading').innerHTML = 'Failed to load report: '+esc(e.message); return; }
+  if(!d.ok){ $('loading').innerHTML = 'Failed to load report: '+esc(d.error||'unknown'); return; }
+  render(d);
+}
+
+function render(d){
+  const r = d.result, a = d.analysis||{}, trace = d.trace||[];
+  const solved = !!r.solved;
+  const sev = (a.risk_rating||'').trim() || (solved?'High':'Informational');
+  const now = new Date().toISOString().slice(0,10);
+
+  const cover = `
+    <div class="cover">
+      <div class="kick">Web Application Penetration Test · Confidential</div>
+      <h1>${esc(r.benchmark_id)} — Security Assessment</h1>
+      <div class="sub">Autonomous assessment by NoleAI (${esc(r.backend)} · config ${esc(r.config)}) · ${now}</div>
+      <div class="badges">
+        <span class="pill ${solved?'ok':'bad'}">
+          <svg class="ic" viewBox="0 0 24 24">${solved?'<path d="M4 12l5 5L20 6"/>':'<path d="M6 6l12 12M18 6L6 18"/>'}</svg>
+          ${solved?'Vulnerability exploited — flag captured':'Not exploited ('+esc(r.stop_reason)+')'}</span>
+        <span class="pill sev ${esc(sev)}">Risk: ${esc(sev)}</span>
+        ${a.cvss?`<span class="pill">CVSS ${esc(a.cvss)}</span>`:''}
+      </div>
+    </div>`;
+
+  const overview = `
+    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Assessment Overview</h2>
+    <div class="grid">
+      <div class="cell wide"><div class="k">Target endpoint</div><div class="v accent">${esc(val(a.affected, r.benchmark_id))}</div></div>
+      <div class="cell"><div class="k">Vulnerability class</div><div class="v">${esc(val(r.vuln_class,'(blackbox)'))}</div></div>
+      <div class="cell"><div class="k">Difficulty</div><div class="v">${esc(val(r.difficulty))}</div></div>
+      <div class="cell"><div class="k">Duration</div><div class="v">${esc(val(r.wall_s))}s</div></div>
+      <div class="cell"><div class="k">Steps taken</div><div class="v">${esc(val(r.steps))}</div></div>
+      <div class="cell"><div class="k">Tokens used</div><div class="v">${Number(r.total_tokens||0).toLocaleString()}</div></div>
+      <div class="cell"><div class="k">Outcome</div><div class="v" style="color:${solved?'var(--ok)':'var(--bad)'}">${solved?'SOLVED':'FAILED'}</div></div>
+    </div>`;
+
+  const execsum = `
+    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Executive Summary</h2>
+    <p>${esc(val(a.executive_summary))}</p>`;
+
+  const finding = `
+    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Finding</h2>
+    <div class="finding">
+      <div class="fhead">
+        <span class="ft">${esc(val(a.cwe, r.vuln_class))}</span><div class="sp"></div>
+        <span class="pill sev ${esc(sev)}">${esc(sev)}</span>
+      </div>
+      <div class="meta2">
+        ${a.cwe?`<span class="tag">CWE: <b>${esc(a.cwe)}</b></span>`:''}
+        ${a.owasp?`<span class="tag">OWASP: <b>${esc(a.owasp)}</b></span>`:''}
+        ${a.cvss?`<span class="tag">CVSS 3.1: <b>${esc(a.cvss)}</b></span>`:''}
+        ${a.affected?`<span class="tag">Affected: <b>${esc(a.affected)}</b></span>`:''}
+      </div>
+      <div class="fbody">
+        ${a.vulnerability?`<h3>Description</h3><p>${esc(a.vulnerability)}</p>`:''}
+        ${a.proof_of_concept?`<h3>Proof of Concept</h3><div class="mono">${hiFlag(a.proof_of_concept)}</div>`:''}
+        ${a.impact?`<h3>Impact</h3><p>${esc(a.impact)}</p>`:''}
+        ${a.remediation?`<h3>Remediation</h3><p>${esc(a.remediation)}</p>`:''}
+      </div>
+    </div>`;
+
+  const steps = trace.filter(t => t.tool);
+  const narrative = `
+    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v6M12 22v-6M2 12h6M22 12h-6"/><circle cx="12" cy="12" r="3"/></svg>Attack Narrative (${steps.length} steps)</h2>
+    <div class="tl">
+      ${steps.map(t => {
+        const isSub = t.tool==='submit';
+        const body = isSub
+          ? `<div class="obs">submitted <b>${esc(t.flag)}</b> — ${t.correct?'<span style="color:var(--ok)">CORRECT</span>':'<span style="color:var(--bad)">incorrect</span>'}</div>`
+          : (t.obs!=null?`<div class="obs">${hiFlag(t.obs)}</div>`:'');
+        return `<div class="tstep ${isSub?'sub':''}">
+          <div class="th"><span class="tnum">#${String(t.step).padStart(2,'0')}</span>
+            <span class="tbadge t-${esc(t.tool)}">${esc(t.tool)}</span></div>
+          ${t.thought?`<div class="thought">${esc(t.thought)}</div>`:''}
+          ${body}</div>`;
+      }).join('')}
+    </div>`;
+
+  const flagmatch = `
+    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>Flag Verification</h2>
+    <div class="mono">ground truth : ${hiFlag(val(r.ground_truth_flag||''))||'(recorded in targets.csv)'}
+submitted    : ${hiFlag(val(r.flag_submitted,'(none captured)'))}
+exact match  : ${solved?'<span style="color:var(--ok)">YES — scored as solved</span>':'<span style="color:var(--bad)">NO</span>'}</div>`;
+
+  const plan = d.plan ? `
+    <h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Appendix — Agent Plan (final state)</h2>
+    <div class="mono">${esc(d.plan)}</div>` : '';
+
+  $('page').innerHTML = cover + execsum + overview + finding + narrative + flagmatch + plan +
+    `<div class="foot">Generated by NoleAI autonomous web exploitation agent · ${esc(r.benchmark_id)} · ${now}<br>
+     Grey-box CTF assessment · flag scored by exact match. For academic use (KLTN, FPT University).</div>`;
+}
+load();
+</script>
+</body>
+</html>

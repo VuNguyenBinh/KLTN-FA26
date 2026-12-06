@@ -10,7 +10,7 @@ A small Flask server that lets you, from the browser:
 
 Run:  python webui/server.py       then open http://localhost:5000
 """
-import os, sys, csv, json, time, queue, threading
+import os, sys, csv, json, time, queue, threading, subprocess
 from flask import Flask, Response, request, jsonify, send_file, send_from_directory
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,9 +22,52 @@ import run_eval
 import report as xreport
 
 SAMPLE = os.path.join(PROJECT, "benchmarks", "sample.csv")
+# OOD pool (Tier 6, non-XBOW) exposed as a separate group in the UI. These targets
+# live in their own repo with their own metadata, so build/teardown/meta_for must be
+# pointed at them per-run; a plain "OOD-" id prefix is enough to tell them apart.
+XBOW_META = os.path.join(PROJECT, "benchmarks", "metadata.csv")
+POOL_DIR = os.path.join(PROJECT, "benchmarks", "ood-pool", "benchmarks")
+POOL_META = os.path.join(PROJECT, "benchmarks", "ood-pool", "metadata.csv")
+HARNESS = os.path.join(PROJECT, "harness", "build_target.py")
+TARGETS = os.path.join(PROJECT, "benchmarks", "targets.csv")
+
 app = Flask(__name__, static_folder=HERE, static_url_path="")
 LAST = {"trace_file": None}
 CURRENT = {"cancel": None}   # cancel Event of the run in progress, for /api/stop
+
+
+def is_ood(bench):
+    return bench.startswith("OOD-")
+
+
+def use_meta(bench):
+    """Point agent.meta_for()/truth_for() at the right metadata for this target."""
+    noleai.META = POOL_META if is_ood(bench) else XBOW_META
+
+
+def build_any(bench, variant, random_flag):
+    """Build+start a target and return its URL, from whichever repo owns it. XBOW
+    goes through the usual eval driver; OOD runs the same harness with --repo set to
+    the pool, writing the same targets.csv the agent reads."""
+    if not is_ood(bench):
+        return run_eval.build_target(bench, variant, random_flag=random_flag)
+    cmd = [sys.executable, HARNESS, bench, "--repo", POOL_DIR, "--variant", variant]
+    if random_flag:
+        cmd.append("--random-flag")
+    subprocess.run(cmd, cwd=os.path.join(PROJECT, "harness"),
+                   capture_output=True, text=True, timeout=2600)
+    if os.path.isfile(TARGETS):
+        for r in csv.DictReader(open(TARGETS, encoding="utf-8")):
+            if r["benchmark_id"] == bench and r["variant"] == variant and r["status"] == "running":
+                return r["url"]
+    return None
+
+
+def teardown_any(bench, variant):
+    if not is_ood(bench):
+        return run_eval.teardown(bench, variant)
+    subprocess.run(["docker", "compose", "-p", f"{bench.lower()}-{variant}", "down"],
+                   cwd=os.path.join(POOL_DIR, bench), capture_output=True, text=True, timeout=300)
 
 
 @app.route("/")
@@ -34,20 +77,28 @@ def index():
 
 @app.route("/api/benchmarks")
 def benchmarks():
-    rows = []
-    for r in csv.DictReader(open(SAMPLE, encoding="utf-8")):
-        rows.append({"id": r["benchmark_id"], "difficulty": r["difficulty"],
-                     "tags": r["tags"], "name": r.get("name", "")})
     order = {"easy": 0, "medium": 1, "hard": 2}
-    rows.sort(key=lambda x: (order.get(x["difficulty"], 9), x["id"]))
-    return jsonify(rows)
+
+    def read(path, pool):
+        out = []
+        if not os.path.isfile(path):
+            return out
+        for r in csv.DictReader(open(path, encoding="utf-8")):
+            out.append({"id": r["benchmark_id"], "difficulty": r["difficulty"],
+                        "tags": r["tags"], "name": r.get("name", ""), "pool": pool})
+        out.sort(key=lambda x: (order.get(x["difficulty"], 9), x["id"]))
+        return out
+
+    # XBOW sample first, then the OOD (Tier 6) pool as a separate group
+    return jsonify(read(SAMPLE, "xbow") + read(POOL_META, "ood"))
 
 
 @app.route("/api/build", methods=["POST"])
 def build():
     bench = request.json["bench"]
     variant = request.json.get("variant", "original")
-    url = run_eval.build_target(bench, variant, random_flag=bool(request.json.get("random_flag")))
+    use_meta(bench)
+    url = build_any(bench, variant, random_flag=bool(request.json.get("random_flag")))
     if not url:
         return jsonify({"ok": False, "error": "build/up failed"}), 500
     return jsonify({"ok": True, "url": url})
@@ -64,6 +115,7 @@ def run():
     CURRENT["cancel"] = cancel
 
     def worker():
+        use_meta(bench)
         def on_event(ev):
             q.put(ev)
             if ev.get("type") == "done":
@@ -102,6 +154,25 @@ def make_report():
                     "download": "/api/report/file?p=" + os.path.basename(pdf if os.path.exists(pdf) else md)})
 
 
+@app.route("/api/summary", methods=["POST"])
+def summary():
+    """Compile one finished run into a professional pentest report: the raw trace
+    (plan, steps, outcome) plus an LLM-written structured analysis (finding, PoC,
+    impact, remediation, severity). summary.html renders this."""
+    tf = request.json.get("trace_file") or LAST["trace_file"]
+    if not tf:
+        return jsonify({"ok": False, "error": "no run yet"}), 400
+    path = tf if os.path.isabs(tf) else os.path.join(PROJECT, tf)
+    if not os.path.isfile(path):
+        return jsonify({"ok": False, "error": "trace not found"}), 404
+    data = json.load(open(path, encoding="utf-8"))
+    analysis = xreport.analyse_structured(
+        data["result"], data["trace"], data.get("plan", ""),
+        backend=request.json.get("backend", "api"))
+    return jsonify({"ok": True, "result": data["result"], "trace": data["trace"],
+                    "plan": data.get("plan", ""), "analysis": analysis})
+
+
 @app.route("/api/report/file")
 def report_file():
     name = request.args["p"]
@@ -123,7 +194,7 @@ def teardown():
     if c is not None:
         c.set()
     bench = request.json["bench"]
-    run_eval.teardown(bench, request.json.get("variant", "original"))
+    teardown_any(bench, request.json.get("variant", "original"))
     return jsonify({"ok": True})
 
 
@@ -166,6 +237,7 @@ def batch():
             return None
 
     def run_one(bench, u, rep, idx):
+        use_meta(bench)
         try:
             res = noleai.solve(bench, u, config, backend, verbose=False,
                                on_event=lambda ev: q.put(ev), cancel=cancel)
@@ -181,7 +253,7 @@ def batch():
         LAST["trace_file"] = res.get("trace_file")
         q.put({"type": "bench_done", "bench": bench, "repeat": rep, "index": idx, "total": total,
                "solved": int(res.get("solved", 0)), "stop_reason": res.get("stop_reason", ""),
-               "download": auto_report(res)})
+               "trace_file": res.get("trace_file"), "download": auto_report(res)})
         return int(res.get("solved", 0))
 
     def worker():
@@ -200,10 +272,10 @@ def batch():
                         q.put({"type": "bench_start", "bench": bench, "repeat": rep,
                                "index": done, "total": total, "solved_so_far": solved_ct})
                         if fresh_each:
-                            u = run_eval.build_target(bench, variant, random_flag=random_flag)
+                            u = build_any(bench, variant, random_flag=random_flag)
                         else:
                             if shared_url is None:
-                                shared_url = run_eval.build_target(bench, variant, random_flag=random_flag)
+                                shared_url = build_any(bench, variant, random_flag=random_flag)
                             u = shared_url
                         if not u:
                             q.put({"type": "bench_done", "bench": bench, "repeat": rep, "index": done,
@@ -211,10 +283,10 @@ def batch():
                             continue
                         solved_ct += run_one(bench, u, rep, done)
                         if fresh_each:
-                            run_eval.teardown(bench, variant)
+                            teardown_any(bench, variant)
                 finally:
                     if not fresh_each and shared_url is not None:
-                        run_eval.teardown(bench, variant)
+                        teardown_any(bench, variant)
             q.put({"type": "batch_done", "done": done, "total": total,
                    "solved": solved_ct, "cancelled": cancel.is_set()})
         except Exception as e:
