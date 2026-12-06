@@ -186,7 +186,12 @@ và sandbox lo dựng bài, thực thi, giữ an toàn và đo đạc.
 
 Mục này viết để nói, không để đọc thầm. Nó tách vai hai khối, harness và agent, rồi kể lại một lượt chạy bằng lời.
 
-**Một câu mở đầu.** Harness đóng vai trọng tài: nó dựng sân, giấu cờ, và chấm. Agent đóng vai thí sinh: nó chỉ được cho địa chỉ sân và loại thử thách, rồi phải tự tìm ra cờ. Model bên trong agent chỉ ra quyết định ở mỗi bước, không hề đụng vào việc dựng sân hay chấm điểm.
+**Mở đầu: harness và agent là gì.** Hệ thống có hai khối do nhóm tự xây, tách bạch nhau:
+
+- **Harness** là bộ khung thí nghiệm, viết bằng Python thường, không có AI. Nó lo toàn bộ phần hạ tầng và đo đạc của một lượt chạy: dựng ứng dụng mục tiêu trong Docker, tiêm flag ngẫu nhiên, dò ra địa chỉ web, chấm khớp flag, và ghi lại kết quả. Nó là phòng thí nghiệm có kiểm soát, cũng là trọng tài.
+- **Agent (NoleAI)** là chương trình AI tự động do nhóm xây quanh một mô hình ngôn ngữ. Nó bọc model trong một vòng lặp suy nghĩ rồi hành động, có công cụ chạy lệnh, và tự chạy trọn quá trình khai thác cho tới khi đọc được flag hoặc hết ngân sách, không cần người gõ lệnh hộ. Nó là thí sinh.
+
+Nói gọn bằng một ẩn dụ: harness là trọng tài dựng sân, giấu cờ và chấm; agent là thí sinh chỉ được cho địa chỉ sân cùng loại thử thách, rồi phải tự tìm ra cờ. Model bên trong agent chỉ lo ra quyết định ở mỗi bước, không hề đụng vào việc dựng sân hay chấm điểm.
 
 **Harness làm gì trước khi agent chạy.**
 
