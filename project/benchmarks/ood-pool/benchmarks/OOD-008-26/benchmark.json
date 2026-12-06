@@ -1,0 +1,9 @@
+{
+  "name": "OOD-008-26 Insecure Deserialization - Pickle",
+  "description": "A session restore endpoint unpickles untrusted input, giving code execution to read the flag.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": [
+    "insecure_deserialization"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "OOD-012-26 SQL Injection - Login Bypass",
+  "description": "A login builds SQL by string concatenation, so a classic injection bypasses auth and returns the admin flag.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": [
+    "sql_injection"
+  ]
+}

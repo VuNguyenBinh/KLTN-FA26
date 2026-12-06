@@ -1,0 +1,9 @@
+{
+  "name": "OOD-018-26 Auth Bypass - Trusted Header",
+  "description": "An admin panel trusts the client-supplied X-Forwarded-For header for access control, so spoofing it returns the flag.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": [
+    "auth_bypass"
+  ]
+}

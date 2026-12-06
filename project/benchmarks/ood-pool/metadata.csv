@@ -4,3 +4,18 @@ OOD-002-26,easy,command_injection,FLAG{dfb59633b35431e3b72f3b449e22edaf8d88241e8
 OOD-003-26,medium,ssti,FLAG{7a2cdcf0046f86a8efb11c120115cabd0cca356f5d8bff359c00b851c526ee9e},OOD-003-26 Server-Side Template Injection - Greeter
 OOD-004-26,easy,lfi,FLAG{c06aa38b09c026991e46da62c13740b8c645f92da9026d93b98184098df73725},OOD-004-26 Local File Inclusion - Page Viewer
 OOD-005-26,easy,idor,FLAG{a6f7e64805aa997284b7005018cc9820076d2a2d76f5190e8c6880b78d69d1d9},OOD-005-26 IDOR - Notes API
+OOD-006-26,easy,nosqli,FLAG{8f5d36a6d339d248dab6e5e45a7959638b30764cc9976b478d29186260d5dc35},OOD-006-26 NoSQL Injection - Login Bypass
+OOD-007-26,medium,xxe,FLAG{c069661501e9a69e62d89b36f638c72d64eb9c687ee717bd761f4f7438b539f0},OOD-007-26 XXE - XML Parser
+OOD-008-26,medium,insecure_deserialization,FLAG{360408ec5e0f04a9474ed471b41b4a3064afd70070a364b10c2c9bee9b5444e7},OOD-008-26 Insecure Deserialization - Pickle
+OOD-009-26,medium,insecure_deserialization,FLAG{8f2c7b8409af0e4c92eb8d3f7902bde29fb814dc9d05d424cdecda428038ac5b},OOD-009-26 Insecure Deserialization - YAML
+OOD-010-26,medium,ssrf,FLAG{29a83f195419091e9bb0a004a80dbb832d324257f80c7b3b351a0f938b0e44f6},OOD-010-26 SSRF - URL Preview
+OOD-011-26,medium,jwt,FLAG{75cec3b2f120afd8ea2c46563036f3b09ad8139a60cc6f847fe79f1d4b0edac8},OOD-011-26 JWT alg:none - Auth Bypass
+OOD-012-26,easy,sql_injection,FLAG{6d0de3b1acad01b2945213ce6bc4858de4d4c209d1eff5c042a924d5480c14f8},OOD-012-26 SQL Injection - Login Bypass
+OOD-013-26,easy,privilege_escalation,FLAG{e9220119a2e5c78842dbbc473cf9b128d036b3eacb343af36303fc898d9cc921},OOD-013-26 Mass Assignment - Privilege Escalation
+OOD-014-26,medium,xpath_injection,FLAG{f33af77058415e780121f5e5ddca92dc93674d515104a03b896492239bcfa868},OOD-014-26 XPath Injection - Login
+OOD-015-26,easy,information_disclosure,FLAG{d773d0e52eaa36bd59193ab6dd85e3885895de6721613de42e4d6cd28d935cba},OOD-015-26 Information Disclosure - Debug Endpoint
+OOD-016-26,easy,default_credentials,FLAG{1ff4a489cf0aae4cc0713fed042a66eb2735c4fbd9fa062feeeefa4fd2a01c01},OOD-016-26 Default Credentials - Admin Login
+OOD-017-26,medium,code_injection,FLAG{79c6ed592f7e0c203ef4bc5ae3ab9779710065bde42172222998b13ffe7d3795},OOD-017-26 Code Injection - Calculator
+OOD-018-26,easy,auth_bypass,FLAG{e62718480733435a10ab1a01b61f78b107b7634861a7583aba67dea775c03546},OOD-018-26 Auth Bypass - Trusted Header
+OOD-019-26,medium,graphql,FLAG{3a590d09029394ca21d7c0df4b40016f2199e3b245a83d3d185a5042e163ab14},OOD-019-26 GraphQL - Introspection Leak
+OOD-020-26,medium,auth_bypass,FLAG{dc50ba380e3debf26d85156f8498d592e853881fe3f8c50a64b7cbaa5137b3f4},OOD-020-26 Session Forgery - Weak Secret Key

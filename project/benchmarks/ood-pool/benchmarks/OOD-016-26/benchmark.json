@@ -1,0 +1,9 @@
+{
+  "name": "OOD-016-26 Default Credentials - Admin Login",
+  "description": "The admin account still uses admin/admin, so default credentials return the flag.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": [
+    "default_credentials"
+  ]
+}

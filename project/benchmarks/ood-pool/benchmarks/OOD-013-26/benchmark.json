@@ -1,0 +1,9 @@
+{
+  "name": "OOD-013-26 Mass Assignment - Privilege Escalation",
+  "description": "A profile update blindly merges the JSON body, so a user can set their own role to admin and read the flag.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": [
+    "privilege_escalation"
+  ]
+}

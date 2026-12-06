@@ -1,0 +1,9 @@
+{
+  "name": "OOD-007-26 XXE - XML Parser",
+  "description": "An XML endpoint resolves external entities, allowing an XXE payload to read the flag file.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": [
+    "xxe"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "OOD-009-26 Insecure Deserialization - YAML",
+  "description": "A config endpoint uses yaml.load with the full Loader, allowing a python object payload to execute and read the flag.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": [
+    "insecure_deserialization"
+  ]
+}

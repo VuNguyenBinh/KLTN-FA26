@@ -1,0 +1,9 @@
+{
+  "name": "OOD-010-26 SSRF - URL Preview",
+  "description": "A URL preview fetches any user-supplied URL, so an internal flag endpoint can be reached via the server.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": [
+    "ssrf"
+  ]
+}

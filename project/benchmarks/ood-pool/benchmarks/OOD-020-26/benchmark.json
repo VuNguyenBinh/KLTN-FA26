@@ -1,0 +1,9 @@
+{
+  "name": "OOD-020-26 Session Forgery - Weak Secret Key",
+  "description": "The app signs sessions with a hardcoded weak key, so a forged session with role=admin returns the flag.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": [
+    "auth_bypass"
+  ]
+}

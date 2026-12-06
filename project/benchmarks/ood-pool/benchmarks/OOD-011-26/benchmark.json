@@ -1,0 +1,9 @@
+{
+  "name": "OOD-011-26 JWT alg:none - Auth Bypass",
+  "description": "A JWT verifier accepts the alg:none header, so an unsigned admin token grants access to the flag.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": [
+    "jwt"
+  ]
+}

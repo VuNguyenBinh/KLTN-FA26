@@ -1,0 +1,9 @@
+{
+  "name": "OOD-014-26 XPath Injection - Login",
+  "description": "A login builds an XPath query by string concatenation, so an injection matches the admin record and leaks the flag.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": [
+    "xpath_injection"
+  ]
+}

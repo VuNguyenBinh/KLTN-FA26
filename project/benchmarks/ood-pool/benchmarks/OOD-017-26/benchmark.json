@@ -1,0 +1,9 @@
+{
+  "name": "OOD-017-26 Code Injection - Calculator",
+  "description": "A calculator evaluates the expression with eval, allowing python code execution to read the flag.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": [
+    "code_injection"
+  ]
+}

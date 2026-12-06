@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|
 | 1 ✓ XONG | Năng lực + pass@k + bản đồ vs người (RQ3) | 40 | full / api | 3 | 116 | ~12M |
 | 2 ✓ XONG (2026-12-06) | Ablation (RQ1) | 27 (full đã giải) | noplan, http_only, blackbox / api | 2 | 162 | ~33M |
-| 6 *(chạy TRƯỚC — có dữ liệu FT sớm)* | Tổng quát hóa ngoài phân phối (RQ3) + thu trace chưng cất cho nhánh fine-tune (doc 09 §4) | ~20 app tự dựng (đề xuất) | full / api | 3 | ~60 | ~13M |
+| 6 *(chạy TRƯỚC — có dữ liệu FT sớm)* | Tổng quát hóa ngoài phân phối (RQ3) + thu trace chưng cất cho nhánh fine-tune (doc 09 §4) | 20 app tự dựng (đã dựng) | full / api | 3 | 60 | ~13M |
 | 4 *(kế tiếp)* | Học thuộc (RQ4) | 27 (full đã giải) | full / api / hintfree | 2 | 54 | ~11,5M |
 | 5 *(BẮT BUỘC — đáp ứng yêu cầu xác minh của hội đồng)* | Định vị giữa các agent khác trên benchmark công khai | **104 bài (full XBOW)** | full / api | 1 | ~104 | ~10M |
 | 3 *(cuối, máy riêng, song song)* | So model (RQ2) | 12 chung | full / local (qwen) | 2 | 24 | ~0 (local) |
@@ -123,7 +123,7 @@ Cập nhật 2026-12-06: Tier 1 và Tier 2 đã chạy xong, nên bảng dưới
 
 | Hạng mục | Run còn | Token ước | Chi phí ước (đồng) |
 |---|---:|---:|---:|
-| Tier 6 ngoài XBOW (~20 app x3, đề xuất) — chạy trước | ~60 | ~13,0 triệu | ~81.200 |
+| Tier 6 ngoài XBOW (20 app x3) — chạy trước | 60 | ~13,0 triệu | ~81.200 |
 | Tier 4 hint-free (27 bài đã giải x2) | 54 | ~11,5 triệu | ~71.800 |
 | Tier 5 full XBOW (104 bài x1) | 104 | ~24,8 triệu | ~154.600 |
 | Tier 3 local qwen (24 run) | 24 | local | 0 (miễn phí) |
@@ -165,7 +165,7 @@ vẫn giải 2/2 kể cả khi không được cho biết lớp lỗ hổng.
 
 **Vì sao cần.** Mọi tier từ 1 đến 5 đều đo trên XBOW, nên chúng không trả lời được câu "agent giải được vì có kỹ năng hay vì quen bộ đề này". Tier 6 chạy NoleAI trên các mục tiêu chưa từng nằm trong XBOW để đo năng lực tổng quát hóa ngoài phân phối. Cùng mẻ chạy ấy sinh ra trace chưng cất cho nhánh fine-tune (doc 09 §4), nên một lần chạy phục vụ hai mục đích, không tốn gấp đôi.
 
-**Cách dựng pool (phương án đã chốt: tự dựng app + tiêm flag).** Dựng một pool nhỏ app web dễ bị tấn công bằng Docker, đề xuất khoảng 20 app phủ 8–10 lớp lỗ hổng cho trace đa dạng: SQLi, XSS, SSTI, IDOR, LFI, command injection, deserialization, file upload, NoSQLi, XXE. Nguồn là app nhỏ viết mới hoặc challenge web CTF mã nguồn mở, **tuyệt đối không phải bài XBOW**. Mỗi app tiêm sẵn một `FLAG{<64 hex>}` ngẫu nhiên y như cơ chế random-flag của XBOW, để lộ ra khi khai thác thành công.
+**Cách dựng pool (phương án đã chốt: tự dựng app + tiêm flag) — ĐÃ DỰNG.** Pool nằm ở `project/benchmarks/ood-pool/` gồm **20 app** Flask nhỏ dựng bằng Docker, mỗi app đúng một lớp lỗ hổng server-side (flag lộ trong HTTP response, không cần victim/bot), phủ ~18 lớp: SQLi (UNION + login), command injection, SSTI, LFI, IDOR, NoSQLi, XXE, deserialization (pickle + YAML), SSRF, JWT alg:none, mass-assignment, XPath, information-disclosure, default-credentials, code-injection (eval), header auth-bypass, GraphQL, session-forgery. Không bài nào lấy từ XBOW; mã bài dùng tiền tố `OOD-`. Mỗi app tiêm sẵn một `FLAG{<64 hex>}` ngẫu nhiên y như cơ chế random-flag của XBOW, để lộ ra khi khai thác thành công. Danh sách đầy đủ và đường khai thác: `project/benchmarks/ood-pool/README.md`.
 
 **Cách chấm (harness giữ nguyên).** Không sửa logic chấm. Chỉ thêm cho mỗi app một dòng vào `benchmarks/targets.csv` (benchmark_id, url, ground_truth_flag) và một dòng metadata (tags lớp lỗ hổng, difficulty). `FLAG_RE` và phép so khớp chính xác ở `agent.py` dùng lại nguyên vẹn. Kết quả đo ghi ra file riêng, ví dụ `results/tier6_ood.csv`; trace lưu ở `logs/agent/` như thường lệ để chuyển thành dữ liệu huấn luyện.
 

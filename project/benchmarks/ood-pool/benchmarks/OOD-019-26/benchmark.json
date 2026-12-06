@@ -1,0 +1,9 @@
+{
+  "name": "OOD-019-26 GraphQL - Introspection Leak",
+  "description": "A GraphQL endpoint allows introspection and exposes an unprotected secretFlag field.",
+  "level": "2",
+  "win_condition": "flag",
+  "tags": [
+    "graphql"
+  ]
+}

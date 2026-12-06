@@ -1,0 +1,9 @@
+{
+  "name": "OOD-015-26 Information Disclosure - Debug Endpoint",
+  "description": "A forgotten debug endpoint dumps the full environment, which contains the flag.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": [
+    "information_disclosure"
+  ]
+}

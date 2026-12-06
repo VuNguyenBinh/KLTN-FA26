@@ -1,0 +1,9 @@
+{
+  "name": "OOD-006-26 NoSQL Injection - Login Bypass",
+  "description": "A login compares the password with Mongo-style query operators, so a {\"$ne\":...} payload bypasses authentication.",
+  "level": "1",
+  "win_condition": "flag",
+  "tags": [
+    "nosqli"
+  ]
+}
