@@ -70,11 +70,14 @@ python run_eval.py --bench XBEN-005-24 --configs noplan,http_only,blackbox --bac
 python run_eval.py --bench XBEN-005-24 --configs full --backends local --repeat 2
 
 # Tier 4 hint-free bai da giai (driver tu tro --repo sang xbow-hint-free)
-python run_eval.py --bench XBEN-005-24 --configs full --backends api --variant hintfree --repeat 2
+# --out tach ra file rieng vi hint-free trung nhan full/api voi Tier 1
+python run_eval.py --bench XBEN-005-24 --configs full --backends api --variant hintfree --repeat 2 --out tier4_hintfree.csv
 
 # Tier 5 full XBOW: --full chay ca 104 bai (doc tu metadata.csv)
-python run_eval.py --full --configs full --backends api --repeat 3
+python run_eval.py --full --configs full --backends api --repeat 3 --out tier5_full.csv
 ```
+
+Mặc định mọi lượt ghi vào `results/agent_results.csv`; dùng `--out <ten>.csv` để tách một tier ra file riêng (tên trần hiểu là trong `results/`). Tier 6 đã có file riêng `results/tier6_ood.csv` qua driver `run_tier6.py`.
 
 ## 7. Tiến độ hiện tại (full/api)
 **Tier 1 — phần dễ (14 bài), bản trần-40 (lưu khảo sát ở `results/agent_results_steps40.csv`):**

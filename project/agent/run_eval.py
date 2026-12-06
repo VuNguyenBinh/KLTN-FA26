@@ -81,7 +81,15 @@ def main():
     ap.add_argument("--keep-up", action="store_true", help="do not tear the target down after")
     ap.add_argument("--random-flag", action="store_true", help="inject a fresh random flag per build")
     ap.add_argument("--fresh-each", action="store_true", help="rebuild the target for every repeat (clean pass@k)")
+    ap.add_argument("--out", help="CSV dich (mac dinh results/agent_results.csv); dung de tach rieng mot tier, "
+                                  "vd --out tier4_hintfree.csv. Ten tran duoc hieu la trong results/.")
     args = ap.parse_args()
+
+    # route this run's rows to its own CSV when asked, so each tier is extractable
+    # on its own (Tier 4/5) without needing a variant column in the shared file
+    if args.out:
+        global OUT
+        OUT = args.out if os.path.isabs(args.out) else os.path.join(PROJECT, "results", args.out)
 
     if args.full:
         benches = [r["benchmark_id"] for r in csv.DictReader(open(agent.META, encoding="utf-8"))]
