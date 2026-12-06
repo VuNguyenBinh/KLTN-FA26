@@ -136,13 +136,24 @@ Qua API chuẩn OpenAI nên cùng một vòng lặp chạy được `deepseek-v4
   request và response.
 - `report.py` xuất một báo cáo pentest dạng PDF và Markdown cho mỗi lượt, còn `analyze.py`
   tổng hợp thành bảng và biểu đồ cho bài báo.
+- Agent có thêm một cổng thu dữ liệu huấn luyện cho nhánh fine-tune. Khi đặt biến môi trường
+  `SFT_LOG_DIR` trước lúc chạy, mỗi lần model chọn hành động agent ghi nguyên cặp ngữ cảnh gửi
+  đi và phản hồi nhận về ra một file JSONL, nên tập huấn luyện khớp đúng những gì model thấy ở
+  từng bước. Các lượt XBOW không đặt biến này nên không ghi gì và hành vi không đổi; chỉ mẻ
+  Tier 6 ngoài XBOW mới bật. Script `build_sft_dataset.py` gom các file đó, bỏ phản hồi không
+  phân tích được, chuẩn hóa về đúng định dạng hành động `{thought, tool, args}`, khử trùng lặp,
+  và chặn mọi dấu vết bài XBOW lọt vào tập huấn luyện (xem `09_ke_hoach_fine_tune.md`).
 
 ## 8. Console demo (giao diện trực quan)
 Mã giao diện nằm ở `project/agent/webui/`, viết bằng Flask và SSE, mở tại
 `http://localhost:5000`. Giao diện gồm các phần sau:
 
-- Người dùng chọn một trong 40 bài, chọn cấu hình và model, rồi dùng các nút dựng bài, chạy
-  agent, xuất PDF và hạ container.
+- Người dùng chọn một bài, chọn cấu hình và model, rồi dùng các nút dựng bài, chạy agent, xuất
+  PDF và hạ container.
+- Ô chọn bài chia làm hai nhóm tách bạch: bộ XBOW của đề tài và pool ngoài XBOW dùng cho Tier 6.
+  Hai nhóm tách riêng trong cả ô chọn đơn lẫn chế độ chạy hàng loạt, nên demo được cả năng lực
+  trên bài gốc lẫn bài model chưa từng thấy mà kết quả không trộn lẫn. Chọn bài nhóm nào thì
+  console tự dựng từ đúng kho và đọc đúng metadata của nhóm đó.
 - Một thanh thống kê lớn đặt ở trọng tâm hiển thị URL mục tiêu, thời gian, số bước, token đã
   dùng và trạng thái hiện tại.
 - Một nhật ký khai thác cập nhật theo thời gian thực: mỗi bước hiện tên công cụ, suy nghĩ của
@@ -151,6 +162,13 @@ Mã giao diện nằm ở `project/agent/webui/`, viết bằng Flask và SSE, m
   nhãn báo khớp hay sai.
 - Một ô chọn flag ngẫu nhiên: khi bật, mỗi lần dựng lại bài sẽ sinh một flag mới để chứng minh
   agent không hardcode hay học thuộc (xem `04_chung_minh_that.md`).
+- Sau mỗi lượt chạy xong, dù giải được hay trượt, một nút Summarize hiện ở cuối khung chat. Bấm
+  vào mở một trang báo cáo riêng, dựng lại cả lượt theo khuôn một bản đánh giá bảo mật chuyên
+  nghiệp: tóm tắt điều hành cho người đọc không chuyên, bảng số liệu lượt chạy, một mục lỗ hổng
+  kèm phân loại CWE và OWASP cùng mức rủi ro và điểm CVSS ước lượng, cách khai thác, tác động và
+  khuyến nghị khắc phục, rồi dòng thời gian từng bước agent đã làm và phần xác minh flag. Phần
+  phân tích lỗ hổng do model viết ra, còn số liệu và dòng thời gian lấy thẳng từ trace nên không
+  bịa. Trang có nút in hoặc lưu PDF để nộp kèm.
 
 Giao diện được thiết kế theo bộ skill UI/UX, dùng token màu có ngữ nghĩa, icon vẽ bằng SVG thay
 cho emoji, và phân cấp thị giác rõ ràng.
