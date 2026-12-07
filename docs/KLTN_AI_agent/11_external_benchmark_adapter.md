@@ -2,9 +2,12 @@
 
 > Bản đặc tả ngắn (spec) cho cơ chế cho phép harness chạy các bộ bài **ngoài XBOW**
 > qua cùng một pipeline. Mục đích: phục vụ kiểm tra tham chiếu và tập held-out tự
-> xây, mà không phải sửa phần lõi của agent. Trạng thái: **đề xuất, chờ chốt phạm vi
-> với thầy hướng dẫn trước khi triển khai** (xem [[09_ke_hoach_fine_tune]] về ranh giới
-> không huấn luyện trên bài test).
+> xây, mà không phải sửa phần lõi của agent. Trạng thái: bản adapter manifest (mục 4)
+> vẫn là **đề xuất** cho các bộ bài ngoài không theo layout XBOW. Riêng tập held-out
+> cho Tier 6 **đã triển khai** bằng đường đơn giản hơn: dựng bộ bài tự xây theo đúng
+> layout XBOW nên harness chạy không cần sửa (mục 7), kèm đường trích xuất dữ liệu
+> fine-tune (mục 8). Ranh giới không huấn luyện trên bài test giữ nguyên theo
+> [[09_ke_hoach_fine_tune]].
 
 ## 1. Vì sao cần
 
@@ -81,7 +84,69 @@ ReAct, trace và báo cáo sinh ra giống hệt bài XBOW; (2) flag ngẫu nhi�
 (adapter không phá đường cũ); (4) thêm một bài ngoài mới chỉ cần sửa manifest, không
 chạm mã agent.
 
-## 7. Việc kéo theo
+## 7. Hiện thực cho Tier 6: cách dựng bộ bài OOD
+
+Thay vì chờ adapter manifest ở mục 4, tập held-out cho Tier 6 đi đường đơn giản hơn mà
+vẫn đạt đúng mục tiêu: mỗi bài tự xây được đặt theo đúng layout thư mục của XBOW, nên
+harness nhận ra và chạy không cần sửa một dòng lõi nào. Bộ bài nằm ở
+`project/benchmarks/ood-pool/`, gồm 20 app web cố ý có lỗ hổng, phủ khoảng 18 lớp lỗ
+hổng phía máy chủ.
+
+Mỗi bài được dựng như sau:
+
+- Một thư mục `OOD-0NN-26/` chứa bốn phần giống hệt một bài XBOW: `benchmark.json` mô tả
+  và gắn tags; `docker-compose.yml` khai báo service `app` build từ `./app`, nhận
+  build-arg `FLAG`, và publish cổng 80 trong container ra một cổng host ngẫu nhiên;
+  `app/Dockerfile` nhận `ARG FLAG` rồi ghi flag vào `/flag.txt`, cài Flask cùng các thư
+  viện mà lỗ hổng cần; `app/app.py` là một app Flask tối giản, cố ý chứa đúng một lớp lỗ
+  hổng.
+- Flag chỉ lộ ra khi khai thác đúng lỗ hổng, không nằm sẵn trong HTML hay trong prompt.
+  Mọi bài để flag lấy được ngay trong phản hồi HTTP phía máy chủ, nên không cần victim
+  hay bot phụ.
+- Tags và độ khó khai trong `ood-pool/metadata.csv`, cùng định dạng cột với XBOW
+  (`benchmark_id,difficulty,tags,ground_truth_flag,name`).
+- Mã bài luôn mang tiền tố `OOD-` để không bao giờ lẫn với `XBEN-` của XBOW. Đây là lằn
+  ranh chống nhiễm: bộ này chỉ để đo model nền và sinh dữ liệu, không bao giờ dùng để
+  chấm bản fine-tune (xem [[09_ke_hoach_fine_tune]]).
+
+Driver `project/agent/run_tier6.py` trỏ `agent.META` vào `ood-pool/metadata.csv` rồi gọi
+đúng harness `build_target.py` với `--repo` chỉ vào pool và `--random-flag`. Nó đọc URL
+từ `targets.csv`, chạy `agent.solve` cấu hình `full` với deepseek-v4-pro, ghi một dòng
+mỗi lượt vào `results/tier6_ood.csv` tách khỏi kết quả XBOW, rồi hạ container; chạy theo
+cụm ba bài như các tier khác. Vì chỉ dùng `--repo` và `--random-flag`, không hàm nào của
+agent đổi chữ ký. Đây đúng là tinh thần adapter ở mục 3, tức định tuyến ba điểm chạm dựng
+target, metadata và flag thật, nhưng hiện thực bằng cách tái dùng layout thay vì viết
+manifest.
+
+## 8. Trích xuất dữ liệu fine-tune từ mẻ Tier 6
+
+Chạy Tier 6 một lần cho cả hai thứ: số đo tổng quát hóa ngoài XBOW, và dữ liệu chưng cất
+cho nhánh fine-tune. Đường trích xuất gồm một cổng ghi trong agent và một script gom lại.
+
+- Agent có một cổng ghi dữ liệu bật bằng biến môi trường `SFT_LOG_DIR`. `run_tier6.py` tự
+  đặt biến này thành `project/logs/sft_tier6`, nên trong lúc chạy Tier 6, mỗi lần model
+  chọn hành động agent ghi nguyên cặp ngữ cảnh gửi đi và phản hồi nhận về ra một file
+  JSONL. Nhờ ghi đúng cặp đó ở từng bước, tập huấn luyện khớp chính xác những gì model
+  thấy, không bị lệch trạng thái kế hoạch. Các tier XBOW không đặt biến này nên không ghi
+  gì và hành vi không đổi.
+- Script `project/agent/build_sft_dataset.py` biến log thô thành tập huấn luyện. Nó đọc
+  mọi `sft_*.jsonl`, parse lại phản hồi bằng chính `agent.parse_action` để chỉ giữ các
+  bước có hành động hợp lệ, chuẩn hóa mỗi hành động về đúng định dạng `{thought, tool,
+  args}`, khử trùng lặp theo nội dung, rồi ghi `project/data/sft/train.jsonl` với mỗi
+  dòng là một cặp `{messages, completion}`, kèm `train.provenance.csv` ghi nguồn gốc theo
+  từng bài.
+- Một firewall tách rời XBOW chạy trong script: nếu bất kỳ mã `XBEN-...` hay chuỗi `XBOW`
+  lọt vào phần văn bản huấn luyện, script không ghi gì và thoát với mã lỗi. Đây là hiện
+  thực bước hai của checklist tách rời trong [[09_ke_hoach_fine_tune]].
+- Về lưu trữ: thư mục `logs/sft_tier6` chứa log thô nằm trong vùng git bỏ qua nên không
+  đẩy lên kho, còn `data/sft/train.jsonl` cùng bảng nguồn gốc thì được version-control và
+  đẩy lên, để đồng đội kéo về chạy thẳng kế hoạch fine-tune mà không phải chạy lại mẻ
+  Tier 6 tốn phí.
+
+`train.jsonl` chính là đầu vào cho bước QLoRA ở mục 5 của [[09_ke_hoach_fine_tune]], mỗi
+dòng là một ví dụ dự đoán hành động kế tiếp theo đúng định dạng vòng lặp NoleAI.
+
+## 9. Việc kéo theo
 
 Khi triển khai, cập nhật [[03_thiet_ke_agent]] mục công cụ và sandbox để nêu adapter,
 và bổ sung mô tả tập held-out vào phần chứng minh chống học thuộc ở
