@@ -92,6 +92,20 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 **Quy ước chạy benchmark theo cụm (chốt 2026-12-05):** chạy rerun/batch theo **cụm 3 bài**; sau mỗi cụm xong **tự kiểm lỗi** (403 hết số dư, exception/crash, timeout bất thường) và **báo cáo tiến độ** (kết quả giải + trạng thái so nhánh cũ + verdict kỳ vọng/đáng ngờ); nếu **không có lỗi thì tự động chạy cụm tiếp theo**, không cần đợi người dùng xác nhận; nếu có lỗi thì dừng, báo và xử lý trước. Mục đích: bắt lỗi sớm thay vì chạy hết lượt mới biết. Luôn kiểm Docker Desktop còn chạy trước mỗi cụm; chạy driver ở chế độ nền **không dùng `&`** (tránh tiến trình mồ côi không có thông báo khi xong).
 
+## Bản đồ đọc cho Claude (đồng đội pull repo về đọc trước, đừng quét cả cây docs)
+
+Chỉ mục đầy đủ từng tài liệu ở `docs/KLTN_AI_agent/README.md`. Theo việc cần làm mà mở đúng file, không đọc tràn:
+
+- **Hiểu đề tài, đóng góp, khung so sánh nhiều vế:** `docs/KLTN_AI_agent/01_ke_hoach_tai_cau_truc.md`, `02_phuong_phap_so_sanh.md`, `08_doi_chieu_phan_bien.md`.
+- **Kiến trúc agent NoleAI** (vòng ReAct, sandbox, 4 cấu hình ablation, console demo): `docs/KLTN_AI_agent/03_thiet_ke_agent.md`; mã ở `project/agent/` (`agent.py`, `llm.py`, `sandbox.py`, `report.py`), demo UI ở `project/agent/webui/`.
+- **Chống học thuộc, flag ngẫu nhiên:** `04_chung_minh_that.md`; trace chứng cứ cụ thể: `10_so_hanh_vi_dang_trich.md`.
+- **Chạy benchmark và các tier** (lệnh, ma trận token): `05_ke_hoach_chay.md`; driver `project/agent/run_eval.py` (Tier 1–5) và `project/agent/run_tier6.py` (OOD).
+- **Fine-tune model nhỏ và dataset đã dựng:** `09_ke_hoach_fine_tune.md` (mục 4a ghi vị trí + cách dùng); dataset ở `project/data/sft/train.jsonl` kèm `train.provenance.csv`; cách dựng pool OOD và trích xuất ở `11_external_benchmark_adapter.md` mục 7–8; bộ bài ở `project/benchmarks/ood-pool/`.
+- **Số liệu:** agent chạy ghi ở `project/results/agent_results.csv`, Tier 6 OOD ở `project/results/tier6_ood.csv`; phân tích `project/analysis/analyze.py`.
+- **Bài báo** `paper/paper_ieee.tex`; **slide** `Slide/KTLN_slide.pptx` (VN) và `Slide/KTLN_slide_EN.pptx` (EN); **sổ tay phản biện** `docs/So_tay_phan_bien_KLTN.md`.
+
+**Quy ước cơ bản (mọi phiên):** grey-box, chỉ cấp lớp lỗ hổng + URL; 30′/bài, chấm exact-match flag 64-hex. **Không** huấn luyện trên bài XBOW (lằn ranh contamination, xem `09` mục 2 và 9). Commit/push chỉ khi người dùng yêu cầu; đầu phiên luôn `git pull`. Nhãn và tiêu đề biểu đồ bằng tiếng Anh (bản IEEE). Tài liệu viết văn phong liền mạch, không ký tự mũi tên, mỗi ý một câu chốt rõ.
+
 # Document Writing Principles
 
 When creating or editing documents, follow these principles:

@@ -71,6 +71,31 @@ Các bước:
 
 Nhờ fine-tune trên đúng định dạng hành động của NoleAI, model nhỏ học được cả cách suy luận lẫn cách phát ra JSON hợp lệ, nên nó thay thẳng vào chỗ model cũ trong vòng lặp. Quy mô gợi ý là vài nghìn ví dụ bước, tức vài trăm trace, đủ cho một lần fine-tune nhẹ. Dữ liệu sạch và đúng định dạng quan trọng hơn số lượng lớn.
 
+### 4a. Dataset đã dựng sẵn: vị trí và cách dùng
+
+Các bước ở mục 4 đã được thực hiện xong qua mẻ Tier 6, nên đồng đội không phải tự sinh lại dữ liệu. Dataset đã được tạo, kiểm, và đẩy lên kho; `git pull` về là có ngay.
+
+**Vị trí trong repo:**
+- `project/data/sft/train.jsonl` — tập huấn luyện, 803 ví dụ bước, khoảng 8 MB.
+- `project/data/sft/train.provenance.csv` — bảng nguồn gốc, ghi số ví dụ theo từng bài OOD và nguồn chưng cất.
+
+Hai file này được version-control (khác với log thô ở `project/logs/sft_tier6/` nằm trong vùng git bỏ qua). Cách dựng bộ bài OOD và đường trích xuất dữ liệu mô tả đầy đủ ở [[11_external_benchmark_adapter]] mục 7 và mục 8; tóm tắt là một cổng ghi bật bằng biến `SFT_LOG_DIR` trong agent, rồi `project/agent/build_sft_dataset.py` gom log thô thành `train.jsonl`.
+
+**Định dạng mỗi dòng** là một JSON hai khóa, đúng một cặp dự đoán hành động kế tiếp như bước 3 mô tả:
+- `messages`: danh sách `[system, user]`, chính ngữ cảnh model thấy khi phải chọn hành động ở bước đó.
+- `completion`: một hành động JSON `{thought, tool, args}` mà model mạnh đã chọn.
+
+**Tính chất đã kiểm** (thỏa mục 2 và bước 2 của checklist mục 9):
+- Từ 840 bước thô, bỏ 37 reply không parse ra hành động hợp lệ, khử trùng lặp còn 803 ví dụ, 0 bản trùng.
+- XBOW firewall trong `build_sft_dataset.py` chạy sạch, 0 hit; không mã `XBEN-` hay chuỗi `XBOW` nào lọt vào.
+- Không có giá trị flag thật (64-hex) nào trong dữ liệu, cả ở `completion` lẫn `messages`. Chuỗi `FLAG{...}` xuất hiện trong log chỉ là mô tả định dạng flag trong system prompt, không phải đáp án. Lý do cấu trúc: hook chỉ ghi ngữ cảnh của từng quyết định hành động, còn flag đến trong observation ngay trước lúc submit nên nằm ngoài phạm vi ghi.
+
+**Các bước dùng để fine-tune:**
+1. Pull kho về, kiểm có `project/data/sft/train.jsonl`. Mở vài dòng xem đúng hai khóa `messages` và `completion`.
+2. Nạp thẳng jsonl vào trainer QLoRA ở mục 5. Với `trl` dùng `SFTTrainer` đọc trường `messages` qua chat template của qwen2.5; với `unsloth` theo mẫu dataset dạng hội thoại của nó. Ghép `messages` thành prompt và đặt `completion` làm phần model phải sinh ra, chỉ tính loss trên `completion`.
+3. Tách một phần nhỏ làm tập validation để theo dõi loss như mục 5 dặn.
+4. Nếu muốn dày kiến thức nền thì bổ sung thêm dữ liệu văn bản ngoài XBOW ở bước 4 mục trên, trộn vào cùng jsonl theo đúng hai khóa này.
+
 ## 5. Cấu hình huấn luyện (QLoRA)
 
 Đây là điểm khởi đầu, chỉnh theo thực tế:
