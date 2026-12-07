@@ -31,6 +31,11 @@ Gom toàn bộ skill Claude Code dùng cho đề tài: phần **đã cài** (tá
 
 ## 2. Gợi ý / tham khảo (chưa cài)
 
+### find-skills (Vercel Agent Skills)
+`vercel-labs/skills` skill `find-skills` (skills.sh/vercel-labs/skills/find-skills). *Chưa cài — ghi để cài khi cần.* Skill meta để **tìm và cài skill khác** từ registry skills.sh: dùng Skills CLI (`npx skills find <từ khóa>` tìm theo kiểu fzf, `npx skills add` cài), verify rồi cài gói. Hợp khi cần dò nhanh một skill mới cho tác vụ thay vì tra tay.
+- **Cài (khi cần):** `npx skills add https://github.com/vercel-labs/skills --skill find-skills` (thêm `-g` để cài vào thư mục người dùng, dùng mọi dự án).
+- **Lưu ý an toàn:** kiểm toán bên thứ ba (Mondoo) có cảnh báo — skill này hướng agent tự cài gói ngoài từ nguồn có thể không tin cậy qua `npx skills add`, và hardcode một số tổ chức là "đáng tin", dễ bị lợi dụng nếu namespace đó bị chiếm hoặc typosquat. Xem kỹ skill định cài trước khi chạy. *(tra 2026-12-07)*
+
 ### Repo gợi ý
 - **Everything Claude Code (ECC)** — `affaan-m/ECC` (github.com/affaan-m/ECC): kho tổng hợp cộng đồng về cấu hình, skill, hook, subagent, MCP và mẹo dùng Claude Code. Tham khảo khi cần ý tưởng thiết lập workflow, skill hoặc hook mới cho đề tài.
 - **Superpowers** — `obra/superpowers` (github.com/obra/superpowers): bộ skill/khung quy trình cho Claude Code, nhấn vào cách tổ chức công việc nhiều bước và tái dùng kỹ năng. Tham khảo thêm cho ý tưởng skill và workflow.
