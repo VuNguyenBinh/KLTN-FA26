@@ -36,10 +36,12 @@ thì có:
 Mỗi vòng lặp diễn ra theo bốn nhịp. Harness gửi cho model trạng thái hiện tại, gồm system
 prompt, kế hoạch đang theo, và cửa sổ các quan sát gần nhất. Model đọc rồi trả về **đúng một
 hành động** dưới dạng JSON `{thought, tool, args}`. Harness chạy hành động đó trong sandbox,
-ghi lại quan sát, rồi lặp lại từ đầu. Ba chi tiết đáng chú ý trong vòng lặp này:
+ghi lại quan sát, rồi lặp lại từ đầu. Mục 2.1 mô tả vòng lặp lõi và quỹ ngân sách; mục 2.2 gom
+các tính năng nhóm thêm vào để giữ cho khai thác chạy ổn định.
 
+### 2.1 Vòng lặp lõi và ngân sách
 - **Ngân sách.** Vòng lặp không giới hạn số bước; nó chỉ dừng khi chạm một trong hai trần thật
-  là 60 phút hoặc 400 nghìn token, cái nào tới trước. Ngoài ra còn một trần cứng 500 vòng,
+  là 60 phút hoặc một triệu token, cái nào tới trước. Ngoài ra còn một trần cứng 500 vòng,
   nhưng trần này chỉ để chặn lặp vô hạn khi model liên tục trả JSON hỏng. Nhóm bỏ trần số bước
   sau khi đo thấy bản giới hạn 40 bước cắt các bài khó ở khoảng 16 phút và 190 nghìn token, tức
   mới dùng hơn nửa quỹ thời gian và chưa tới nửa quỹ token thì đã bị dừng. Bỏ trần bước để quỹ
@@ -47,44 +49,58 @@ ghi lại quan sát, rồi lặp lại từ đầu. Ba chi tiết đáng chú ý
   ban đầu đặt 30 phút cho khớp nhánh người lượt một; sau đó nâng lên 60 phút cho khớp nhánh người
   lượt hai, vì có bằng chứng một bài như 014 chạm trần 30 phút không phải do bí ý tưởng mà do một
   lệnh quét chậm ăn hết đồng hồ, trong khi cùng model đó dưới hệ PentestGPT giải xong trong 21 phút.
-- **Ba van chặn phí thời gian.** Mỗi lệnh trong sandbox có trần thực thi riêng, bash và python
-  90 giây, http 20 giây, nên một công cụ chạy lâu không nuốt trọn quỹ giờ. Van thứ hai là luật
-  bế tắc hành động: nếu model phát cùng một hành động y hệt bốn lần, vòng lặp dừng sớm với trạng
-  thái `stuck`, để không đốt thời gian vào một vòng lặp vô ích trên bài agent không gỡ được. Van
-  thứ ba là chốt định dạng: nếu model trả tám lượt liên tiếp mà không phát nổi một hành động
-  chạy được, vòng lặp dừng với trạng thái `json_stuck`. Rơi vào đây là hai kiểu lượt: model tuôn
-  văn xuôi thuần không kèm JSON, và model phát đúng JSON nhưng để trống phần lệnh (xem ca "thiếu
-  `code`" ở gạch đầu dòng "Đếm bước công bằng" bên dưới). Trước khi có chốt này, các lượt hỏng đó
-  đốt cạn quỹ token mà không tạo bước thật. Hai van `stuck` và `json_stuck` đều độc lập với lớp lỗ hổng, áp cho mọi bài.
-- **Trích hành động bền với văn xuôi.** Parser không quét tham lam một cặp ngoặc như bản đầu mà
-  duyệt mọi khối ngoặc cân bằng trong reply rồi chọn khối JSON hợp lệ cuối cùng có khóa `tool`.
-  Nhờ vậy khi model chôn hành động giữa đoạn lý giải hay trong khối markdown, harness vẫn lấy đúng
-  action thay vì vứt bỏ cả lượt. Kèm theo prompt được nhắc trả về đúng một object JSON, không kèm
-  giải thích bên ngoài. Giới hạn còn lại cần nêu thật: luật `stuck` chỉ bắt khi hành động trùng
-  khít cả tên công cụ lẫn tham số; một vòng lặp vô ích nhưng đổi tham số lắt nhắt mỗi lần, ví dụ
-  thử liên tiếp các payload khác nhau đều vô vọng, sẽ lọt qua `stuck` và chỉ bị chặn bởi hai trần
-  thời gian và token.
-- **Đếm bước công bằng.** Một "bước" chỉ được tính khi agent phát được một hành động chạy được và
-  harness thi hành nó. Những vòng lặp không sinh ra hành động thật đều bị loại khỏi số bước, và
-  harness gắn cho chúng nhãn `after_step` (nhãn đánh dấu một lượt xảy ra "sau bước N" nhưng không
-  phải một thao tác thật, để lọc riêng khi phân tích). Có bốn ca bị loại:
-  - **JSON hỏng:** model trả về văn xuôi không chứa một object JSON hành động hợp lệ.
-  - **Thiếu phần `code`:** model phát một hành động chạy lệnh (`bash` hoặc `python`) nhưng để trống
-    `code`, thường vì nó viết lệnh vào phần `thought` mà quên đưa xuống `args`. Harness không chạy
-    một lệnh rỗng; nó nhắc model đặt lệnh vào `code` rồi bỏ qua lượt đó, tránh để agent kẹt trong
-    một vòng phát đi phát lại hành động rỗng.
-  - **Công cụ đã tắt:** model gọi một công cụ không có trong cấu hình đang chạy, ví dụ `bash` khi
-    chạy cấu hình `http_only` vốn chỉ cho phép `http`.
-  - **Gateway từ chối:** lời gọi model bị cổng API chặn, thường do hết số dư hoặc nghẽn tạm thời.
-
-  Nhờ loại cả bốn ca, chỉ số `num_steps` phản ánh đúng số thao tác thật agent đã làm trong quỹ thời
-  gian. Riêng hai ca đầu, JSON hỏng và thiếu `code`, nếu lặp lại đủ nhiều lượt liên tiếp còn làm
-  vòng lặp dừng với trạng thái `json_stuck` nói trên, vì cả hai cùng nghĩa là model chưa phát nổi
-  một hành động chạy được chứ không phải đang khai thác.
 - **Planner và bộ nhớ.** Cứ vài bước một lần, chính model đó được gọi thêm một lượt riêng với
   một prompt khác, chứ không phải một model thứ hai, để viết lại kế hoạch cho gọn thành ba phần:
   điều đã xác nhận, các ngõ cụt, và việc làm kế tiếp. Bản tóm tắt này được nhét vào ngữ cảnh các
   lượt sau, giúp agent giữ mạch khi cửa sổ ngữ cảnh chỉ còn giữ 8 quan sát gần nhất.
+
+### 2.2 Các tính năng giữ khai thác ổn định
+Khi chạy benchmark thật, nhóm thấy một số lượt trượt không phải vì agent bí ý tưởng mà vì vòng
+lặp xử lý vụng một phản hồi hỏng của model, hoặc vì một trục trặc từ môi trường ngoài. Mỗi tính
+năng dưới đây vá đúng một kiểu trượt đã quan sát được. Ba mục đầu lo lỗi do chính model sinh ra,
+mục cuối lo lỗi ngoại cảnh.
+
+- **Lượt phí không tính bước (cơ chế nền).** Một "bước" chỉ được tính khi agent phát được một
+  hành động chạy được và harness thi hành nó. Những vòng lặp không sinh ra hành động thật đều bị
+  loại khỏi số bước, và harness gắn cho chúng nhãn `after_step` (nhãn đánh dấu một lượt xảy ra
+  "sau bước N" nhưng không phải một thao tác thật, để lọc riêng khi phân tích). Nhờ loại các lượt
+  phí, chỉ số `num_steps` phản ánh đúng số thao tác thật agent đã làm. Có bốn ca bị loại:
+  - **JSON hỏng:** model trả về văn xuôi không chứa một object JSON hành động hợp lệ.
+  - **Thiếu phần `code`:** model phát một hành động chạy lệnh (`bash` hoặc `python`) nhưng để trống
+    `code`. Đây là ca nhóm phát hiện và vá gần đây. Ở bài 083, model viết nguyên câu lệnh sqlmap
+    vào phần `thought` mà quên đưa xuống `args.code`, nên harness cũ chạy một lệnh rỗng, nhận lại
+    `(no output)`, rồi model lặp lại đúng hành động rỗng đó tới khi chạm van bế tắc và trượt. Bản
+    vá cho harness nhận ra `code` rỗng thì không chạy lệnh rỗng nữa, mà nhắc model đặt lệnh vào
+    `code` rồi bỏ qua lượt đó. Sau khi vá, bài 083 từ trượt chuyển sang giải ổn định cả ba lượt
+    chạy lại.
+  - **Công cụ đã tắt:** model gọi một công cụ không có trong cấu hình đang chạy, ví dụ `bash` khi
+    chạy cấu hình `http_only` vốn chỉ cho phép `http`.
+  - **Gateway từ chối:** lời gọi model bị cổng API chặn, thường do hết số dư hoặc nghẽn tạm thời
+    (xử lý chi tiết ở mục lỗi ngoại cảnh bên dưới).
+
+- **Trích hành động bền với văn xuôi.** Parser không quét tham lam một cặp ngoặc như bản đầu mà
+  duyệt mọi khối ngoặc cân bằng trong reply rồi chọn khối JSON hợp lệ cuối cùng có khóa `tool`.
+  Nhờ vậy khi model chôn hành động giữa đoạn lý giải hay trong khối markdown, harness vẫn lấy đúng
+  action thay vì vứt bỏ cả lượt. Kèm theo prompt được nhắc trả về đúng một object JSON, không kèm
+  giải thích bên ngoài.
+
+- **Hai van dừng sớm.** Van thứ nhất là luật bế tắc hành động: nếu model phát cùng một hành động y
+  hệt bốn lần, vòng lặp dừng sớm với trạng thái `stuck`, để không đốt thời gian vào một vòng lặp vô
+  ích trên bài agent không gỡ được. Van thứ hai là chốt định dạng: nếu model trả tám lượt liên tiếp
+  mà không phát nổi một hành động chạy được, vòng lặp dừng với trạng thái `json_stuck`. Rơi vào đây
+  là hai ca JSON hỏng và thiếu `code` ở trên, vì cả hai cùng nghĩa là model chưa phát nổi một hành
+  động chạy được chứ không phải đang khai thác. Cần nêu rõ một giới hạn: luật `stuck` chỉ bắt khi
+  hành động trùng khít cả tên công cụ lẫn tham số; một vòng lặp vô ích nhưng đổi tham số lắt nhắt
+  mỗi lần, ví dụ thử liên tiếp các payload khác nhau đều vô vọng, sẽ lọt qua `stuck` và chỉ bị chặn
+  bởi hai trần thời gian và token. Hai van này độc lập với lớp lỗ hổng, áp cho mọi bài.
+
+- **Chống lỗi ngoại cảnh.** Ba lớp giữ cho một trục trặc từ môi trường không làm hỏng cả lượt. Thứ
+  nhất, mỗi lệnh trong sandbox có trần thực thi riêng, bash và python 90 giây còn http 20 giây, nên
+  một công cụ chạy lâu hay treo không nuốt trọn quỹ giờ. Thứ hai, khi lời gọi model bị cổng API từ
+  chối, harness không để cả lượt chết mà ghi nhận lỗi, bỏ qua lượt đó như một lượt phí rồi gọi lại ở
+  vòng sau, nên một lần nghẽn tạm thời không đánh trượt bài. Thứ ba, kho cookie bền giữ phiên đăng
+  nhập qua cả phản hồi chuyển hướng 302 (mô tả ở mục 3), nên các bài cần đăng nhập không bị đứt phiên
+  giữa chừng.
 
 ## 3. Công cụ (chạy trong sandbox)
 Agent hành động qua bốn công cụ, tất cả chạy bên trong sandbox:
