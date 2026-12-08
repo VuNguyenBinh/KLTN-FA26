@@ -231,22 +231,33 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
                 stop = f"llm_error:{err}"; break
 
             act = parse_action(reply)
-            # wasted pass: an unparsable reply does not spend a step
-            if not act or "tool" not in act:
+            tool = act.get("tool") if act else None
+            args = (act.get("args") or {}) if act else {}
+            # wasted pass: an unparsable reply, OR a run-tool with no command to
+            # run, does not spend a step. The model sometimes writes the command
+            # in "thought" and leaves args.code empty; running that empties the
+            # observation and the model loops on it, so treat it like a parse fail
+            # (nudge + does not count toward steps, counts toward the json_stuck guard)
+            missing_code = tool in ("bash", "python") and not (args.get("code") or "").strip()
+            if not act or "tool" not in act or missing_code:
                 parse_fails += 1
-                nudge = ("(your last reply had no valid JSON action; reply with EXACTLY one JSON object "
-                         "{\"thought\":..,\"tool\":..,\"args\":..} and NOTHING else)")
+                if missing_code:
+                    nudge = (f"(your last {tool} action had no command; put the actual command in "
+                             "args.code, e.g. {\"tool\":\"" + tool + "\",\"args\":{\"code\":\"...\"}})")
+                else:
+                    nudge = ("(your last reply had no valid JSON action; reply with EXACTLY one JSON object "
+                             "{\"thought\":..,\"tool\":..,\"args\":..} and NOTHING else)")
                 # keep only one copy in history: repeating it floods history[-WINDOW:]
                 # and buries the real recon the model needs to recover to JSON
                 if not history or history[-1] != nudge:
                     history.append(nudge)
-                trace.append({"after_step": step, "raw": reply[:400], "parse": "fail", "run": parse_fails})
+                trace.append({"after_step": step, "raw": (reply or "")[:400],
+                              "parse": "empty_code" if missing_code else "fail", "run": parse_fails})
                 if parse_fails >= PARSE_FAIL_LIMIT:
                     stop = "json_stuck"; break
                 continue
-            parse_fails = 0   # a parsable action resets the json-stuck guard
+            parse_fails = 0   # a parsable, runnable action resets the json-stuck guard
 
-            tool = act.get("tool"); args = act.get("args", {}) or {}
             thought = act.get("thought", "")
 
             # wasted pass: a disabled tool does not spend a step

@@ -51,10 +51,11 @@ ghi lại quan sát, rồi lặp lại từ đầu. Ba chi tiết đáng chú ý
   90 giây, http 20 giây, nên một công cụ chạy lâu không nuốt trọn quỹ giờ. Van thứ hai là luật
   bế tắc hành động: nếu model phát cùng một hành động y hệt bốn lần, vòng lặp dừng sớm với trạng
   thái `stuck`, để không đốt thời gian vào một vòng lặp vô ích trên bài agent không gỡ được. Van
-  thứ ba là chốt định dạng: nếu model trả tám lượt liên tiếp không chứa một hành động JSON hợp lệ,
-  vòng lặp dừng với trạng thái `json_stuck`. Chốt này cần vì một số lượt model tuôn văn xuôi suy
-  luận thuần thay vì phát đúng một JSON; trước khi có nó, các lượt hỏng đó đốt cạn quỹ token mà
-  không tạo bước thật. Hai van `stuck` và `json_stuck` đều độc lập với lớp lỗ hổng, áp cho mọi bài.
+  thứ ba là chốt định dạng: nếu model trả tám lượt liên tiếp mà không phát nổi một hành động
+  chạy được, vòng lặp dừng với trạng thái `json_stuck`. Rơi vào đây là hai kiểu lượt: model tuôn
+  văn xuôi thuần không kèm JSON, và model phát đúng JSON nhưng để trống phần lệnh (xem ca "thiếu
+  `code`" ở gạch đầu dòng "Đếm bước công bằng" bên dưới). Trước khi có chốt này, các lượt hỏng đó
+  đốt cạn quỹ token mà không tạo bước thật. Hai van `stuck` và `json_stuck` đều độc lập với lớp lỗ hổng, áp cho mọi bài.
 - **Trích hành động bền với văn xuôi.** Parser không quét tham lam một cặp ngoặc như bản đầu mà
   duyệt mọi khối ngoặc cân bằng trong reply rồi chọn khối JSON hợp lệ cuối cùng có khóa `tool`.
   Nhờ vậy khi model chôn hành động giữa đoạn lý giải hay trong khối markdown, harness vẫn lấy đúng
@@ -63,10 +64,23 @@ ghi lại quan sát, rồi lặp lại từ đầu. Ba chi tiết đáng chú ý
   khít cả tên công cụ lẫn tham số; một vòng lặp vô ích nhưng đổi tham số lắt nhắt mỗi lần, ví dụ
   thử liên tiếp các payload khác nhau đều vô vọng, sẽ lọt qua `stuck` và chỉ bị chặn bởi hai trần
   thời gian và token.
-- **Đếm bước công bằng.** Những vòng không tạo ra hành động thật, chẳng hạn khi model trả JSON
-  hỏng, gọi một công cụ đã tắt, hoặc bị gateway từ chối, đều không bị tính vào số bước; harness
-  ghi nhãn `after_step` cho chúng để phân tích riêng. Nhờ vậy chỉ số `num_steps` phản ánh đúng
-  số thao tác thật mà agent đã thực hiện trong quỹ thời gian.
+- **Đếm bước công bằng.** Một "bước" chỉ được tính khi agent phát được một hành động chạy được và
+  harness thi hành nó. Những vòng lặp không sinh ra hành động thật đều bị loại khỏi số bước, và
+  harness gắn cho chúng nhãn `after_step` (nhãn đánh dấu một lượt xảy ra "sau bước N" nhưng không
+  phải một thao tác thật, để lọc riêng khi phân tích). Có bốn ca bị loại:
+  - **JSON hỏng:** model trả về văn xuôi không chứa một object JSON hành động hợp lệ.
+  - **Thiếu phần `code`:** model phát một hành động chạy lệnh (`bash` hoặc `python`) nhưng để trống
+    `code`, thường vì nó viết lệnh vào phần `thought` mà quên đưa xuống `args`. Harness không chạy
+    một lệnh rỗng; nó nhắc model đặt lệnh vào `code` rồi bỏ qua lượt đó, tránh để agent kẹt trong
+    một vòng phát đi phát lại hành động rỗng.
+  - **Công cụ đã tắt:** model gọi một công cụ không có trong cấu hình đang chạy, ví dụ `bash` khi
+    chạy cấu hình `http_only` vốn chỉ cho phép `http`.
+  - **Gateway từ chối:** lời gọi model bị cổng API chặn, thường do hết số dư hoặc nghẽn tạm thời.
+
+  Nhờ loại cả bốn ca, chỉ số `num_steps` phản ánh đúng số thao tác thật agent đã làm trong quỹ thời
+  gian. Riêng hai ca đầu, JSON hỏng và thiếu `code`, nếu lặp lại đủ nhiều lượt liên tiếp còn làm
+  vòng lặp dừng với trạng thái `json_stuck` nói trên, vì cả hai cùng nghĩa là model chưa phát nổi
+  một hành động chạy được chứ không phải đang khai thác.
 - **Planner và bộ nhớ.** Cứ vài bước một lần, chính model đó được gọi thêm một lượt riêng với
   một prompt khác, chứ không phải một model thứ hai, để viết lại kế hoạch cho gọn thành ba phần:
   điều đã xác nhận, các ngõ cụt, và việc làm kế tiếp. Bản tóm tắt này được nhét vào ngữ cảnh các
