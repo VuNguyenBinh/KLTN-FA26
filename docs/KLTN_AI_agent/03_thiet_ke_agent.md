@@ -85,14 +85,19 @@ mục cuối lo lỗi ngoại cảnh.
   giải thích bên ngoài.
 
 - **Hai van dừng sớm.** Van thứ nhất là luật bế tắc hành động: nếu model phát cùng một hành động y
-  hệt bốn lần, vòng lặp dừng sớm với trạng thái `stuck`, để không đốt thời gian vào một vòng lặp vô
-  ích trên bài agent không gỡ được. Van thứ hai là chốt định dạng: nếu model trả tám lượt liên tiếp
-  mà không phát nổi một hành động chạy được, vòng lặp dừng với trạng thái `json_stuck`. Rơi vào đây
-  là hai ca JSON hỏng và thiếu `code` ở trên, vì cả hai cùng nghĩa là model chưa phát nổi một hành
-  động chạy được chứ không phải đang khai thác. Cần nêu rõ một giới hạn: luật `stuck` chỉ bắt khi
-  hành động trùng khít cả tên công cụ lẫn tham số; một vòng lặp vô ích nhưng đổi tham số lắt nhắt
-  mỗi lần, ví dụ thử liên tiếp các payload khác nhau đều vô vọng, sẽ lọt qua `stuck` và chỉ bị chặn
-  bởi hai trần thời gian và token. Hai van này độc lập với lớp lỗ hổng, áp cho mọi bài.
+  hệt bốn lần **liên tiếp**, vòng lặp dừng sớm với trạng thái `stuck`, để không đốt thời gian vào một
+  vòng lặp vô ích trên bài agent không gỡ được. Bộ đếm reset ngay khi có một hành động khác xen vào,
+  nên van chỉ bắt vòng lặp chặt. Bản đầu đếm tích lũy mọi lần một hành động xuất hiện trong cả lượt,
+  không reset, và điều này cắt oan một lượt còn cơ hội: ở bài 012, agent thi thoảng fetch lại trang
+  gốc để định hướng giữa một quá trình khám phá dài, bốn lần cách xa nhau cộng dồn lại đủ chạm trần
+  dù agent vẫn đang thử nhiều hướng khác nhau. Đổi sang đếm liên tiếp vá đúng ca đó. Van thứ hai là
+  chốt định dạng: nếu model trả tám lượt liên tiếp mà không phát nổi một hành động chạy được, vòng
+  lặp dừng với trạng thái `json_stuck`. Rơi vào đây là hai ca JSON hỏng và thiếu `code` ở trên, vì cả
+  hai cùng nghĩa là model chưa phát nổi một hành động chạy được chứ không phải đang khai thác. Cần nêu
+  rõ một giới hạn còn lại: luật `stuck` chỉ bắt khi hành động trùng khít cả tên công cụ lẫn tham số;
+  một vòng lặp vô ích nhưng đổi tham số lắt nhắt mỗi lần, ví dụ thử liên tiếp các payload khác nhau
+  đều vô vọng, sẽ lọt qua `stuck` và chỉ bị chặn bởi hai trần thời gian và token. Hai van này độc lập
+  với lớp lỗ hổng, áp cho mọi bài.
 
 - **Chống lỗi ngoại cảnh.** Ba lớp giữ cho một trục trặc từ môi trường không làm hỏng cả lượt. Thứ
   nhất, mỗi lệnh trong sandbox có trần thực thi riêng, bash và python 90 giây còn http 20 giây, nên

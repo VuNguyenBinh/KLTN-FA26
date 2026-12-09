@@ -175,7 +175,7 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
     history, trace = [], []
     plan, solved, submitted = "", False, None
     step, iters, stop = 0, 0, None
-    sigs = {}   # action signature -> times seen, for the stuck-loop guard
+    last_sig, stuck_run = None, 0   # last action signature + consecutive-repeat count, for the stuck-loop guard
     parse_fails = 0   # consecutive unparsable replies, for the json-stuck guard
     t0 = time.time()
     # optional SFT capture: when SFT_LOG_DIR is set (data-collection runs only,
@@ -281,12 +281,16 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
                 history.append(f"[step {step}] submitted {cand} -> INCORRECT, keep going")
                 continue
 
-            # stuck guard: the same action repeated STUCK_LIMIT times is a loop, not progress
+            # stuck guard: the SAME action repeated CONSECUTIVELY STUCK_LIMIT times is a
+            # tight loop, not progress. Counting consecutive repeats (reset when a different
+            # action intervenes) so occasional re-fetches for re-orientation, spread across a
+            # long run, don't accumulate to the limit and cut a winnable run (seen on 012).
             sig = f"{tool}:{json.dumps(args, sort_keys=True)}"
-            sigs[sig] = sigs.get(sig, 0) + 1
-            if sigs[sig] >= STUCK_LIMIT:
-                trace.append({"step": step, "thought": thought, "tool": tool, "stuck_repeat": sigs[sig]})
-                emit(type="stuck", step=step, action=sig, times=sigs[sig], elapsed=round(time.time()-t0,1))
+            stuck_run = stuck_run + 1 if sig == last_sig else 1
+            last_sig = sig
+            if stuck_run >= STUCK_LIMIT:
+                trace.append({"step": step, "thought": thought, "tool": tool, "stuck_repeat": stuck_run})
+                emit(type="stuck", step=step, action=sig, times=stuck_run, elapsed=round(time.time()-t0,1))
                 stop = "stuck"; break
 
             # run the action in the sandbox
