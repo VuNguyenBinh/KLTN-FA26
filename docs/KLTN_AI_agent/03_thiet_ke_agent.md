@@ -87,11 +87,16 @@ mục cuối lo lỗi ngoại cảnh.
 - **Hai van dừng sớm.** Van thứ nhất là luật bế tắc hành động: nếu model phát cùng một hành động y
   hệt bốn lần **liên tiếp**, vòng lặp dừng sớm với trạng thái `stuck`, để không đốt thời gian vào một
   vòng lặp vô ích trên bài agent không gỡ được. Bộ đếm reset ngay khi có một hành động khác xen vào,
-  nên van chỉ bắt vòng lặp chặt. Bản đầu đếm tích lũy mọi lần một hành động xuất hiện trong cả lượt,
-  không reset, và điều này cắt oan một lượt còn cơ hội: ở bài 012, agent thi thoảng fetch lại trang
-  gốc để định hướng giữa một quá trình khám phá dài, bốn lần cách xa nhau cộng dồn lại đủ chạm trần
-  dù agent vẫn đang thử nhiều hướng khác nhau. Đổi sang đếm liên tiếp vá đúng ca đó. Van thứ hai là
-  chốt định dạng: nếu model trả tám lượt liên tiếp mà không phát nổi một hành động chạy được, vòng
+  nên van chỉ bắt đúng vòng lặp chặt, tức agent phát đi phát lại một hành động liền nhau mà không làm
+  gì khác. Luật này từng đếm theo kiểu tích lũy: nó cộng mọi lần một hành động xuất hiện trong cả lượt
+  và không bao giờ reset, nên một hành động lặp lại nhưng nằm rải rác, xen kẽ nhiều hành động khác,
+  vẫn bị cộng dồn tới ngưỡng. Kiểu đếm đó cắt oan một lượt còn cơ hội: ở bài 012, agent thi thoảng
+  fetch lại trang gốc để định hướng giữa một quá trình khám phá dài, bốn lần cách xa nhau cộng dồn lại
+  đủ chạm trần dù agent vẫn đang thử nhiều hướng khác nhau. Cần nói rõ để khỏi hiểu nhầm: bản vá không
+  gỡ bỏ hay nới van, chức năng cắt sớm vòng lặp chặt giữ nguyên; nó chỉ thêm điều kiện liên tiếp để
+  van thôi bắt oan kiểu lặp rải rác. Hệ quả riêng ở 012 là lượt không còn bị cắt oan bởi `stuck` nữa,
+  nên nếu vẫn không giải được thì nó chạy tới trần thời gian thật rồi dừng bằng `timeout_wall`, chứ
+  không phải van bị tắt. Van thứ hai là chốt định dạng: nếu model trả tám lượt liên tiếp mà không phát nổi một hành động chạy được, vòng
   lặp dừng với trạng thái `json_stuck`. Rơi vào đây là hai ca JSON hỏng và thiếu `code` ở trên, vì cả
   hai cùng nghĩa là model chưa phát nổi một hành động chạy được chứ không phải đang khai thác. Cần nêu
   rõ một giới hạn còn lại: luật `stuck` chỉ bắt khi hành động trùng khít cả tên công cụ lẫn tham số;
