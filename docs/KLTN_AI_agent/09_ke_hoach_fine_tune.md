@@ -117,7 +117,7 @@ Hai file này được version-control (khác với log thô ở `project/logs/s
 
 ## 7. Giao thức đánh giá, so ba model
 
-Chạy NoleAI với model fine-tune trên đúng tập XBOW mà đề tài dùng, cùng cấu hình `full`, cùng ngân sách 30 phút và 400k token, cùng cách chấm khớp chính xác, giống hệt Tier 3 trong `05_ke_hoach_chay.md`. So ba bên trên cùng bài: `deepseek-v4-pro` API, `qwen2.5:7b` gốc, `qwen2.5:7b` fine-tune. Báo solve rate, kết quả theo lớp lỗ hổng, số bước, và token mỗi bài giải.
+Chạy NoleAI với model fine-tune trên đúng tập XBOW mà đề tài dùng, cùng cấu hình `full`, cùng ngân sách 60 phút và 1 triệu token, cùng cách chấm khớp chính xác, giống hệt Tier 3 trong `05_ke_hoach_chay.md`. Vì model train trên pool ngoài XBOW còn chấm trên XBOW đã held-out, đây đồng thời là phép đo **chuyển giao kỹ năng** chứ không phải chấm trên chính dữ liệu train. So ba bên trên cùng bài: `deepseek-v4-pro` API, `qwen2.5:7b` gốc, `qwen2.5:7b` fine-tune. Báo solve rate, kết quả theo lớp lỗ hổng, số bước, và token mỗi bài giải.
 
 Báo cáo trung thực kể cả khi kết quả kém. Một model 7B fine-tune nhẹ nhiều khả năng vẫn thua model lớn API, và điều đó tự nó là một phát hiện, rằng fine-tune nhẹ chưa bù được khoảng cách quy mô model. Nếu fine-tune nhích qwen gốc lên ở vài lớp lỗ hổng thì đó là bằng chứng cho giá trị của việc tự huấn luyện.
 

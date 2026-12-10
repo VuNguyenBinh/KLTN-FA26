@@ -40,8 +40,12 @@ vế** cạnh nhau trên **cùng một tập bài**, chấm bằng **kết quả
    chạy theo kịch bản thủ công của người, không có LLM dẫn dắt. Đây là vế "SQLMap với manual
    script" thầy nêu.
 2. **NoleAI tự chạy (AI một mình)** — agent tự lập kế hoạch, tự chạy lệnh, tự lấy flag.
-3. **Người cộng AI** — người kiểm thử dùng model hỗ trợ trong vòng lặp; đặt cạnh vế 2 để
-   thấy thêm người thì hỗ trợ được gì, vướng gì.
+3. **Người cộng AI** — người kiểm thử dùng model hỗ trợ trong vòng lặp. Đặt cạnh vế 2 để
+   thấy thêm người thì hỗ trợ được gì, vướng gì; và đặt cạnh vế 5 và vế 1 để đo thẳng
+   **AI nâng năng lực người lên bao nhiêu**. Chênh lệch người-có-AI trừ người-thủ-công
+   (và trừ công cụ truyền thống) chính là phần cải thiện nhờ AI, định vị AI như công cụ
+   tăng lực cho người chứ không phải đối thủ. Đây là một trong những phép đọc giá trị nhất
+   của Tier 1, vì nó trả lời trực tiếp câu đề tài đặt ra.
 4. **Model mạnh so model nhỏ** — cùng agent, đổi model API mạnh và model nhỏ tại máy.
 5. **Người thủ công** — một **mốc tham chiếu có biên**, không phải vế đại diện cho kết quả
    tốt nhất của cả giới pentester.

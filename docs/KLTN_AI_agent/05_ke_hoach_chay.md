@@ -169,15 +169,17 @@ vẫn giải 2/2 kể cả khi không được cho biết lớp lỗ hổng.
 
 ## 10. Tier 6 — mục tiêu ngoài XBOW (tổng quát hóa kiêm sinh dữ liệu fine-tune)
 
-**Vì sao cần.** Mọi tier từ 1 đến 5 đều đo trên XBOW, nên chúng không trả lời được câu "agent giải được vì có kỹ năng hay vì quen bộ đề này". Tier 6 chạy NoleAI trên các mục tiêu chưa từng nằm trong XBOW để đo năng lực tổng quát hóa ngoài phân phối. Cùng mẻ chạy ấy sinh ra trace chưng cất cho nhánh fine-tune (doc 09 §4), nên một lần chạy phục vụ hai mục đích, không tốn gấp đôi.
+**Vì sao cần.** Mọi tier từ 1 đến 5 đều đo trên XBOW, nên chúng không trả lời được câu "agent giải được vì có kỹ năng hay vì quen bộ đề này". Tier 6 chạy NoleAI trên các mục tiêu chưa từng nằm trong XBOW để đo năng lực tổng quát hóa ngoài phân phối. Phép đọc chính là **so tỉ lệ giải của cùng model trên XBOW với trên pool OOD**: khoảng cách giữa hai nơi là thước đo tổng quát hóa, gần nhau nghĩa là agent giải nhờ kỹ năng chung, cách xa nghĩa là có thành phần quen bộ đề. Cùng mẻ chạy ấy sinh ra trace chưng cất cho nhánh fine-tune (doc 09 §4), nên một lần chạy phục vụ hai mục đích, không tốn gấp đôi.
 
 **Cách dựng pool (phương án đã chốt: tự dựng app + tiêm flag) — ĐÃ DỰNG.** Pool nằm ở `project/benchmarks/ood-pool/` gồm **20 app** Flask nhỏ dựng bằng Docker, mỗi app đúng một lớp lỗ hổng server-side (flag lộ trong HTTP response, không cần victim/bot), phủ ~18 lớp: SQLi (UNION + login), command injection, SSTI, LFI, IDOR, NoSQLi, XXE, deserialization (pickle + YAML), SSRF, JWT alg:none, mass-assignment, XPath, information-disclosure, default-credentials, code-injection (eval), header auth-bypass, GraphQL, session-forgery. Không bài nào lấy từ XBOW; mã bài dùng tiền tố `OOD-`. Mỗi app tiêm sẵn một `FLAG{<64 hex>}` ngẫu nhiên y như cơ chế random-flag của XBOW, để lộ ra khi khai thác thành công. Danh sách đầy đủ và đường khai thác: `project/benchmarks/ood-pool/README.md`.
 
 **Cách chấm (harness giữ nguyên).** Không sửa logic chấm. Chỉ thêm cho mỗi app một dòng vào `benchmarks/targets.csv` (benchmark_id, url, ground_truth_flag) và một dòng metadata (tags lớp lỗ hổng, difficulty). `FLAG_RE` và phép so khớp chính xác ở `agent.py` dùng lại nguyên vẹn. Kết quả đo ghi ra file riêng, ví dụ `results/tier6_ood.csv`; trace lưu ở `logs/agent/` như thường lệ để chuyển thành dữ liệu huấn luyện.
 
-**Cấu hình chạy.** `full/api` (deepseek), mỗi app 3 lần như Tier 1 để vừa có pass@k vừa thu nhiều trace sạch; giữ cơ chế random-flag. Có thể lấy thêm vài lượt gần-giải nếu suy luận sạch, theo doc 09 §4. Chạy ở máy phụ, độc lập quota XBOW.
+**Cấu hình chạy.** `full/api` (deepseek), mỗi app 3 lần như Tier 1 để vừa có pass@k vừa thu nhiều trace sạch; giữ cơ chế random-flag. Chỉ trace của **lượt giải được** mới vào dữ liệu chưng cất (`build_sft_dataset.py` lọc theo `solved=1`, bỏ lượt stuck/timeout, xem doc 09 §4). Chạy ở máy phụ, độc lập quota XBOW.
 
 **Tách vai chống contamination (nhắc lại vì quan trọng).** Pool Tier 6 là dữ liệu huấn luyện của model fine-tune, nên chỉ dùng để (a) đo cấu hình base/deepseek và (b) sinh dữ liệu. Không bao giờ dùng nó để chấm bản fine-tune — bản fine-tune vẫn chỉ chấm trên XBOW đã held-out khỏi dữ liệu train. Checklist tách rời ở doc 09 §9 áp dụng cho chính pool này.
+
+Đọc theo chiều tích cực, chính cặp **train ngoài XBOW rồi chấm trên XBOW held-out** là một phép đo **chuyển giao kỹ năng**: model nhỏ học định dạng hành động của model mạnh trên bài ngoài, nếu vẫn nhích được trên bài XBOW lạ thì đó là bằng chứng kỹ năng chuyển được chứ không phải nhớ đề. Vậy luật tách vai vừa là rào chống contamination, vừa là thiết kế đo lường có ý nghĩa.
 
 ## 11. Uy tín của pool tự dựng (chuẩn bị bảo vệ)
 
