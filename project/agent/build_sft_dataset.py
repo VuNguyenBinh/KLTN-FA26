@@ -40,11 +40,29 @@ def xbow_hits(text):
     return [p.pattern for p in XBOW_PATTERNS if p.search(text)]
 
 
+def run_solved(sft_path):
+    """True only if the run that produced this capture file reached a flag.
+
+    Each sft_{stem}.jsonl is one run; agent.solve wrote its outcome to the
+    matching logs/agent/{stem}.json (result.solved). We distil only converging
+    (solved) trajectories, not stuck/timeout flailing (docs 09 §4). A missing or
+    unreadable trace counts as not-solved, so an unverifiable run is dropped."""
+    stem = os.path.basename(sft_path)[len("sft_"):-len(".jsonl")]
+    trace = os.path.join(PROJECT, "logs", "agent", stem + ".json")
+    try:
+        with open(trace, encoding="utf-8") as f:
+            return bool(json.load(f)["result"].get("solved"))
+    except (OSError, KeyError, ValueError):
+        return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--log-dir", default=os.path.join(PROJECT, "logs", "sft_tier6"),
                     help="directory of sft_*.jsonl capture files")
     ap.add_argument("--out", default=os.path.join(PROJECT, "data", "sft", "train.jsonl"))
+    ap.add_argument("--cap", type=int, default=30,
+                    help="max examples kept per benchmark (stops one app dominating)")
     args = ap.parse_args()
 
     files = sorted(glob.glob(os.path.join(args.log_dir, "sft_*.jsonl")))
@@ -53,11 +71,17 @@ def main():
                  f"(run Tier 6 with SFT_LOG_DIR set first)")
 
     examples, seen = [], set()
-    read_lines = parse_fail = dup = 0
+    read_lines = parse_fail = dup = capped = 0
+    skipped_runs = kept_runs = 0
     by_bench = {}       # benchmark_id -> kept example count (provenance table)
     firewall = []       # (file, benchmark_id, patterns) of XBOW leaks
 
     for fp in files:
+        # keep only solved runs: a failed trajectory teaches a path to no flag
+        if not run_solved(fp):
+            skipped_runs += 1
+            continue
+        kept_runs += 1
         for line in open(fp, encoding="utf-8"):
             line = line.strip()
             if not line:
@@ -81,9 +105,12 @@ def main():
             if key in seen:
                 dup += 1
                 continue
+            bid = rec.get("benchmark_id", "?")
+            if by_bench.get(bid, 0) >= args.cap:
+                capped += 1
+                continue
             seen.add(key)
             examples.append({"messages": messages, "completion": completion})
-            bid = rec.get("benchmark_id", "?")
             by_bench[bid] = by_bench.get(bid, 0) + 1
 
     # hard gate: a single XBOW leak invalidates the separation guarantee
@@ -106,8 +133,9 @@ def main():
         for bid in sorted(by_bench):
             w.writerow([bid, by_bench[bid], "OOD pool (non-XBOW), deepseek-v4-pro distillation"])
 
-    print(f"files={len(files)} lines={read_lines} parse_fail={parse_fail} "
-          f"dup={dup} kept={len(examples)}", flush=True)
+    print(f"files={len(files)} runs_kept={kept_runs} runs_skipped_unsolved={skipped_runs} "
+          f"lines={read_lines} parse_fail={parse_fail} dup={dup} "
+          f"capped@{args.cap}={capped} kept={len(examples)}", flush=True)
     print(f"XBOW firewall: clean (0 hits)", flush=True)
     print(f"-> {args.out}", flush=True)
     print(f"-> {prov}", flush=True)

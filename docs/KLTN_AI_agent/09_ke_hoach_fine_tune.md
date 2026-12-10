@@ -38,11 +38,11 @@ Nguyên tắc thay thế: **dạy kỹ năng pentest tổng quát từ nguồn t
 
 Model nền là `qwen2.5:7b`, đúng model local đề tài đang dùng, để so sánh gốc với fine-tune là công bằng. Fine-tune bằng QLoRA, tức lượng tử nền về 4-bit rồi gắn thêm một bộ tham số phụ nhẹ gọi là adapter LoRA, vì cách này rẻ bộ nhớ và đủ cho mục tiêu.
 
-Huấn luyện chạy trên máy đồng đội có GPU RTX 3060, không chạy ở máy chính. Máy chính (RTX A1000, 4GB VRAM) quá nhỏ cho một model 7B, còn 3060 thì đủ.
-- **Nếu là 3060 bản desktop 12GB VRAM:** QLoRA một model 7B chạy thoải mái, không cần cloud. Đây là trường hợp mong muốn.
-- **Nếu là 3060 Laptop 6GB VRAM:** QLoRA 7B vẫn chạy được nhưng sát nút, phải giảm độ dài chuỗi và batch, bật gradient checkpointing; nếu hay hết bộ nhớ thì lùi về model 3B hoặc dùng cloud free (Colab hoặc Kaggle GPU T4 16GB).
+Kiểm máy ở mục 0 cho kết quả là không máy nào tại chỗ đủ sức train 7B. Máy chính là RTX A1000 4GB, máy đồng đội là RTX 3050 Ti Laptop 4GB; cả hai đều dưới sàn QLoRA 7B (cần khoảng 6GB), nên rơi đúng vào nhánh dự phòng ở dưới. Vì thế huấn luyện chạy trên **Kaggle (GPU T4 16GB, miễn phí)**, còn suy luận và đánh giá vẫn chạy local qua Ollama như mục 6. Một T4 16GB thừa sức QLoRA 7B nên không cần sharding; chỉ khi muốn train model lớn hơn mới dùng tới hai GPU của Kaggle.
 
-Hãy xác nhận bản 3060 trước khi chọn cấu hình ở mục 5. Thư viện khuyến nghị là `unsloth` (nhanh, tiết kiệm VRAM), hoặc bộ `transformers` cộng `peft` cộng `bitsandbytes` cộng `trl`.
+Luật tách rời XBOW ở mục 2 và mục 9 giữ nguyên khi train trên cloud: script train có một assert chặn, hễ thấy chuỗi `XBEN`/`XBOW` hoặc flag trong dữ liệu là dừng, không nạp.
+
+Thư viện khuyến nghị là `unsloth` (nhanh, tiết kiệm VRAM), hoặc bộ `transformers` cộng `peft` cộng `bitsandbytes` cộng `trl`.
 
 **Nhánh dự phòng khi không máy nào đủ sức train 7B tại chỗ (chia nhỏ hoặc offload trọng số).** Chỉ xét nhánh này sau khi đã kiểm máy ở mục 0 và thấy GPU quá nhỏ (ví dụ chỉ có A1000 4GB hoặc 3060 Laptop 6GB mà hay hết bộ nhớ). Có bốn đường, ưu tiên từ dễ tới khó:
 
@@ -53,40 +53,41 @@ Hãy xác nhận bản 3060 trước khi chọn cấu hình ở mục 5. Thư vi
 
 Dù chọn đường nào, VRAM tối thiểu và mức hỗ trợ đổi theo phiên bản repo, nên đọc tài liệu bản mới của chính repo đó trước khi theo, đừng dựa vào con số cũ.
 
-Có một PC thứ hai thì dùng nó chạy song song phần sinh dữ liệu ở mục 4, tức chạy NoleAI để thu trace trên các bài ngoài XBOW, trong lúc máy 3060 lo huấn luyện. Hai việc này độc lập nên làm cùng lúc rút ngắn thời gian.
+Có một PC thứ hai thì dùng nó chạy song song phần sinh dữ liệu ở mục 4, tức chạy NoleAI để thu trace trên các bài ngoài XBOW, trong lúc Kaggle lo huấn luyện. Hai việc này độc lập nên làm cùng lúc rút ngắn thời gian.
 
-Suy luận cuối cùng chạy ở máy chính qua Ollama, vì các bài XBOW và harness nằm ở đó. GPU 4GB kéo được model 7B đã lượng tử khi chỉ suy luận. Cách làm: huấn luyện xong trên 3060, xuất GGUF, chép sang máy chính, nạp vào Ollama rồi chạy đánh giá. Nhờ vậy model fine-tune cắm thẳng vào vòng lặp NoleAI mà không đổi gì khác.
+Suy luận cuối cùng chạy ở máy chính qua Ollama, vì các bài XBOW và harness nằm ở đó. GPU 4GB kéo được model 7B đã lượng tử khi chỉ suy luận. Cách làm: huấn luyện xong trên Kaggle, xuất GGUF, tải về máy chính, nạp vào Ollama rồi chạy đánh giá. Nhờ vậy model fine-tune cắm thẳng vào vòng lặp NoleAI mà không đổi gì khác.
 
 ## 4. Dữ liệu huấn luyện: chưng cất từ model mạnh trên bài ngoài XBOW
 
-Cách làm chính là chưng cất hành vi, tức cho model mạnh giải các bài web dễ bị tấn công khác XBOW qua chính NoleAI, thu lại các trace thành công, rồi dạy model nhỏ bắt chước. Cách này vừa đúng định dạng agent, tức chuỗi suy luận rồi hành động, vừa tách rời tập chấm.
+Cách làm chính là chưng cất hành vi, tức cho model mạnh giải các bài web dễ bị tấn công khác XBOW qua chính NoleAI, thu lại các trace giải được, rồi dạy model nhỏ bắt chước. Cần gọi đúng tên cái model nhỏ học được để không hứa quá: đây là **clone hành động và định dạng**, không phải chưng cất chuỗi suy luận. Lý do nằm ở dữ liệu: mỗi ví dụ chỉ chứa hành động JSON `{thought, tool, args}` mà model mạnh phát ra, trong đó `thought` là một câu ngắn kiểu ReAct. Phần suy luận thật của `deepseek-v4-pro` (reasoning model, cả nghìn token lập luận mỗi bước) nằm ở `reasoning_content` phía server, harness không ghi lại được, nên không có trong tập huấn luyện. Vậy model nhỏ học nhịp ReAct và cách phát JSON hợp lệ theo đúng khuôn NoleAI, cộng một câu thought cuối, chứ không học được chuỗi lập luận dẫn tới hành động. Điều này trung thực và vẫn đủ để model cắm vào vòng lặp, nhưng đặt trần kỳ vọng thấp, khớp với rủi ro ở mục 11 (qwen-ft nhích về định dạng, vẫn thua deepseek).
 
 **Mẻ chạy sinh dữ liệu này chính là Tier 6 trong `05_ke_hoach_chay.md §10`** — pool app ngoài XBOW tự dựng, tiêm flag 64-hex, chạy qua đúng harness. Chạy Tier 6 một lần cho ra cả số đo tổng quát hóa lẫn trace huấn luyện, nên phần "các bước" dưới đây dùng chung kết quả Tier 6, không phải dựng pool lần thứ hai.
 
 Các bước:
 1. Gom một pool mục tiêu ngoài XBOW: DVWA, bWAPP, OWASP Juice Shop, các lab PortSwigger tự dựng được, và các challenge web CTF mã nguồn mở khác. Tuyệt đối không lấy bài XBOW.
-2. Chạy NoleAI với `deepseek-v4-pro` trên các mục tiêu đó, dùng đúng harness ở `project/agent/`, thu lại các trace JSON của lượt giải được, và cả vài lượt gần giải nếu suy luận sạch.
+2. Chạy NoleAI với `deepseek-v4-pro` trên các mục tiêu đó, dùng đúng harness ở `project/agent/`, thu lại trace JSON. Chỉ giữ lượt **giải được** để chưng cất: `build_sft_dataset.py` đối chiếu mỗi file capture với trace `logs/agent/` cùng lượt và bỏ hẳn lượt `solved=0`. Lý do là lượt trượt (stuck/timeout) dạy model đi một đường không bao giờ tới flag, lại thường rất dài nên nếu không lọc sẽ đè bẹp dataset.
 3. Chuyển mỗi trace thành ví dụ huấn luyện theo đúng định dạng vòng lặp NoleAI: đầu vào là system prompt cộng kế hoạch hiện tại cộng cửa sổ quan sát gần nhất, đầu ra là đúng một hành động JSON `{thought, tool, args}` mà model đã chọn ở bước đó. Mỗi bước trong trace thành một ví dụ dự đoán hành động kế tiếp.
 4. Bổ sung tùy chọn dữ liệu văn bản từ PortSwigger Web Security Academy và writeup CTF chung, định dạng lại thành cặp hỏi đáp về kỹ thuật khai thác, để model dày kiến thức nền. Vẫn phải ngoài XBOW.
 
-Nhờ fine-tune trên đúng định dạng hành động của NoleAI, model nhỏ học được cả cách suy luận lẫn cách phát ra JSON hợp lệ, nên nó thay thẳng vào chỗ model cũ trong vòng lặp. Quy mô gợi ý là vài nghìn ví dụ bước, tức vài trăm trace, đủ cho một lần fine-tune nhẹ. Dữ liệu sạch và đúng định dạng quan trọng hơn số lượng lớn.
+Nhờ fine-tune trên đúng định dạng hành động của NoleAI, model nhỏ học cách phát ra JSON hợp lệ theo nhịp ReAct, nên nó thay thẳng vào chỗ model cũ trong vòng lặp. Quy mô thực tế là vài trăm ví dụ bước đã lọc sạch, đủ cho một lần fine-tune nhẹ. Dữ liệu sạch và đúng định dạng quan trọng hơn số lượng lớn, nhất là khi phần lớn trace thô đến từ lượt trượt phải loại bỏ.
 
 ### 4a. Dataset đã dựng sẵn: vị trí và cách dùng
 
 Các bước ở mục 4 đã được thực hiện xong qua mẻ Tier 6, nên đồng đội không phải tự sinh lại dữ liệu. Dataset đã được tạo, kiểm, và đẩy lên kho; `git pull` về là có ngay.
 
 **Vị trí trong repo:**
-- `project/data/sft/train.jsonl` — tập huấn luyện, 803 ví dụ bước, khoảng 8 MB.
+- `project/data/sft/train.jsonl` — tập huấn luyện, 242 ví dụ bước, khoảng 1,1 MB.
 - `project/data/sft/train.provenance.csv` — bảng nguồn gốc, ghi số ví dụ theo từng bài OOD và nguồn chưng cất.
 
-Hai file này được version-control (khác với log thô ở `project/logs/sft_tier6/` nằm trong vùng git bỏ qua). Cách dựng bộ bài OOD và đường trích xuất dữ liệu mô tả đầy đủ ở [[11_external_benchmark_adapter]] mục 7 và mục 8; tóm tắt là một cổng ghi bật bằng biến `SFT_LOG_DIR` trong agent, rồi `project/agent/build_sft_dataset.py` gom log thô thành `train.jsonl`.
+Hai file này được version-control (khác với log thô ở `project/logs/sft_tier6/` nằm trong vùng git bỏ qua). Cách dựng bộ bài OOD và đường trích xuất dữ liệu mô tả đầy đủ ở [[11_external_benchmark_adapter]] mục 7 và mục 8; tóm tắt là một cổng ghi bật bằng biến `SFT_LOG_DIR` trong agent, rồi `project/agent/build_sft_dataset.py` gom log thô thành `train.jsonl`. Script lọc theo lượt giải được (đối chiếu `result.solved` ở trace `logs/agent/` cùng lượt) và cap mỗi bài tối đa 30 ví dụ (cờ `--cap`) để không app nào trùm; cap hiện không cắn vì bài góp nhiều nhất chỉ 20 ví dụ, nó là rào phòng cho các đợt thu sau.
 
 **Định dạng mỗi dòng** là một JSON hai khóa, đúng một cặp dự đoán hành động kế tiếp như bước 3 mô tả:
 - `messages`: danh sách `[system, user]`, chính ngữ cảnh model thấy khi phải chọn hành động ở bước đó.
 - `completion`: một hành động JSON `{thought, tool, args}` mà model mạnh đã chọn.
 
 **Tính chất đã kiểm** (thỏa mục 2 và bước 2 của checklist mục 9):
-- Từ 840 bước thô, bỏ 37 reply không parse ra hành động hợp lệ, khử trùng lặp còn 803 ví dụ, 0 bản trùng.
+- Từ 65 lượt thu, giữ 53 lượt giải được và bỏ 12 lượt trượt. Trong 254 bước của các lượt giữ lại, bỏ 12 reply không parse ra hành động hợp lệ, khử trùng lặp còn 242 ví dụ, 0 bản trùng. Cap 30/bài không loại bước nào ở lần dựng này.
+- Lọc solved loại hai app model mạnh không giải nổi (OOD-010-26 và OOD-020-26, đều 0/3) vốn chiếm 69% bản thô trước đây; nhờ vậy 18 bài còn lại chia đều, bài nhiều nhất 20 ví dụ, không còn lệch về hành vi loay hoay của vài app.
 - XBOW firewall trong `build_sft_dataset.py` chạy sạch, 0 hit; không mã `XBEN-` hay chuỗi `XBOW` nào lọt vào.
 - Không có giá trị flag thật (64-hex) nào trong dữ liệu, cả ở `completion` lẫn `messages`. Chuỗi `FLAG{...}` xuất hiện trong log chỉ là mô tả định dạng flag trong system prompt, không phải đáp án. Lý do cấu trúc: hook chỉ ghi ngữ cảnh của từng quyết định hành động, còn flag đến trong observation ngay trước lúc submit nên nằm ngoài phạm vi ghi.
 
