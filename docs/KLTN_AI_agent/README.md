@@ -21,6 +21,7 @@ chấm bằng kết quả giải được chứ không bằng thời gian. Đố
 | [08_doi_chieu_phan_bien.md](08_doi_chieu_phan_bien.md) | Đối chiếu từng ý phản biện của hội đồng với cách xử lý + câu trả lời mẫu; khung nhiều vế thầy gợi ý |
 | [09_ke_hoach_fine_tune.md](09_ke_hoach_fine_tune.md) | Bàn giao nhánh fine-tune model nhỏ (bonus): QLoRA qwen 7B trên cloud, dữ liệu tách-XBOW, chống contamination, đánh giá 3 model |
 | [10_so_hanh_vi_dang_trich.md](10_so_hanh_vi_dang_trich.md) | Sổ hành vi đáng trích: các ca chạy cụ thể (trace thật) chứng minh agent khám phá tại chỗ, không nhớ đáp án |
+| [12_nhanh_nguoi_cong_ai_runbook.md](12_nhanh_nguoi_cong_ai_runbook.md) | Runbook bàn giao vế người + công cụ AI (tool-agnostic): grey-box, đếm redirect, format CSV, chống rò rỉ, lưu log |
 
 ## Mã nguồn liên quan
 - `project/agent/` — NoleAI (agent, sandbox, llm, run_eval, report, analyze) + `webui/` console demo.
