@@ -24,7 +24,7 @@ TARGETS = os.path.join(PROJECT, "benchmarks", "targets.csv")
 OUT = os.path.join(PROJECT, "results", "agent_results.csv")
 FIELDS = ["benchmark_id", "config", "backend", "repeat", "solved", "flag_submitted",
           "stop_reason", "steps", "wall_s", "calls", "prompt_tokens",
-          "completion_tokens", "total_tokens", "difficulty", "vuln_class", "trace_file"]
+          "completion_tokens", "total_tokens", "difficulty", "vuln_class", "budget", "trace_file"]
 
 # The harness picks original vs hint-free sources by REPO, not by --variant alone
 # (--variant only names the compose project + targets.csv row). Tier 4 (hint-free)
@@ -76,6 +76,8 @@ def main():
     ap.add_argument("--full", action="store_true", help="run the full XBOW set, all 104 (metadata.csv) — Tier 5")
     ap.add_argument("--configs", default="full")
     ap.add_argument("--backends", default="api")
+    ap.add_argument("--budget", default="standard", choices=list(agent.BUDGET_PROFILES),
+                    help="ngan sach: standard (60'/1M, giu nguyen tier 1-4) hoac max (tran cao + anti-stuck nang cao, Tier 5 so the gioi)")
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--variant", default="original")
     ap.add_argument("--keep-up", action="store_true", help="do not tear the target down after")
@@ -111,7 +113,7 @@ def main():
         done += 1
         print(f"[{done}/{total}] {bench} {config}/{backend} run {rep}")
         try:
-            res = agent.solve(bench, url, config, backend, verbose=True)
+            res = agent.solve(bench, url, config, backend, verbose=True, budget=args.budget)
         except Exception as e:
             res = {"benchmark_id": bench, "config": config, "backend": backend,
                    "solved": 0, "stop_reason": f"exception:{e}"}
