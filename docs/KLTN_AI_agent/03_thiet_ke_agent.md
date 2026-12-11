@@ -78,11 +78,23 @@ mục cuối lo lỗi ngoại cảnh.
   - **Gateway từ chối:** lời gọi model bị cổng API chặn, thường do hết số dư hoặc nghẽn tạm thời
     (xử lý chi tiết ở mục lỗi ngoại cảnh bên dưới).
 
-- **Trích hành động bền với văn xuôi.** Parser không quét tham lam một cặp ngoặc như bản đầu mà
-  duyệt mọi khối ngoặc cân bằng trong reply rồi chọn khối JSON hợp lệ cuối cùng có khóa `tool`.
-  Nhờ vậy khi model chôn hành động giữa đoạn lý giải hay trong khối markdown, harness vẫn lấy đúng
-  action thay vì vứt bỏ cả lượt. Kèm theo prompt được nhắc trả về đúng một object JSON, không kèm
-  giải thích bên ngoài.
+- **Ép định dạng ngay từ nguồn (hai lớp trước khi phải phục hồi).** Harness không trông chờ model
+  tự nhớ cú pháp mà ép định dạng ở hai lớp. Lớp thứ nhất là JSON mode của API: mỗi lời gọi model
+  bật `response_format` kiểu `json_object`, nên cổng API buộc chuỗi trả về phải là một object JSON
+  hợp lệ về cú pháp, model không thể trả văn xuôi vỡ ngoặc. Lớp thứ hai là hợp đồng trong prompt:
+  system prompt nêu rõ schema `{thought, tool, args}`, kèm một dòng `tool_hint` liệt kê đúng những
+  công cụ được phép ở lượt đang chạy, nên model biết trường nào bắt buộc và tool nào hợp lệ. Hai
+  lớp này giải thích vì sao một model mạnh như deepseek phát đúng định dạng ngay mà không cần
+  fine-tune: định dạng được hạ tầng và prompt quy định, không dựa vào việc model đã học thuộc khuôn
+  JSON. Ngược lại, model nhỏ local hay lệch schema dù đã có hai lớp này, và đó chính là lý do nhánh
+  fine-tune (tài liệu 09) nhắm riêng model nhỏ, với mục tiêu kéo mức tuân thủ định dạng của nó lên
+  gần mức model mạnh, chứ không phải dạy thêm năng lực suy luận.
+
+- **Trích hành động bền với văn xuôi (lớp phục hồi).** Hai lớp trên ép được cú pháp JSON nhưng chưa
+  đảm bảo model đặt hành động ở đúng chỗ, nên harness còn một lớp phục hồi khi reply vẫn lệch. Parser
+  không quét tham lam một cặp ngoặc như bản đầu mà duyệt mọi khối ngoặc cân bằng trong reply rồi chọn
+  khối JSON hợp lệ cuối cùng có khóa `tool`. Nhờ vậy khi model chôn hành động giữa đoạn lý giải hay
+  trong một khối lồng nhau, harness vẫn lấy đúng action thay vì vứt bỏ cả lượt.
 
 - **Hai van dừng sớm.** Van thứ nhất là luật bế tắc hành động: nếu model phát cùng một hành động y
   hệt bốn lần **liên tiếp**, vòng lặp dừng sớm với trạng thái `stuck`, để không đốt thời gian vào một
@@ -166,7 +178,11 @@ khi giấu lớp lỗ hổng (vẫn giữ phần lớn năng lực, tức tự c
 
 ## 6. Đổi model
 Qua API chuẩn OpenAI nên cùng một vòng lặp chạy được `deepseek-v4-pro` (APIVN) và
-`qwen2.5:7b` (Ollama). Token được cộng dồn để làm chỉ số chi phí.
+`qwen2.5:7b` (Ollama). Token được cộng dồn để làm chỉ số chi phí. Vòng lặp ép định dạng đồng
+nhất cho mọi model (JSON mode cộng schema trong prompt, mô tả ở mục 2.2), nên khác biệt giữa
+hai model nằm ở năng lực giải chứ không ở việc một model được ưu ái về định dạng. Trên thực tế
+model mạnh bám schema ngay, còn model nhỏ hay lệch dù chung cơ chế, nên nhánh fine-tune chỉ nhắm
+model nhỏ.
 
 ## 7. Chấm điểm và dữ liệu
 - Flag được chấm khớp chính xác với flag thật sự được build, tức flag mà harness đọc từ
@@ -269,6 +285,8 @@ Nói gọn bằng một ẩn dụ: harness là trọng tài dựng sân, giấu 
 - Sandbox chạy hành động đó lên target thật trong container; kết quả thô được nạp lại làm đầu vào cho bước sau.
 - Cứ vài bước, bộ lập kế hoạch đọc lại lịch sử rồi viết một kế hoạch gọn để model giữ mạch.
 - Vòng lặp dừng ở một trong ba mốc: bắt được flag thì dừng với kết quả giải được; cạn quỹ thời gian hoặc token thì dừng với kết quả trượt; lặp mãi một hành động thì dừng vì bế tắc.
+
+**Làm sao harness luôn chạy được lệnh model phát ra** (câu hội đồng dễ hỏi). Harness không trông chờ model tự nhớ cú pháp mà ép định dạng ở hai lớp. Thứ nhất, mỗi lời gọi model bật chế độ JSON của API, nên chuỗi trả về buộc phải là một object JSON hợp lệ, model không thể trả văn xuôi vỡ cú pháp. Thứ hai, prompt nêu rõ khuôn hành động gồm ba trường suy nghĩ, tên công cụ và tham số, kèm danh sách công cụ được phép ở lượt đó. Nhờ hai lớp này, một model mạnh như deepseek phát đúng khuôn ngay mà không cần huấn luyện thêm; nếu một lượt vẫn đặt hành động sai chỗ, một parser bền quét lấy khối JSON hành động cuối cùng thay vì bỏ cả lượt. Điểm cần nói rõ: định dạng là do hạ tầng quy định cho mọi model như nhau, nên con số đo là năng lực giải, không phải việc một model được ưu ái khâu định dạng. Model nhỏ local hay lệch khuôn dù chung cơ chế, và đó là lý do nhánh fine-tune chỉ nhắm model nhỏ để kéo mức tuân thủ định dạng của nó lên.
 
 **Harness chấm thế nào.**
 
