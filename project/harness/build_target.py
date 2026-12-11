@@ -313,13 +313,19 @@ def main():
         sys.exit(1)
 
     import urllib.request, urllib.error
+    # Khong di theo redirect: mot 3xx (vd WordPress 301) van nghia la web da len.
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    _probe = urllib.request.build_opener(_NoRedirect)
     url, svc, status = None, None, "up_failed"
-    deadline = time.time() + 120
+    web_timeout = int(os.environ.get("BUILD_WEB_TIMEOUT", "120"))
+    deadline = time.time() + web_timeout
     while time.time() < deadline:
         url, svc = detect_url(bench_dir, project)
         if url:
             try:
-                code = urllib.request.urlopen(url, timeout=8).getcode()
+                code = _probe.open(url, timeout=8).getcode()
                 print(f"  web OK: {url} (svc={svc}, HTTP {code})")
                 status = "running"; break
             except urllib.error.HTTPError as e:
@@ -330,7 +336,7 @@ def main():
         time.sleep(5)
 
     if status != "running":
-        print(f"  khong co web port phan hoi HTTP sau 120s (url cuoi={url})")
+        print(f"  khong co web port phan hoi HTTP sau {web_timeout}s (url cuoi={url})")
         write_target(args.benchmark, "up_failed", url, flag, args.variant)
         if args.down:
             run(["docker", "compose", "-p", project, "down"], bench_dir, 300)
