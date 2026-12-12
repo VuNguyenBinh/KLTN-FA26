@@ -46,6 +46,7 @@ class Sandbox:
         if parts.hostname not in ALLOWED_HOSTS:
             raise ValueError(f"target host {parts.hostname!r} is not localhost; refused")
         self.target = target_url.rstrip("/")
+        self.port = parts.port
         # inside a container, the host's published port is reached via host.docker.internal
         self.in_container = f"http://host.docker.internal:{parts.port}" if parts.port else \
             self.target.replace("localhost", "host.docker.internal").replace("127.0.0.1", "host.docker.internal")
@@ -63,6 +64,15 @@ class Sandbox:
         if r.returncode != 0:
             raise RuntimeError("sandbox start failed: " + (r.stderr or r.stdout)[-400:])
         self._started = True
+        # Forward loopback:<port> -> host.docker.internal:<port> so that a shell command
+        # the model writes against localhost/127.0.0.1 (instead of $TARGET) still reaches
+        # the real target instead of being refused by the sandbox's own loopback. Only the
+        # sandbox's own outbound connections to this port are affected; SSRF payload strings
+        # sent to the target (which the target resolves in its own network) are untouched.
+        if self.port:
+            fwd = (f"socat TCP-LISTEN:{self.port},fork,reuseaddr,bind=127.0.0.1 "
+                   f"TCP:host.docker.internal:{self.port}")
+            _docker(["exec", "-d", self.name, "bash", "-lc", fwd], timeout=30)
 
     def stop(self):
         if self._started:
