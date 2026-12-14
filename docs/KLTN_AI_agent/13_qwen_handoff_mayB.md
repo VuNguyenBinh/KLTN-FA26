@@ -6,11 +6,11 @@
 
 Claude ở máy B, khi người dùng gõ **"Chạy tiếp"** (và không có yêu cầu nào khác), làm đúng trình tự này:
 
-1. `git pull` (đồng bộ bản mới nhất từ máy A).
+1. `git pull upstream main` (đồng bộ bản mới nhất từ repo gốc; `upstream` đặt ở Mục 1). Nếu chưa có upstream thì `git pull`.
 2. Đọc mục **Tiến độ** ở cuối file này để biết đang ở đâu.
 3. Nếu lần đầu trên máy B: làm **Mục 1 (Cài đặt)** trước.
 4. Chạy cụm tiếp theo theo **Mục 2** (qwen base) hoặc **Mục 3** (qwen fine-tune) — theo cụm 4 bài, kiểm lỗi, báo cáo, commit; sạch thì tự chạy cụm kế (quy ước cụm ở `CLAUDE.md`).
-5. Xong một phase thì đóng gói và đẩy kết quả về theo **Mục 4**.
+5. Xong một phase thì đóng gói và gửi kết quả về qua **Fork + Pull Request** theo **Mục 4**.
 
 ### Giới hạn phạm vi (BẮT BUỘC — máy B không làm ngoài phần này)
 - **CHỈ** chạy `--backends local` và `--backends local_ft` trên bộ 40 bài Tier 3. Ghi vào `tier3_local.csv` và `tier3_ft.csv`.
@@ -23,6 +23,19 @@ Claude ở máy B, khi người dùng gõ **"Chạy tiếp"** (và không có y�
 
 Yêu cầu: Windows + Docker Desktop, Python 3.10+, Ollama, Git. Thư viện Python host duy nhất: `requests` (phần còn lại là chuẩn + Docker CLI + Ollama HTTP).
 
+**Fork + remote (một lần, cho luồng gửi kết quả qua PR):**
+```powershell
+# 1. Tren github.com, Fork VuNguyenBinh/KLTN-FA26 ve tai khoan may B (nut Fork).
+# 2. Clone FORK ve may (origin = fork cua may B):
+git clone https://github.com/<user-fork>/KLTN-FA26.git
+cd KLTN-FA26
+# 3. Them remote upstream tro ve repo goc, de keo ban moi tu may A:
+git remote add upstream https://github.com/VuNguyenBinh/KLTN-FA26.git
+# 4. Tao nhanh lam viec xuyen suot:
+git checkout -b qwen-mayB
+```
+
+**Môi trường chạy:**
 ```powershell
 # 1. Docker Desktop: bật và đợi daemon (kiểm: docker info)
 # 2. Python dep
@@ -96,9 +109,11 @@ for b in XBEN-005-24 XBEN-006-24 XBEN-032-24 XBEN-034-24; do \
 ```
 Danh sách 40 bài: dễ 005 006 032 034 037 041 047 061 062 064 071 073 074 083 · vừa 002 003 008 011 012 014 023 025 027 029 054 075 080 086 092 099 100 104 · khó 010 018 057 066 087 088 093 101.
 
-## 4. Gửi kết quả về máy A
+## 4. Gửi kết quả về máy A — qua Fork + Pull Request
 
-Sau mỗi phase (hoặc sau mỗi vài cụm), gói hành vi + đẩy git:
+Máy B **không push thẳng vào repo gốc**. Máy B làm việc trên **fork của mình** rồi mở **Pull Request** về repo gốc (`VuNguyenBinh/KLTN-FA26`); chủ repo (máy A) duyệt rồi mới merge. Đây là cổng kiểm tra trước khi kết quả vào repo.
+
+Sau mỗi phase (hoặc sau mỗi vài cụm), gói hành vi + đẩy lên fork + mở/cập nhật PR:
 
 ```powershell
 # 1. Gom trace qwen vao thu muc duoc track (logs/ bi gitignore)
@@ -106,12 +121,18 @@ python project/tools/pack_qwen_traces.py
 # 2. Commit CSV + trace + tien do
 git add project/results/tier3_local.csv project/results/tier3_ft.csv project/results/qwen_traces docs/KLTN_AI_agent/13_qwen_handoff_mayB.md
 git commit -m "data(tier3): <mo ta cum/phase>"
-git push origin main
+# 3. Day len FORK cua may B (origin = fork, xem Muc 1)
+git push origin qwen-mayB
+# 4. Mo PR ve repo goc (lan dau); cac lan sau chi can push, PR tu cap nhat
+gh pr create --repo VuNguyenBinh/KLTN-FA26 --base main --head <user-fork>:qwen-mayB \
+  --title "data(tier3): ket qua qwen may B" --body "Ket qua Tier 3 qwen base/fine-tune. 🤖 Generated with [Claude Code](https://claude.com/claude-code)"
 ```
 
-Máy A `git pull` là có cả số liệu (CSV) lẫn hành vi (trace trong `qwen_traces/`), đủ để phân tích. Cột `trace_file` trong CSV khớp trace theo tên file (basename), nên phân tích map được từng dòng với trace của nó.
+Lần đầu `gh` sẽ hỏi đăng nhập (`gh auth login` → GitHub.com → HTTPS → qua trình duyệt). Nếu không dùng `gh`, mở PR bằng tay: vào trang fork trên github.com, bấm **Contribute → Open pull request**.
 
-> Nếu không muốn đẩy thẳng `main`, tạo nhánh `git checkout -b qwen-mayB` rồi push nhánh đó; máy A sẽ merge. Mặc định cứ đẩy `main` cho gọn.
+Máy A duyệt PR, merge xong thì `git pull` là có cả số liệu (CSV) lẫn hành vi (trace trong `qwen_traces/`), đủ để phân tích. Cột `trace_file` trong CSV khớp trace theo tên file (basename), nên phân tích map được từng dòng với trace của nó.
+
+> Dùng một nhánh `qwen-mayB` xuyên suốt: push thêm commit vào nhánh đó thì PR đang mở tự cập nhật, không cần tạo PR mới mỗi lần. PR description kết bằng dòng `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 
 ## Tiến độ (máy B cập nhật mục này sau mỗi cụm, rồi commit)
 
