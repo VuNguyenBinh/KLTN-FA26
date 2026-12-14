@@ -32,15 +32,26 @@ cd KLTN-FA26
 ```
 Kết quả **không đẩy lên GitHub**; máy B gói thành zip gửi về máy A (Mục 4). Cập nhật bản mới từ máy A chỉ cần `git pull`.
 
-**Môi trường chạy:**
+**Preflight — Claude máy B TỰ KIỂM rồi tự cài cái còn thiếu (chạy ngay sau khi clone).**
+Không cần MCP server nào; dùng công cụ terminal sẵn có. Chạy khối kiểm này trước, báo cái nào thiếu:
 ```powershell
-# 1. Docker Desktop: bật và đợi daemon (kiểm: docker info)
-# 2. Python dep
+git --version
+python --version ; pip --version
+docker --version ; docker info --format "daemon {{.ServerVersion}}"   # loi = Docker chua bat/chua cai
+ollama --version
+```
+Xử lý theo kết quả:
+- **Git / Python thiếu:** cài bằng `winget install Git.Git` / `winget install Python.Python.3.12` (hoặc báo người dùng cài tay rồi mở lại terminal).
+- **Docker Desktop thiếu:** Claude KHÔNG tự cài được (cần GUI + WSL2 + khởi động lại máy). Báo người dùng cài từ https://www.docker.com/products/docker-desktop rồi bật. Nếu đã cài mà daemon chưa chạy: mở Docker Desktop và đợi `docker info` không còn báo lỗi.
+- **Ollama thiếu:** `winget install Ollama.Ollama` (hoặc tải https://ollama.com). Sau khi cài, nếu `ollama` chưa chạy nền thì mở app Ollama một lần.
+
+**Môi trường chạy (sau khi preflight xanh):**
+```powershell
+# 1. Python dep
 pip install requests
-# 3. Ollama + model base
-#    Tai Ollama tu https://ollama.com ; sau do:
+# 2. Model base cho qwen base
 ollama pull qwen2.5:7b
-# 4. Kiem nhanh backend local
+# 3. Kiem nhanh backend local
 cd project/agent
 python llm.py local      # phai in "ok"
 ```
