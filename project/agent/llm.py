@@ -28,8 +28,9 @@ def _load_env():
 
 
 MODELS = {
-    "api":   {"base": None, "key": None, "model": "deepseek-v4-pro"},   # filled from .env
-    "local": {"base": "http://localhost:11434/v1", "key": "ollama", "model": "qwen2.5:7b"},
+    "api":      {"base": None, "key": None, "model": "deepseek-v4-pro"},   # filled from .env
+    "local":    {"base": "http://localhost:11434/v1", "key": "ollama", "model": "qwen2.5:7b"},
+    "local_ft": {"base": "http://localhost:11434/v1", "key": "ollama", "model": "qwen-pentest-ft"},  # Ollama model dung GGUF fine-tune (xem runbook may B)
 }
 
 

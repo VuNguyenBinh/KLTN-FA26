@@ -92,6 +92,8 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 **Quy ước chạy benchmark theo cụm (chốt 2026-12-05):** chạy rerun/batch theo **cụm 3 bài**; sau mỗi cụm xong **tự kiểm lỗi** (403 hết số dư, exception/crash, timeout bất thường) và **báo cáo tiến độ** (kết quả giải + trạng thái so nhánh cũ + verdict kỳ vọng/đáng ngờ); nếu **không có lỗi thì tự động chạy cụm tiếp theo**, không cần đợi người dùng xác nhận; nếu có lỗi thì dừng, báo và xử lý trước. Mục đích: bắt lỗi sớm thay vì chạy hết lượt mới biết. Luôn kiểm Docker Desktop còn chạy trước mỗi cụm; chạy driver ở chế độ nền **không dùng `&`** (tránh tiến trình mồ côi không có thông báo khi xong).
 
+**Bàn giao MÁY B — chỉ chạy nốt nhánh qwen Tier 3:** nếu phiên này là máy bàn giao được giao **chỉ phần qwen** (người dùng nói vậy, hoặc chỉ hỏi về qwen/Tier 3 local) và gõ **"Chạy tiếp"**, thì làm đúng theo `docs/KLTN_AI_agent/13_qwen_handoff_mayB.md`: phạm vi giới hạn ở `--backends local` và `--backends local_ft` ghi vào `tier3_local.csv`/`tier3_ft.csv`, **không** đụng paper/slide/doc khác/analyze/các tier đã xong/code agent. Máy chính (đang chạy các tier khác) bỏ qua đoạn này — "Chạy tiếp" ở máy chính nghĩa là tiếp tục cụm đang dở của phiên.
+
 ## Bản đồ đọc cho Claude (đồng đội pull repo về đọc trước, đừng quét cả cây docs)
 
 Chỉ mục đầy đủ từng tài liệu ở `docs/KLTN_AI_agent/README.md`. Theo việc cần làm mà mở đúng file, không đọc tràn:
