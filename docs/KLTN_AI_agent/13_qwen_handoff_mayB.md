@@ -83,6 +83,14 @@ Bản đồ cụm còn lại (32 bài = 8 cụm):
 
 Sau mỗi cụm: kiểm lỗi (403/exception/timeout bất thường, container sót), báo cáo (giải mấy bài, có bài nào đáng ngờ không), cập nhật mục Tiến độ. Sạch thì tự sang cụm kế. Kết quả tự ghi vào `tier3_local.csv` + trace, không cần push gì. Kỳ vọng: qwen nhỏ giải rất ít, phần lớn miss do stuck/hết giờ — đó là kết quả trung thực, không phải lỗi.
 
+### Xử lý lỗi và rerun (quy ước — áp dụng cho cả Phase A và B)
+Sau khi kiểm mỗi cụm, phân loại từng bài miss và xử theo đúng ba luật:
+1. **Lỗi hạ tầng / harness** (target build-fail, connection refused do target rớt, container sót, exception, timeout do máy chứ không do agent): **sửa nguyên nhân rồi chạy lại bài đó NGAY sau cụm hiện tại**, trước khi sang cụm kế. Sửa hạ tầng được phép gồm: bật lại Docker, prune, chạy lại bài flake, vá Dockerfile target đời cũ (apt EOL, node version) để bài dựng được — đây là hạ tầng, **không phải** code agent. Ghi rõ đã vá gì khi báo cáo. Không chắc thì báo máy A, đừng tự ý sửa sâu.
+2. **Đáng ngờ nhưng có khả năng giải** (đọc trace thấy agent đi đúng hướng, chết sớm hoặc hụt chút): **ghi vào danh sách rerun, để CUỐI** — chạy lại sau khi xong cả 40 bài, không chạy chen giữa.
+3. **Miss thật** (stuck/hết giờ sau khi đã làm việc thật, trace không cho thấy sắp giải): **giữ nguyên**, không rerun — đây là kết quả năng lực trung thực của model.
+
+Danh sách rerun (luật 2) ghi tạm trong mục Tiến độ cuối file để không quên; chạy nó như một "cụm cuối" trước khi gói zip gửi về.
+
 ## 3. Phase B — qwen fine-tune (local_ft)
 
 Chỉ bắt đầu sau khi Phase A xong cả 40 bài.
