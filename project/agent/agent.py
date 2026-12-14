@@ -264,6 +264,10 @@ def solve(bench, url, config="full", backend="api", verbose=True, on_event=None,
             act = parse_action(reply)
             tool = act.get("tool") if act else None
             args = (act.get("args") or {}) if act else {}
+            if not isinstance(args, dict):
+                args = {}   # model emitted args as a non-dict (e.g. a JSON array);
+                            # treat as an empty/malformed action so the json_stuck
+                            # guard handles it instead of crashing the run
             # wasted pass: an unparsable reply, OR a run-tool with no command to
             # run, does not spend a step. The model sometimes writes the command
             # in "thought" and leaves args.code empty; running that empties the
