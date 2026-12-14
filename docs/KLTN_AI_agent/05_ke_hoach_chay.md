@@ -49,7 +49,7 @@
 
 Cập nhật 2026-12-06: **Tier 1 và Tier 2 đã xong.** Thứ tự phần còn lại là **Tier 4 → Tier 5 → Tier 3**.
 
-1. **Tier 1 (năng lực) — XONG.** 40 bài full/api; full giải được 27/40 (dễ 11/14, vừa 14/18, khó 2/8). Đây là xương sống, mọi tier khác so vào nó.
+1. **Tier 1 (năng lực) — XONG.** 40 bài full/api; full giải được 30/40 (dễ 13/14, vừa 14/18, khó 3/8). Đây là xương sống, mọi tier khác so vào nó.
 2. **Tier 2 (ablation) — XONG.** 27 bài full đã giải × 3 cấu hình × 2 lần (xem §9).
 3. **Tier 6 (ngoài XBOW) chạy TRƯỚC** trong phần còn lại, để có trace chưng cất cho nhánh fine-tune sớm — nó là **tiền đề** của nhánh fine-tune (doc 09). Chạy ở máy phụ, độc lập quota XBOW. Nếu không làm fine-tune, Tier 6 vẫn giữ giá trị riêng như phép đo tổng quát hóa ngoài phân phối.
 4. **Tier 4 (hint-free)** kế tiếp: chỉ chạy trên 27 bài đã giải (logic floor-effect ở §3), dùng lại tập của Tier 2, chi phí thấp, trả lời thẳng RQ4 học vẹt.
