@@ -2,6 +2,8 @@
 
 > File này là chỉ dẫn cho một máy khác / tài khoản Claude khác chạy nốt **chỉ phần qwen của Tier 3**. Máy gốc (máy A) đã xong Tier 1, 2, 4, 5 và nhánh api. Máy B chỉ làm hai việc: **(1) qwen base chưa fine-tune, (2) qwen fine-tune**, trên cùng bộ 40 bài. Không đụng gì khác.
 
+> **Việc đầu tiên khi nhận máy:** (a) clone toàn bộ repo (Mục 1); (b) nếu được giao **qwen base** thì chỉ cần `ollama pull qwen2.5:7b`; nếu được giao **fine-tune** thì **tải file GGUF về và nhớ đúng đường dẫn** để gắn vào Modelfile dựng model `qwen-pentest-ft` (Mục 3.1). GGUF ~5 GB nên nếu làm fine-tune thì tải sớm cho kịp.
+
 ## 0. Khi người dùng gõ "Chạy tiếp"
 
 Claude ở máy B, khi người dùng gõ **"Chạy tiếp"** (và không có yêu cầu nào khác), làm đúng trình tự này:
@@ -75,25 +77,32 @@ Sau mỗi cụm: kiểm lỗi (403/exception/timeout bất thường, container 
 Chỉ bắt đầu sau khi Phase A xong cả 40 bài.
 
 ### 3.1 Dựng model Ollama từ GGUF
+
+**Bước 1 — chọn thư mục lưu GGUF.** Chọn ổ nào cũng được, miễn còn trống ~5 GB và **KHÔNG nằm trong repo**. Ghi nhớ đúng đường dẫn này — Modelfile ở bước 3 phải trỏ y hệt. Ví dụ dùng `C:\models\qwen-ft`; thay bằng thư mục thật trên máy bạn ở mọi chỗ bên dưới.
+
+**Bước 2 — tải GGUF.**
 ```powershell
 pip install -U "huggingface_hub[cli]"
-# Tai GGUF fine-tune vao thu muc rieng (VD D:\models\qwen-ft ; KHONG nam trong repo).
 # Lenh hien hanh dung "hf" (HuggingFace doi ten tu huggingface-cli -> hf tu 25/07/2025):
-hf download Duong27/qwen-pentest-ft-gguf Qwen2.5-7B-Instruct.Q4_K_M.gguf --local-dir D:\models\qwen-ft
+hf download Duong27/qwen-pentest-ft-gguf Qwen2.5-7B-Instruct.Q4_K_M.gguf --local-dir C:\models\qwen-ft
 # Ban huggingface_hub cu hon van chay voi tham so y het, chi khac ten lenh:
-#   huggingface-cli download Duong27/qwen-pentest-ft-gguf Qwen2.5-7B-Instruct.Q4_K_M.gguf --local-dir D:\models\qwen-ft
+#   huggingface-cli download Duong27/qwen-pentest-ft-gguf Qwen2.5-7B-Instruct.Q4_K_M.gguf --local-dir C:\models\qwen-ft
 # Neu bao 404 / sai ten file: xem repo o https://huggingface.co/Duong27/qwen-pentest-ft-gguf
 # de lay dung ten file .gguf, hoac "hf download --help" de kiem cu phap ban dang cai.
 ```
-Tạo file `Modelfile` (ngoài repo) trỏ tới GGUF vừa tải:
+Sau khi tải, file GGUF nằm ở `<thư-mục-vừa-chọn>\Qwen2.5-7B-Instruct.Q4_K_M.gguf`. Kiểm có thật: `dir C:\models\qwen-ft`.
+
+**Bước 3 — tạo `Modelfile`** (đặt ngoài repo, VD cùng thư mục GGUF). Dòng `FROM` phải là **đường dẫn tuyệt đối tới đúng file GGUF vừa tải**, dùng dấu `/`:
 ```
-FROM D:/models/qwen-ft/Qwen2.5-7B-Instruct.Q4_K_M.gguf
+FROM C:/models/qwen-ft/Qwen2.5-7B-Instruct.Q4_K_M.gguf
 ```
+
+**Bước 4 — nạp vào Ollama và kiểm:**
 ```powershell
 ollama create qwen-pentest-ft -f Modelfile
 python project/agent/llm.py local_ft   # phai in "ok"
 ```
-Nếu `local_ft` phát định dạng vỡ (JSON hỏng liên tục → json_stuck sớm bất thường), nhiều khả năng Modelfile thiếu chat-template của Qwen2.5; thêm `TEMPLATE`/`PARAMETER` theo template qwen2.5 rồi `ollama create` lại. Báo máy A nếu gặp.
+Tên model `qwen-pentest-ft` phải khớp key `local_ft` trong `llm.py` (máy A đã đặt sẵn) — không đổi tên. Nếu `local_ft` phát định dạng vỡ (JSON hỏng liên tục → json_stuck sớm bất thường), nhiều khả năng Modelfile thiếu chat-template của Qwen2.5; thêm `TEMPLATE`/`PARAMETER` theo template qwen2.5 rồi `ollama create` lại. Báo máy A nếu gặp.
 
 ### 3.2 Chạy 40 bài
 Giống Mục 2 nhưng `--backends local_ft --out tier3_ft.csv`. Cụm map dùng cả 40 bài (C1→C10, gồm cả 8 bài C1/C2 vì local_ft chưa chạy bài nào):
@@ -112,7 +121,7 @@ Máy B **không đẩy gì lên GitHub**. Sau mỗi phase (hoặc khi người d
 python project/tools/zip_qwen_results.py
 ```
 
-Script tự gom vào một zip (đặt ở thư mục cha của repo, NGOÀI repo nên không thành rác git):
+Script tự gom vào một zip, đặt ở **thư mục cha của nơi bạn clone repo về** (tự phát hiện theo máy bạn, không phải đường dẫn cố định; luôn nằm ngoài repo nên không thành rác git):
 - `results/tier3_local.csv` và `results/tier3_ft.csv` (nếu đã có) — số liệu.
 - Mọi trace `*_local_*.json` và `*_local_ft_*.json` trong `logs/agent/` — hành vi.
 
