@@ -20,7 +20,8 @@ Mỗi dòng CSV có cột `trace_file` trỏ tới trace hành vi dạng JSON. C
 Trace đầy đủ từng bước (thought, tool, lệnh, observation) nằm ở `project/logs/agent/*.json`. **Thư mục này bị `.gitignore` (`/project/logs/`), nên trace không đi theo git.** Hiện có 727 trace trên máy gốc.
 
 Để phân tích hành vi trên máy khác, dùng kênh riêng:
-- Trace nhánh qwen (local + local_ft) được gom vào `project/results/qwen_traces/` (được git track) bằng `python project/tools/pack_qwen_traces.py`, nên pull repo là có.
+- Trace nhánh qwen chạy ở máy khác (máy B) gửi về máy A bằng **một file zip** (`python project/tools/zip_qwen_results.py`), không qua git. Xem `13_qwen_handoff_mayB.md`.
+- `project/results/qwen_traces/` (được git track) giữ sẵn 8 trace Tier 3 local cụm 1–2 do máy A chạy, làm bản lưu vì máy B không chạy lại hai cụm này.
 - Trace nhánh api (Tier 1/2/4/5/6) chỉ có trên máy gốc; nếu cần phân tích ở máy khác thì nén `logs/agent/` gửi riêng.
 
 Báo cáo PDF định dạng (`report.py`) chỉ sinh khi chạy tay: hiện 6 file ở `project/logs/agent/reports/`. Phần còn lại chỉ có trace thô, đủ để tái dựng báo cáo bất cứ lúc nào.

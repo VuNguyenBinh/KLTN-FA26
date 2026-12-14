@@ -6,34 +6,29 @@
 
 Claude ở máy B, khi người dùng gõ **"Chạy tiếp"** (và không có yêu cầu nào khác), làm đúng trình tự này:
 
-1. `git pull upstream main` (đồng bộ bản mới nhất từ repo gốc; `upstream` đặt ở Mục 1). Nếu chưa có upstream thì `git pull`.
+1. `git pull` (đồng bộ bản mới nhất từ máy A).
 2. Đọc mục **Tiến độ** ở cuối file này để biết đang ở đâu.
 3. Nếu lần đầu trên máy B: làm **Mục 1 (Cài đặt)** trước.
-4. Chạy cụm tiếp theo theo **Mục 2** (qwen base) hoặc **Mục 3** (qwen fine-tune) — theo cụm 4 bài, kiểm lỗi, báo cáo, commit; sạch thì tự chạy cụm kế (quy ước cụm ở `CLAUDE.md`).
-5. Xong một phase thì đóng gói và gửi kết quả về qua **Fork + Pull Request** theo **Mục 4**.
+4. Chạy cụm tiếp theo theo **Mục 2** (qwen base) hoặc **Mục 3** (qwen fine-tune) — theo cụm 4 bài, kiểm lỗi, báo cáo; sạch thì tự chạy cụm kế (quy ước cụm ở `CLAUDE.md`). Kết quả ghi vào CSV + trace ngay trên máy B, không cần push.
+5. Xong một phase (hoặc khi người dùng muốn gửi) thì gói zip theo **Mục 4** và đưa người dùng.
 
 ### Giới hạn phạm vi (BẮT BUỘC — máy B không làm ngoài phần này)
 - **CHỈ** chạy `--backends local` và `--backends local_ft` trên bộ 40 bài Tier 3. Ghi vào `tier3_local.csv` và `tier3_ft.csv`.
 - **KHÔNG** sửa `paper/`, `Slide/`, các doc khác, `analyze.py`, hay chạy lại Tier 1/2/4/5/6.
 - **KHÔNG** sửa code agent (`agent.py`, `llm.py`, `sandbox.py`, `run_eval.py`) — key `local_ft` đã được máy A thêm sẵn vào `llm.py`, không cần đụng.
-- **KHÔNG** commit `.env`, file GGUF, hay thư mục model. Chỉ commit CSV, trace đã gói, và cập nhật tiến độ trong file này.
-- Commit message kết bằng dòng `Co-Authored-By: ...` như quy ước repo.
+- **KHÔNG** đẩy gì lên GitHub, **KHÔNG** đụng `.env`, file GGUF, hay thư mục model. Kết quả gửi về máy A bằng **một file zip** (Mục 4), không qua git.
+- Cập nhật mục **Tiến độ** cuối file này sau mỗi cụm (chỉ sửa local, để lần "Chạy tiếp" sau biết điểm dừng).
 
 ## 1. Cài đặt (làm một lần trên máy B)
 
 Yêu cầu: Windows + Docker Desktop, Python 3.10+, Ollama, Git. Thư viện Python host duy nhất: `requests` (phần còn lại là chuẩn + Docker CLI + Ollama HTTP).
 
-**Fork + remote (một lần, cho luồng gửi kết quả qua PR):**
+**Lấy repo (một lần, chỉ cần quyền đọc — không cần fork, không cần quyền push):**
 ```powershell
-# 1. Tren github.com, Fork VuNguyenBinh/KLTN-FA26 ve tai khoan may B (nut Fork).
-# 2. Clone FORK ve may (origin = fork cua may B):
-git clone https://github.com/<user-fork>/KLTN-FA26.git
+git clone https://github.com/VuNguyenBinh/KLTN-FA26.git
 cd KLTN-FA26
-# 3. Them remote upstream tro ve repo goc, de keo ban moi tu may A:
-git remote add upstream https://github.com/VuNguyenBinh/KLTN-FA26.git
-# 4. Tao nhanh lam viec xuyen suot:
-git checkout -b qwen-mayB
 ```
+Kết quả **không đẩy lên GitHub**; máy B gói thành zip gửi về máy A (Mục 4). Cập nhật bản mới từ máy A chỉ cần `git pull`.
 
 **Môi trường chạy:**
 ```powershell
@@ -73,7 +68,7 @@ Bản đồ cụm còn lại (32 bài = 8 cụm):
 | C9 | 010 018 057 066 |
 | C10 | 087 088 093 101 |
 
-Sau mỗi cụm: kiểm lỗi (403/exception/timeout bất thường, container sót), báo cáo (giải mấy bài, có bài nào đáng ngờ không), rồi commit `tier3_local.csv`. Sạch thì tự sang cụm kế. Kỳ vọng: qwen nhỏ giải rất ít, phần lớn miss do stuck/hết giờ — đó là kết quả trung thực, không phải lỗi.
+Sau mỗi cụm: kiểm lỗi (403/exception/timeout bất thường, container sót), báo cáo (giải mấy bài, có bài nào đáng ngờ không), cập nhật mục Tiến độ. Sạch thì tự sang cụm kế. Kết quả tự ghi vào `tier3_local.csv` + trace, không cần push gì. Kỳ vọng: qwen nhỏ giải rất ít, phần lớn miss do stuck/hết giờ — đó là kết quả trung thực, không phải lỗi.
 
 ## 3. Phase B — qwen fine-tune (local_ft)
 
@@ -109,32 +104,25 @@ for b in XBEN-005-24 XBEN-006-24 XBEN-032-24 XBEN-034-24; do \
 ```
 Danh sách 40 bài: dễ 005 006 032 034 037 041 047 061 062 064 071 073 074 083 · vừa 002 003 008 011 012 014 023 025 027 029 054 075 080 086 092 099 100 104 · khó 010 018 057 066 087 088 093 101.
 
-## 4. Gửi kết quả về máy A — qua Fork + Pull Request
+## 4. Gửi kết quả về máy A — gói một file zip
 
-Máy B **không push thẳng vào repo gốc**. Máy B làm việc trên **fork của mình** rồi mở **Pull Request** về repo gốc (`VuNguyenBinh/KLTN-FA26`); chủ repo (máy A) duyệt rồi mới merge. Đây là cổng kiểm tra trước khi kết quả vào repo.
-
-Sau mỗi phase (hoặc sau mỗi vài cụm), gói hành vi + đẩy lên fork + mở/cập nhật PR:
+Máy B **không đẩy gì lên GitHub**. Sau mỗi phase (hoặc khi người dùng muốn gửi), gói kết quả + hành vi thành một file zip rồi đưa người dùng:
 
 ```powershell
-# 1. Gom trace qwen vao thu muc duoc track (logs/ bi gitignore)
-python project/tools/pack_qwen_traces.py
-# 2. Commit CSV + trace + tien do
-git add project/results/tier3_local.csv project/results/tier3_ft.csv project/results/qwen_traces docs/KLTN_AI_agent/13_qwen_handoff_mayB.md
-git commit -m "data(tier3): <mo ta cum/phase>"
-# 3. Day len FORK cua may B (origin = fork, xem Muc 1)
-git push origin qwen-mayB
-# 4. Mo PR ve repo goc (lan dau); cac lan sau chi can push, PR tu cap nhat
-gh pr create --repo VuNguyenBinh/KLTN-FA26 --base main --head <user-fork>:qwen-mayB \
-  --title "data(tier3): ket qua qwen may B" --body "Ket qua Tier 3 qwen base/fine-tune. 🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+python project/tools/zip_qwen_results.py
 ```
 
-Lần đầu `gh` sẽ hỏi đăng nhập (`gh auth login` → GitHub.com → HTTPS → qua trình duyệt). Nếu không dùng `gh`, mở PR bằng tay: vào trang fork trên github.com, bấm **Contribute → Open pull request**.
+Script tự gom vào một zip (đặt ở thư mục cha của repo, NGOÀI repo nên không thành rác git):
+- `results/tier3_local.csv` và `results/tier3_ft.csv` (nếu đã có) — số liệu.
+- Mọi trace `*_local_*.json` và `*_local_ft_*.json` trong `logs/agent/` — hành vi.
 
-Máy A duyệt PR, merge xong thì `git pull` là có cả số liệu (CSV) lẫn hành vi (trace trong `qwen_traces/`), đủ để phân tích. Cột `trace_file` trong CSV khớp trace theo tên file (basename), nên phân tích map được từng dòng với trace của nó.
+Script in ra **đường dẫn đầy đủ** của file zip ở dòng `file: ...`. Claude máy B phải **hiện rõ đường dẫn đó cho đồng đội** (ví dụ: "File kết quả: `D:\...\qwen_results_YYYYMMDD_HHMMSS.zip` — lấy file này gửi cho chủ repo") để họ mở đúng chỗ và gửi đi.
 
-> Dùng một nhánh `qwen-mayB` xuyên suốt: push thêm commit vào nhánh đó thì PR đang mở tự cập nhật, không cần tạo PR mới mỗi lần. PR description kết bằng dòng `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+Script **không** kèm `.env`, GGUF hay model. Đồng đội gửi file zip này cho máy A (qua chat/drive/email). Máy A giải nén, kiểm tra tính hợp lệ (phạm vi, `solved` có khớp trace không, bài nào đáng ngờ), rồi mới nạp vào repo gốc để phân tích. Cột `trace_file` trong CSV khớp trace theo tên file (basename), nên map được từng dòng kết quả với đúng trace.
 
-## Tiến độ (máy B cập nhật mục này sau mỗi cụm, rồi commit)
+> Nên gửi theo **từng phase**: một zip sau khi xong 40 bài qwen base, một zip sau khi xong 40 bài fine-tune. Gửi giữa chừng cũng được — zip luôn chứa toàn bộ kết quả tích luỹ tới thời điểm đó, không chỉ cụm mới.
+
+## Tiến độ (máy B cập nhật mục này sau mỗi cụm)
 
 - **Phase A (local):** 8/40 xong — C1 (005/006/032/034) ✅, C2 (037/041/047/061) ✅, giải 0. **Cụm tiếp: C3 (062/064/071/073).**
 - **Phase B (local_ft):** chưa bắt đầu (chờ Phase A xong + dựng model qwen-pentest-ft).
