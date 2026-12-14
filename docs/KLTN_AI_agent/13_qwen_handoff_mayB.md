@@ -69,8 +69,13 @@ Chỉ bắt đầu sau khi Phase A xong cả 40 bài.
 ### 3.1 Dựng model Ollama từ GGUF
 ```powershell
 pip install -U "huggingface_hub[cli]"
-# Tai GGUF fine-tune (chon thu muc rieng, VD D:\models\qwen-ft ; KHONG nam trong repo)
-huggingface-cli download Duong27/qwen-pentest-ft-gguf Qwen2.5-7B-Instruct.Q4_K_M.gguf --local-dir D:\models\qwen-ft
+# Tai GGUF fine-tune vao thu muc rieng (VD D:\models\qwen-ft ; KHONG nam trong repo).
+# Lenh hien hanh dung "hf" (HuggingFace doi ten tu huggingface-cli -> hf tu 25/07/2025):
+hf download Duong27/qwen-pentest-ft-gguf Qwen2.5-7B-Instruct.Q4_K_M.gguf --local-dir D:\models\qwen-ft
+# Ban huggingface_hub cu hon van chay voi tham so y het, chi khac ten lenh:
+#   huggingface-cli download Duong27/qwen-pentest-ft-gguf Qwen2.5-7B-Instruct.Q4_K_M.gguf --local-dir D:\models\qwen-ft
+# Neu bao 404 / sai ten file: xem repo o https://huggingface.co/Duong27/qwen-pentest-ft-gguf
+# de lay dung ten file .gguf, hoac "hf download --help" de kiem cu phap ban dang cai.
 ```
 Tạo file `Modelfile` (ngoài repo) trỏ tới GGUF vừa tải:
 ```
