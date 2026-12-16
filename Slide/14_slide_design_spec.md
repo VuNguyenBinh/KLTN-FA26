@@ -107,6 +107,95 @@ Phân cấp bằng cỡ + đậm + hai font; không thêm font thứ ba.
 
 ---
 
+## 3b. Layout master — vị trí cụ thể của chữ và nội dung
+
+Khổ **16:9 = 13,333" × 7,5"**. Lề 0,5" bốn phía. Tọa độ dưới đây tính bằng inch `(x, y)` với gốc góc trên-trái; mọi slide nội dung dùng chung ba băng cố định:
+
+- **Băng tiêu đề (action title):** `(0.5, 0.45)` rộng 12,33" cao 0,9". Space Grotesk Bold 26–28 pt, màu navy, căn trái.
+- **Vùng nội dung:** `y` từ 1,55" đến 6,75".
+- **Băng footer:** `y` 6,95"–7,35". Trái `(0.5, 6.95)` breadcrumb accent 12 pt; phải kết thúc ở `x=12.83` trích dẫn+link, màu mờ 12 pt, căn phải.
+
+Chín layout master; cột "Zone" ghi tọa độ `(x, y, rộng×cao)`:
+
+**L0 — Title (trang tiêu đề).** Nền trắng, dải navy mảnh trái hoặc đáy.
+```
++------------------------------------------+
+| (tagline nhỏ, trên cùng)                 |
+|                                          |
+|      TÊN ĐỀ TÀI  (lớn, navy, giữa)        |
+|      ────────────                        |
+|      4 thành viên + MSSV                 |
+|      GVHD · Nhóm · Mã KL                 |
++------------------------------------------+
+```
+Zones: tagline `(0.5,0.5,12.3×0.4)` Inter 14 mờ; tên đề tài `(1.0,2.6,11.3×1.8)` Space Grotesk Bold 36–40 navy, căn giữa; thành viên `(1.0,4.6,11.3×0.9)` Inter 18 căn giữa; dòng GVHD/Nhóm/Mã `(1.0,5.6,11.3×0.8)` Inter 16. Không footer.
+
+**L1 — Section divider.** Nền navy full-bleed, chữ trắng.
+```
++==========================================+
+|  04                                      |
+|  THIẾT KẾ NOLEAI        (lớn, trắng)      |
++==========================================+
+```
+Zones: số mục `(0.9,2.4,3×1.2)` Space Grotesk Bold 54 amber; tên mục `(0.9,3.6,11×1.2)` Space Grotesk Bold 34 trắng, căn trái. Không footer.
+
+**L2 — Agenda/TOC.** Danh sách đánh số, căn trái.
+Zones: title band chuẩn; danh sách `(1.2,1.8,11×4.8)` Inter 22, mỗi dòng `số (accent) + tên mục (navy)`, giãn dòng 1,4.
+
+**L3 — Content bullets (±callout).** Dùng cho context, RQ, thiết kế, điểm mạnh/yếu.
+```
++------------------------------------------+
+| ACTION TITLE                             |
+|                                          |
+| • bullet 1              ┌──────────────┐ |
+| • bullet 2              │  callout/so-  │ |
+| • bullet 3              │  what (amber) │ |
+|                         └──────────────┘ |
+| [breadcrumb]                 [citation]  |
++------------------------------------------+
+```
+Zones: bullets `(0.5,1.6,7.6×5.0)` Inter 20 căn trái (tối đa ~5 bullet, ≤40 từ); callout tùy chọn `(8.4,1.8,4.4×2.4)` nền `#F4F6F8` viền mảnh, tiêu đề amber + 1–2 dòng.
+
+**L4 — Chart trái / diễn giải phải (slide kết quả chính).**
+```
++------------------------------------------+
+| ACTION TITLE                             |
+|  ┌──────────────┐   • diễn giải 1        |
+|  │              │   • diễn giải 2        |
+|  │   BIỂU ĐỒ    │   ┌──────────────┐     |
+|  │  (analyze.py)│   │ phát hiện chính│    |
+|  └──────────────┘   └──────────────┘     |
+| [breadcrumb]                 [citation]  |
++------------------------------------------+
+```
+Zones: chart `(0.5,1.6,6.7×5.0)` giữ tỉ lệ gốc; diễn giải `(7.5,1.7,5.3×3.0)` Inter 20 bullet; callout phát hiện chính `(7.5,4.9,5.3×1.6)` nền amber nhạt, chữ navy đậm. Tô phát hiện chính ngay trên chart khi được.
+
+**L5 — Two-up so sánh (NoleAI vs agent khác).**
+```
++------------------------------------------+
+| ACTION TITLE                             |
+|  ┌─────────────┐    ┌─────────────┐      |
+|  │ ảnh chụp XBOW│    │ số NoleAI    │     |
+|  │ (bảng công bố)│   │ 82,7% + tầng │     |
+|  └─────────────┘    └─────────────┘      |
+| [breadcrumb]                 [citation]  |
++------------------------------------------+
+```
+Zones: cột trái `(0.5,1.6,6.0×5.0)` ảnh thật; cột phải `(6.9,1.6,5.9×5.0)` khối số NoleAI, số lớn Space Grotesk 40 amber + phân tầng easy/medium/hard Inter 18.
+
+**L6 — Big image (luồng NoleAI).**
+Zones: ảnh `(0.5,1.55,12.33×4.6)` căn giữa, giữ tỉ lệ (dùng bản landscape); caption 1 dòng `(0.5,6.3,12.33×0.5)` Inter 16 mờ căn giữa.
+
+**L7 — Table (giới thiệu tier, bảng tier).**
+Zones: bảng `(0.9,1.7,11.5×4.9)` căn giữa; header navy chữ trắng, hàng xen kẽ trắng/`#F4F6F8`, Inter 18; cột số căn phải.
+
+**L8 — References.** Hai cột.
+Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` Inter 15, mỗi mục `[nhãn] Tác giả, tên, nguồn + link`.
+
+> Khi dựng bằng python-pptx: đặt đúng các tọa độ trên, gán shape-ID duy nhất, không để PowerPoint tự canh lại. Subagent thẩm mỹ kiểm canh lề theo đúng các zone này.
+
+---
+
 ## 4. Bản đồ nguồn dữ liệu và asset
 
 **Biểu đồ — SINH TỪ `project/analysis/analyze.py`, KHÔNG tự render ảnh.** Chạy `python project/analysis/analyze.py` xuất vào `paper/figures/`:
@@ -143,34 +232,33 @@ Phân cấp bằng cỡ + đậm + hai font; không thêm font thứ ba.
 
 Đánh số mục theo outline người dùng; cho phép tách một mục thành nhiều slide cho thoáng. Ước tính ~18–20 slide. "AT" = action title nháp.
 
-### Mục 1 — Trang tiêu đề (1 slide)
-- Layout: nền navy hoặc trắng với khối navy; tagline "Protecting the Digital World" nhỏ phía trên.
+### Mục 1 — Trang tiêu đề (1 slide) · **Layout L0**
+- Tagline "Protecting the Digital World" ở zone tagline trên cùng.
 - Nội dung (lấy từ deck cũ, xác nhận lại):
   - Đề tài: **Nghiên cứu so sánh kiểm thử xâm nhập ứng dụng web truyền thống và có hỗ trợ AI**.
   - Thành viên: Vũ Nguyễn Bình (SE193185) · Lê Công Cảnh (SE183750) · Nguyễn Quốc Anh (SE183620) · Lê Minh Dương (SE184079).
   - GVHD: **Trần Văn Ninh**. Nhóm: **GFA261A11**. Mã khóa luận/môn: **FA261A11**.
 - Không footer.
 
-### Mục 2 — Table of content / Agenda (1 slide)
-- Layout: danh sách mục đánh số, căn trái, màu navy; mục hiện tại tô accent khi dùng làm breadcrumb.
-- Nội dung: 8–9 mục lớn khớp các mục dưới.
+### Mục 2 — Table of content / Agenda (1 slide) · **Layout L2**
+- Danh sách 8–9 mục lớn khớp các mục dưới; số màu accent, tên mục navy.
 
-### Mục 3 — Bối cảnh thực tế (1–2 slide)
+### Mục 3 — Bối cảnh thực tế (1–2 slide) · **Layout L3** (có **L1 divider** trước mục)
 - AT slide 1: "Pentest web thủ công không theo kịp quy mô và tốc độ tấn công hiện nay."
 - Nội dung: nhu cầu kiểm thử tăng; thủ công chậm/tốn người; LLM-agent tự khai thác nổi lên; cần một benchmark khách quan để đo.
 - AT slide 2 (nếu tách): "XBOW cung cấp bộ benchmark web có flag để đo agent một cách khách quan."
 - Exhibit: 2–3 số bối cảnh hoặc một hình minh họa nhỏ. Footer: [XBOW], nguồn khảo sát bối cảnh.
 
-### Mục 4 — Câu hỏi nghiên cứu (1 slide)
+### Mục 4 — Câu hỏi nghiên cứu (1 slide) · **Layout L3** (callout phải liệt kê RQ)
 - AT: "Năm câu hỏi: năng lực, thành phần nào quan trọng, cỡ model, học vẹt, và tổng quát hóa."
 - Nội dung (bám RQ thật): RQ1 năng lực tự động trên XBOW; RQ2 thành phần nào đóng góp (ablation); RQ3 model mạnh vs nhỏ/fine-tune; RQ4 có học vẹt flag không; RQ5 rời phân phối (OOD) ra sao. Kèm khung tham chiếu người-vs-AI (không so trực tiếp).
 - Footer: method doc `02_phuong_phap_so_sanh.md`.
 
-### Mục 5 — Thiết kế NoleAI (2 slide)
-- Slide 5a — AT: "NoleAI là vòng ReAct trong sandbox, có harness chấm flag và cơ chế ép định dạng." Nội dung: vòng suy nghĩ–hành động–quan sát; sandbox Docker; harness dựng target + chấm exact-match; ép định dạng (JSON mode + prompt schema + parser phục hồi); 4 cấu hình ablation (full/noplan/http_only/blackbox). Footer: `03_thiet_ke_agent.md`.
-- Slide 5b — AT: "Mỗi lượt giải chạy theo luồng khép kín từ dựng target tới nộp flag." Exhibit: **chèn `NoleAI_archify_flow.png`** full chiều ngang, chú 1 câu. Footer: `03_thiet_ke_agent.md`.
+### Mục 5 — Thiết kế NoleAI (2 slide) · **L1 divider** trước mục
+- Slide 5a — **Layout L3** — AT: "NoleAI là vòng ReAct trong sandbox, có harness chấm flag và cơ chế ép định dạng." Nội dung: vòng suy nghĩ–hành động–quan sát; sandbox Docker; harness dựng target + chấm exact-match; ép định dạng (JSON mode + prompt schema + parser phục hồi); 4 cấu hình ablation (full/noplan/http_only/blackbox). Footer: `03_thiet_ke_agent.md`.
+- Slide 5b — **Layout L6** — AT: "Mỗi lượt giải chạy theo luồng khép kín từ dựng target tới nộp flag." Exhibit: **chèn `NoleAI_archify_flow.png`** full chiều ngang, chú 1 câu. Footer: `03_thiet_ke_agent.md`.
 
-### Mục 6 — Giới thiệu các tier (1–2 slide)
+### Mục 6 — Giới thiệu các tier (1–2 slide) · **Layout L7**
 - AT: "Sáu tier đo sáu khía cạnh khác nhau trên cùng một agent." Exhibit: bảng 6 dòng:
   | Tier | Đo gì | Bộ bài |
   |---|---|---|
@@ -182,33 +270,33 @@ Phân cấp bằng cỡ + đậm + hai font; không thêm font thứ ba.
   | 6 | OOD ngoài XBOW | 60 |
 - Footer: `05_ke_hoach_chay.md`.
 
-### Mục 7 — So sánh chéo các tier + biểu đồ (2–3 slide)
-- Slide 7a — AT: "Agent đầy đủ 84%; bỏ bộ lập kế hoạch tụt mạnh nhất." Exhibit: `fig_solve_rate.png` hoặc chart ablation; tô cột full + mức tụt lớn nhất. Footer: `agent_results.csv`.
+### Mục 7 — So sánh chéo các tier + biểu đồ (2–3 slide) · **Layout L4 mỗi slide** · **L1 divider** trước mục
+- Slide 7a — AT: "Agent đầy đủ 84%; bỏ bộ lập kế hoạch tụt mạnh nhất." Exhibit (zone chart): `fig_solve_rate.png` hoặc chart ablation; tô cột full + mức tụt lớn nhất. Diễn giải + callout phải. Footer: `agent_results.csv`.
 - Slide 7b — AT: "Năng lực giảm dần theo độ khó nhưng vẫn giải được bài hard." Exhibit: `fig_by_difficulty.png`. Footer: `tier5_full.csv`.
 - Slide 7c — AT: "Xóa dấu hiệu nhận dạng, NoleAI vẫn bắt 22/27 — không học vẹt." Exhibit: `fig_memorization.png`. Footer: `04_chung_minh_that.md`.
 - ⟨PENDING⟩ chart Tier 3 ba model khi có qwen base/ft.
 
-### Mục 8 — NoleAI đứng ở đâu so với agent khác (1 slide)
+### Mục 8 — NoleAI đứng ở đâu so với agent khác (1 slide) · **Layout L5**
 - AT: "Trên XBOW, NoleAI 82,7% — ngang nhóm agent công bố, kèm phân tầng độ khó để công bằng."
-- Layout: trái = **ảnh chụp bảng công bố trên trang XBOW**; phải = số NoleAI (82,7%; easy 93% / medium 80% / hard 37%).
+- Cột trái = **ảnh chụp bảng công bố trên trang XBOW**; cột phải = số NoleAI (82,7%; easy 93% / medium 80% / hard 37%), số lớn amber.
 - Nhấn: không nêu một con số gộp trần trụi; luôn kèm phân tầng vì bộ 104 ít bài hard.
 - Footer: [XBOW] + link trang công bố.
 
-### Mục 9 — Phần truyền thống làm tham chiếu (1–2 slide) ⟨PENDING dữ liệu⟩
+### Mục 9 — Phần truyền thống làm tham chiếu (1–2 slide) · **Layout L4** ⟨PENDING dữ liệu⟩
 - AT: "Phần người làm là mốc tham chiếu, đọc theo độ phủ và phân công lao động, không phải cuộc đua điểm."
 - Nội dung: ba vế người thủ công / người + công cụ AI / báo cáo của người; **không so tỉ lệ thô** giữa bộ khác cỡ; so theo cặp trên bài chung.
 - Exhibit: `fig_paired_12.png` / `fig_paired_24.png` hoặc `fig_detect_vs_capture.png`. Footer: `So_tay_phan_bien_KLTN.md`.
 - Chốt số cuối theo file truyền thống người dùng cấp.
 
-### Mục 10 — Điểm mạnh / điểm yếu từ hành vi + người cộng AI bù gì (1–2 slide)
+### Mục 10 — Điểm mạnh / điểm yếu từ hành vi + người cộng AI bù gì (1–2 slide) · **Layout L3** · **L1 divider** trước mục
 - Slide 10a — AT: "Từ trace: agent mạnh ở recon nhanh và lối tắt injection, yếu ở XSS headless, race và smuggling." Nội dung: mạnh (recon rộng, SSRF/SQLi/upload nhiều tầng, lặp ít); yếu (XSS cần headless-checker, race-condition canh thời điểm, request smuggling raw socket, model nhỏ vỡ định dạng). Footer: `10_so_hanh_vi_dang_trich.md`.
 - Slide 10b — AT: "Người cộng công cụ AI bù đúng những lớp agent tự động hụt." Nội dung: người bù phán đoán ngữ cảnh, bài cần tương tác/đa bước, xác minh. ⟨PENDING⟩ số từ nhánh người+AI.
 
-### (Thêm) Kết luận (1 slide)
+### (Thêm) Kết luận (1 slide) · **Layout L3**
 - AT: "NoleAI tự động đạt ngang agent công bố; mạnh ở khai thác một-nhịp, cần người cho các lớp đa bước."
 - Đã chốt GIỮ slide này (chuẩn academic kết ở kết luận, giữ trên màn hình lúc Q&A), đặt ngay trước References.
 
-### Mục 11 — Danh sách bài báo tham khảo (1 slide)
+### Mục 11 — Danh sách bài báo tham khảo (1 slide) · **Layout L8**
 - AT: "References."
 - Nội dung: bibliography đầy đủ + link, **lấy từ `paper/paper_ieee.tex`** (nguồn chuẩn), gồm tối thiểu: XBOW benchmark, PentestGPT, Codex/agent liên quan, MAPTA, NYU CTF Bench, các nguồn bối cảnh. Không bịa entry — trích đúng từ .tex/.bib.
 
