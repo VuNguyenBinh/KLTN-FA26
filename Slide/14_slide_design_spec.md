@@ -48,14 +48,15 @@ Gom theo phong cách, nêu rõ **lấy gì** từ mỗi mẫu. Đây là nguồn
 
 Deck dựng bằng `.pptx` (PowerPoint, để người dùng tự tinh chỉnh sau như quy ước). Pipeline bốn vai, chạy vòng dựng → kiểm chéo → sửa:
 
-| Vai | Agent + skill | Nhiệm vụ |
-|---|---|---|
-| **Builder** | `general-purpose` + skill `academic-pptx` **và** `pptx` | Dựng `.pptx` theo đúng Mục 3 + Mục 5. Gán shape-ID duy nhất (tránh PowerPoint "repair"), chèn ảnh có sẵn thay vì vẽ chart mới. |
-| **Kiểm nội dung/kiến thức** | `Explore` hoặc `general-purpose` | Đối chiếu từng số liệu, phát biểu, nhãn trong slide với `project/results/*.csv`, `paper/paper_ieee.tex`, `docs/`. Báo chỗ lệch tài liệu, số bịa, trích dẫn sai. |
-| **Kiểm trình bày trực quan** | `general-purpose` + skill `content-copy-designer` + `writing-clearly-and-concisely` | Kiểm nội dung có cô đọng, trực quan như mẫu Nhóm A/C không: quá chữ, thiếu action title, thiếu "so what", bố cục rối. |
-| **Đánh giá thẩm mỹ + sửa** | `general-purpose` + skill `design-critique` + `design-reviewer` | Render slide ra ảnh, chấm đẹp/xấu (phân cấp, khoảng trắng, màu, canh lề, tương phản), đề xuất sửa; Builder áp sửa. Lặp đến khi một lượt không còn lỗi mới. |
+| Vai | Agent + skill | Model (đã chốt) | Nhiệm vụ |
+|---|---|---|---|
+| **Builder** | `general-purpose` + skill `academic-pptx` **và** `pptx` | **Sonnet** | Dựng `.pptx` theo đúng Mục 3 + Mục 5. Gán shape-ID duy nhất (tránh PowerPoint "repair"), chèn ảnh có sẵn thay vì vẽ chart mới. Spec tọa độ L0–L8 đã rất chi tiết nên bám chỉ dẫn là đủ; nâng Opus nếu bản dựng đầu rối. |
+| **Kiểm nội dung/kiến thức** | `Explore` hoặc `general-purpose` | **Opus** (+ Opus chính tự verify) | Đối chiếu từng số liệu, phát biểu, nhãn trong slide với `project/results/*.csv`, `paper/paper_ieee.tex`, `docs/`. Báo chỗ lệch tài liệu, số bịa, trích dẫn sai. Cổng chí mạng: dùng model mạnh nhất. |
+| **Kiểm trình bày trực quan** | `general-purpose` + skill `content-copy-designer` + `writing-clearly-and-concisely` | **Haiku** (quét) → **Sonnet** (chốt) | Kiểm nội dung có cô đọng, trực quan như mẫu Nhóm A/C không: quá chữ, thiếu action title, thiếu "so what", bố cục rối. |
+| **Đánh giá thẩm mỹ + sửa** | `general-purpose` + skill `design-critique` + `design-reviewer` | **Sonnet** (vision) | Render slide ra ảnh, chấm đẹp/xấu (phân cấp, khoảng trắng, màu, canh lề, tương phản), đề xuất sửa; Builder áp sửa. Lặp đến khi một lượt không còn lỗi mới. |
 
-> Không spawn subagent nào cho tới khi người dùng yêu cầu. Khi set up, Builder đọc **cả** `academic-pptx` lẫn `pptx` trước khi viết code (theo yêu cầu của skill).
+> **Điều phối với model chính (Opus 4.8):** Builder dựng một lượt, ba reviewer chạy **song song** trên cùng bản .pptx rồi trả phát hiện về Opus chính. Opus chính làm trọng tài: gộp trùng, xử mâu thuẫn, và **tự tính lại mọi con số** reviewer nội dung nêu (không tin một chiều). Cổng số liệu chỉ qua khi Opus chính xác nhận "khớp CSV". Opus chính chốt danh sách sửa, giao Builder áp, lặp dựng→kiểm→sửa đến khi một lượt sạch.
+> Không dùng Fable (không khớp vai nào — các vai đều là code/kiểm chứng/vision). Không spawn subagent nào cho tới khi người dùng yêu cầu. Khi set up, Builder đọc **cả** `academic-pptx` lẫn `pptx` trước khi viết code (theo yêu cầu của skill).
 
 ---
 
