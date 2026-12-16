@@ -19,6 +19,8 @@
 
 Gom theo phong cách, nêu rõ **lấy gì** từ mỗi mẫu. Đây là nguồn cảm hứng; deck của ta theo "ngôn ngữ thiết kế chốt" ở Mục 3, không bê nguyên.
 
+> **Mẫu CHỦ ĐẠO (đã chốt): SlideModel Thesis** — professional/consulting, layout sạch hợp slide dữ liệu. **Canva Thesis** làm nguồn **polish cho slide khung** (tiêu đề, divider, context, agenda, kết luận), không dùng cho slide kết quả/biểu đồ. Nhóm A (beamer tối giản) là tham chiếu kỷ luật academic để không vượt mức màu mè. Chia vai: slide dữ liệu đi theo SlideModel + Nhóm A; slide khung lấy điểm nhấn từ Canva.
+
 **Nhóm A — Tối giản học thuật (ưu tiên cao nhất, hợp hội đồng):**
 - Beamer **Metropolis** — [doc PDF](https://anorien.csc.warwick.ac.uk/CRAN/web/packages/binb/vignettes/metropolisDemo.pdf) · chuẩn mực tối giản, ít nhiễu, nhiều khoảng trống cho nội dung, thanh tiến độ mảnh. Lấy: tỉ lệ trắng cao, không viền trang trí, progress bar.
 - Beamer academic tối giản (căn trái toàn bộ) — [jeet-g-shah.github.io/d1](https://jeet-g-shah.github.io/d1) · Lấy: căn trái tiêu đề + thân, tên tác giả + tên đề tài đặt ở **chân mỗi slide** (đúng yêu cầu footer của ta).
@@ -27,15 +29,15 @@ Gom theo phong cách, nêu rõ **lấy gì** từ mỗi mẫu. Đây là nguồn
 
 **Nhóm B — Thesis defense hiện đại (tham khảo bố cục + phần mục):**
 - Slidesgo Thesis Defense — [slidesgo.com/thesis-defense](https://slidesgo.com/thesis-defense) · Lấy: cấu trúc mục (context → RQ → method → results → discussion), divider đẹp.
-- SlideModel Thesis — [slidemodel.com/templates/tag/thesis](https://slidemodel.com/templates/tag/thesis) · Lấy: layout bảng so sánh, timeline phương pháp.
-- Canva Thesis Defense collection — [canva.com](https://www.canva.com/p/cwansstudio/collections/AZDkFsclaa9EabG5JUOArg) · Lấy: cách phối màu điểm nhấn tiết chế.
+- **SlideModel Thesis — CHỦ ĐẠO** — [slidemodel.com/templates/tag/thesis](https://slidemodel.com/templates/tag/thesis) · Lấy: layout tổng thể, bảng so sánh, timeline phương pháp, nền sạch cho slide dữ liệu.
+- **Canva Thesis Defense — POLISH slide khung** — [canva.com](https://www.canva.com/p/cwansstudio/collections/AZDkFsclaa9EabG5JUOArg) · Lấy: divider + title treatment bắt mắt cho tiêu đề/divider/context/agenda; KHÔNG dùng trên slide kết quả/biểu đồ.
 - Premast — hướng dẫn cấu trúc (không phải mẫu) — [premast.com](https://premast.com/blog/academic-presentation-templates-2025) · Lấy: lưới nhất quán, phân cấp type, dồn chi tiết vào speaker notes.
 
 **Nhóm C — Trình bày dữ liệu / biểu đồ (cho các slide so sánh tier, benchmark):**
 - ICLR 2024 talk slides — [iclr.cc PDF](https://iclr.cc/media/iclr-2024/Slides/18559.pdf) · Lấy: cách đặt một biểu đồ lớn + một câu "so what", chú thích tối giản.
 - Overleaf "Elegant slides" — [overleaf.com](https://www.overleaf.com/latex/templates/elegant-slides/yfqyhpprvdmg) · Lấy: bảng số liệu sạch, màu điểm nhấn chỉ để hướng mắt.
 
-> Ghi chú: các trang vendor (Slidesgo/SlideModel/Canva) là nguồn ý tưởng bố cục, không bê màu mè trang trí vào deck học thuật. Mẫu beamer Nhóm A là xương sống phong cách.
+> Ghi chú: SlideModel là mẫu chủ đạo cho bố cục tổng thể và slide dữ liệu; Canva chỉ cấp điểm nhấn cho slide khung; Nhóm A giữ kỷ luật tối giản để không vượt mức màu mè. Không bê màu mè trang trí vào slide phân tích.
 
 ---
 
@@ -96,6 +98,12 @@ Phân cấp bằng cỡ + đậm + hai font; không thêm font thứ ba.
 - Divider/section slide không cần footer.
 
 **Section divider (đã chốt dùng):** nền navy `#16324F`, chữ trắng, số + tên mục lớn (Space Grotesk), đặt trước mỗi mục lớn của outline. Không footer trên divider.
+
+**Chính sách hình ảnh (đã chốt — bắt buộc):**
+- **KHÔNG generate ảnh minh họa bằng AI** (không ảnh stock-AI, không clip-art bịa). Hình sai hoặc bịa bị cấm.
+- **Ưu tiên ảnh thật, nhất là ảnh đã có trong nghiên cứu:** biểu đồ từ `analyze.py`, ảnh luồng `NoleAI_archify_flow.png`, ảnh chụp bảng công bố của XBOW, ảnh chụp trace/console thật của agent, sơ đồ kiến trúc đã vẽ (archify/drawio). Ảnh benchmark của agent khác phải là **ảnh chụp thật** từ nguồn công bố, không vẽ lại.
+- Khi cần một hình mà không có ảnh thật: dựng **sơ đồ vector đơn giản ngay trong slide** (hộp + mũi tên, dùng bảng màu chốt), không thay bằng ảnh AI.
+- Mọi ảnh chèn giữ đúng tỉ lệ, không bóp méo; ảnh mượn ghi nguồn ở footer.
 
 ---
 
