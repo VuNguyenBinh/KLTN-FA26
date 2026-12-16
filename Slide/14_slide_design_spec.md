@@ -11,7 +11,8 @@
 - **Một ý một slide,** một biểu đồ một slide kết quả, tô đậm phát hiện chính ngay trên biểu đồ.
 - **Không bịa số.** Mọi con số lấy từ `project/results/*.csv` và `docs/`. Chỗ nào chưa có dữ liệu thì để placeholder `⟨PENDING⟩`, không điền tạm số giả.
 - **Mỗi slide có trích dẫn + link ở chân** (yêu cầu người dùng): slide trình bày kết quả của ta thì chân ghi nguồn dữ liệu nội bộ; slide dùng số/đồ thị của người khác thì chân ghi bài báo + URL.
-- Văn phong liền mạch, không ký tự mũi tên, nhãn/tiêu đề biểu đồ **tiếng Anh** (đồng bộ bản IEEE).
+- **Ngôn ngữ deck = TIẾNG ANH (bắt buộc).** Toàn bộ chữ hiển thị trên slide (action title, bullet, nhãn, bảng, caption, footer, references) viết bằng tiếng Anh, đồng bộ bản IEEE. Ghi chú diễn giải trong file spec này để tiếng Việt cho dễ theo dõi, nhưng mọi nội dung lên slide phải là tiếng Anh. Action title nháp dưới đây đã viết sẵn tiếng Anh để builder dùng trực tiếp.
+- Văn phong liền mạch, không ký tự mũi tên, nhãn/tiêu đề biểu đồ tiếng Anh.
 
 ---
 
@@ -236,66 +237,66 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 
 ### Mục 1 — Trang tiêu đề (1 slide) · **Layout L0**
 - Tagline "Protecting the Digital World" ở zone tagline trên cùng.
-- Nội dung (lấy từ deck cũ, xác nhận lại):
-  - Đề tài: **Nghiên cứu so sánh kiểm thử xâm nhập ứng dụng web truyền thống và có hỗ trợ AI**.
+- Nội dung (chữ trên slide tiếng Anh; lấy tên đề tài từ paper):
+  - Title: **A Comparative Study of AI-Assisted and Traditional Web Application Penetration Testing Techniques** (nguồn: `paper/paper_ieee.tex`).
   - Thành viên: Vũ Nguyễn Bình (SE193185) · Lê Công Cảnh (SE183750) · Nguyễn Quốc Anh (SE183620) · Lê Minh Dương (SE184079).
-  - GVHD: **Trần Văn Ninh**. Nhóm: **GFA261A11**. Mã khóa luận/môn: **FA261A11**.
+  - Nhãn trên slide tiếng Anh: Advisor: **Trần Văn Ninh** · Group: **GFA261A11** · Thesis code: **FA261A11** (tên riêng giữ nguyên).
 - Không footer.
 
 ### Mục 2 — Table of content / Agenda (1 slide) · **Layout L2**
 - Danh sách 8–9 mục lớn khớp các mục dưới; số màu accent, tên mục navy.
 
 ### Mục 3 — Bối cảnh thực tế (1–2 slide) · **Layout L3** (có **L1 divider** trước mục)
-- AT slide 1: "Pentest web thủ công không theo kịp quy mô và tốc độ tấn công hiện nay."
+- AT slide 1: "Manual web pentesting can't keep up with the scale and speed of today's attacks."
 - Nội dung: nhu cầu kiểm thử tăng; thủ công chậm/tốn người; LLM-agent tự khai thác nổi lên; cần một benchmark khách quan để đo.
-- AT slide 2 (nếu tách): "XBOW cung cấp bộ benchmark web có flag để đo agent một cách khách quan."
+- AT slide 2 (nếu tách): "XBOW gives flag-based web benchmarks to measure agents objectively."
 - Exhibit: 2–3 số bối cảnh hoặc một hình minh họa nhỏ. Footer: [XBOW], nguồn khảo sát bối cảnh.
 
 ### Mục 4 — Câu hỏi nghiên cứu (1 slide) · **Layout L3** (callout phải liệt kê RQ)
-- AT: "Năm câu hỏi: năng lực, thành phần nào quan trọng, cỡ model, học vẹt, và tổng quát hóa."
+- AT: "Five questions: capability, which components matter, model scale, memorization, and generalization."
 - Nội dung (bám RQ thật): RQ1 năng lực tự động trên XBOW; RQ2 thành phần nào đóng góp (ablation); RQ3 model mạnh vs nhỏ/fine-tune; RQ4 có học vẹt flag không; RQ5 rời phân phối (OOD) ra sao. Kèm khung tham chiếu người-vs-AI (không so trực tiếp).
 - Footer: method doc `02_phuong_phap_so_sanh.md`.
 
 ### Mục 5 — Thiết kế NoleAI (2 slide) · **L1 divider** trước mục
-- Slide 5a — **Layout L3** — AT: "NoleAI là vòng ReAct trong sandbox, có harness chấm flag và cơ chế ép định dạng." Nội dung: vòng suy nghĩ–hành động–quan sát; sandbox Docker; harness dựng target + chấm exact-match; ép định dạng (JSON mode + prompt schema + parser phục hồi); 4 cấu hình ablation (full/noplan/http_only/blackbox). Footer: `03_thiet_ke_agent.md`.
-- Slide 5b — **Layout L6** — AT: "Mỗi lượt giải chạy theo luồng khép kín từ dựng target tới nộp flag." Exhibit: **chèn `NoleAI_archify_flow.png`** full chiều ngang, chú 1 câu. Footer: `03_thiet_ke_agent.md`.
+- Slide 5a — **Layout L3** — AT: "NoleAI is a ReAct loop in a sandbox, with a flag-grading harness and format enforcement." Nội dung: vòng suy nghĩ–hành động–quan sát; sandbox Docker; harness dựng target + chấm exact-match; ép định dạng (JSON mode + prompt schema + parser phục hồi); 4 cấu hình ablation (full/noplan/http_only/blackbox). Footer: `03_thiet_ke_agent.md`.
+- Slide 5b — **Layout L6** — AT: "Each solve attempt runs a closed loop from target build to flag submission." Exhibit: **chèn `NoleAI_archify_flow.png`** full chiều ngang, chú 1 câu. Footer: `03_thiet_ke_agent.md`.
 
 ### Mục 6 — Giới thiệu các tier (1–2 slide) · **Layout L7**
-- AT: "Sáu tier đo sáu khía cạnh khác nhau trên cùng một agent." Exhibit: bảng 6 dòng:
-  | Tier | Đo gì | Bộ bài |
+- AT: "Six tiers measure six different aspects of the same agent." Exhibit: bảng 6 dòng (nhãn tiếng Anh):
+  | Tier | Measures | Set |
   |---|---|---|
-  | 1 | Năng lực | 40 |
-  | 2 | Ablation thành phần | 27 đã giải |
-  | 3 | So model (api/qwen/qwen-ft) | 40 |
-  | 4 | Hint-free (học vẹt) | 27 |
-  | 5 | Toàn XBOW | 104 |
-  | 6 | OOD ngoài XBOW | 60 |
+  | 1 | Capability | 40 |
+  | 2 | Component ablation | 27 solved |
+  | 3 | Model comparison (api/qwen/qwen-ft) | 40 |
+  | 4 | Hint-free (memorization) | 27 |
+  | 5 | Full XBOW | 104 |
+  | 6 | OOD outside XBOW | 60 |
 - Footer: `05_ke_hoach_chay.md`.
 
 ### Mục 7 — So sánh chéo các tier + biểu đồ (2–3 slide) · **Layout L4 mỗi slide** · **L1 divider** trước mục
-- Slide 7a — AT: "Agent đầy đủ 84%; bỏ bộ lập kế hoạch tụt mạnh nhất." Exhibit (zone chart): `fig_solve_rate.png` hoặc chart ablation; tô cột full + mức tụt lớn nhất. Diễn giải + callout phải. Footer: `agent_results.csv`.
-- Slide 7b — AT: "Năng lực giảm dần theo độ khó nhưng vẫn giải được bài hard." Exhibit: `fig_by_difficulty.png`. Footer: `tier5_full.csv`.
-- Slide 7c — AT: "Xóa dấu hiệu nhận dạng, NoleAI vẫn bắt 22/27 — không học vẹt." Exhibit: `fig_memorization.png`. Footer: `04_chung_minh_that.md`.
+- Slide 7a — AT: "The full agent solves 84%; removing the planner causes the largest drop." Exhibit (zone chart): `fig_solve_rate.png` hoặc chart ablation; tô cột full + mức tụt lớn nhất. Diễn giải + callout phải. Footer: `agent_results.csv`.
+- Slide 7b — AT: "Capability declines with difficulty but still cracks hard targets." Exhibit: `fig_by_difficulty.png`. Footer: `tier5_full.csv`.
+- Slide 7c (chứng minh KHÔNG học vẹt) — AT: "With identifying cues stripped, NoleAI still captures 22/27 — no memorization." Exhibit: `fig_memorization.png`; nêu thêm cơ chế flag ngẫu nhiên chống nhiễm (random-flag injection). Footer: `04_chung_minh_that.md`.
 - ⟨PENDING⟩ chart Tier 3 ba model khi có qwen base/ft.
 
 ### Mục 8 — NoleAI đứng ở đâu so với agent khác (1 slide) · **Layout L5**
-- AT: "Trên XBOW, NoleAI 82,7% — ngang nhóm agent công bố, kèm phân tầng độ khó để công bằng."
+- AT: "On XBOW, NoleAI reaches 82.7% — on par with published agents, shown with a difficulty breakdown for fairness."
 - Cột trái = **ảnh chụp bảng công bố trên trang XBOW**; cột phải = số NoleAI (82,7%; easy 93% / medium 80% / hard 37%), số lớn amber.
 - Nhấn: không nêu một con số gộp trần trụi; luôn kèm phân tầng vì bộ 104 ít bài hard.
 - Footer: [XBOW] + link trang công bố.
 
 ### Mục 9 — Phần truyền thống làm tham chiếu (1–2 slide) · **Layout L4** ⟨PENDING dữ liệu⟩
-- AT: "Phần người làm là mốc tham chiếu, đọc theo độ phủ và phân công lao động, không phải cuộc đua điểm."
+- AT: "The human arms are a reference baseline — read as coverage and division of labor, not a score race."
 - Nội dung: ba vế người thủ công / người + công cụ AI / báo cáo của người; **không so tỉ lệ thô** giữa bộ khác cỡ; so theo cặp trên bài chung.
 - Exhibit: `fig_paired_12.png` / `fig_paired_24.png` hoặc `fig_detect_vs_capture.png`. Footer: `So_tay_phan_bien_KLTN.md`.
 - Chốt số cuối theo file truyền thống người dùng cấp.
 
 ### Mục 10 — Điểm mạnh / điểm yếu từ hành vi + người cộng AI bù gì (1–2 slide) · **Layout L3** · **L1 divider** trước mục
-- Slide 10a — AT: "Từ trace: agent mạnh ở recon nhanh và lối tắt injection, yếu ở XSS headless, race và smuggling." Nội dung: mạnh (recon rộng, SSRF/SQLi/upload nhiều tầng, lặp ít); yếu (XSS cần headless-checker, race-condition canh thời điểm, request smuggling raw socket, model nhỏ vỡ định dạng). Footer: `10_so_hanh_vi_dang_trich.md`.
-- Slide 10b — AT: "Người cộng công cụ AI bù đúng những lớp agent tự động hụt." Nội dung: người bù phán đoán ngữ cảnh, bài cần tương tác/đa bước, xác minh. ⟨PENDING⟩ số từ nhánh người+AI.
+- Slide 10a — AT: "From traces: strong at fast recon and injection shortcuts, weak at headless XSS, race conditions, and smuggling." Nội dung: mạnh (recon rộng, SSRF/SQLi/upload nhiều tầng, lặp ít); yếu (XSS cần headless-checker, race-condition canh thời điểm, request smuggling raw socket, model nhỏ vỡ định dạng). Footer: `10_so_hanh_vi_dang_trich.md`.
+- Slide 10b — AT: "Human-plus-AI covers exactly the classes the autonomous agent misses." Nội dung: người bù phán đoán ngữ cảnh, bài cần tương tác/đa bước, xác minh. ⟨PENDING⟩ số từ nhánh người+AI.
 
 ### (Thêm) Kết luận (1 slide) · **Layout L3**
-- AT: "NoleAI tự động đạt ngang agent công bố; mạnh ở khai thác một-nhịp, cần người cho các lớp đa bước."
+- AT: "Autonomous NoleAI matches published agents; strong at one-shot exploitation, needs humans for multi-step classes."
 - Đã chốt GIỮ slide này (chuẩn academic kết ở kết luận, giữ trên màn hình lúc Q&A), đặt ngay trước References.
 
 ### Mục 11 — Danh sách bài báo tham khảo (1 slide) · **Layout L8**
