@@ -109,7 +109,9 @@ Phân cấp bằng cỡ + đậm + hai font; không thêm font thứ ba.
 
 ## 3b. Layout master — vị trí cụ thể của chữ và nội dung
 
-Khổ **16:9 = 13,333" × 7,5"**. Lề 0,5" bốn phía. Tọa độ dưới đây tính bằng inch `(x, y)` với gốc góc trên-trái; mọi slide nội dung dùng chung ba băng cố định:
+Khổ **16:9 = 13,333" × 7,5"** (preset "Widescreen"). Lề 0,5" bốn phía.
+
+> ⚠️ **Set khổ slide = 13,333×7,5 ngay khi tạo deck.** PowerPoint có hai preset 16:9: "Widescreen" (13,333×7,5) và "On-screen Show 16:9" (10×5,625). Deck cũ `KTLN_slide.pptx` dùng 10×5,625; deck MỚI dùng 13,333×7,5 để mọi tọa độ dưới đây khớp. Nếu builder để rơi về 10×5,625 thì phải nhân mọi tọa độ với 0,75 — tránh bằng cách đặt khổ đúng từ đầu. Tọa độ dưới đây tính bằng inch `(x, y)` với gốc góc trên-trái; mọi slide nội dung dùng chung ba băng cố định:
 
 - **Băng tiêu đề (action title):** `(0.5, 0.45)` rộng 12,33" cao 0,9". Space Grotesk Bold 26–28 pt, màu navy, căn trái.
 - **Vùng nội dung:** `y` từ 1,55" đến 6,75".
