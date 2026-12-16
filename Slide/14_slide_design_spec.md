@@ -237,6 +237,7 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 
 ### Mục 1 — Trang tiêu đề (1 slide) · **Layout L0**
 - Tagline "Protecting the Digital World" ở zone tagline trên cùng.
+- **Khung đề tài (bám sát xuyên suốt):** nghiên cứu **so sánh kiểm thử xâm nhập truyền thống và AI tích hợp**. Đây là trục chính — phần Context và Conclusion phải nói về **so sánh hai lối làm**, không được trượt thành "giới thiệu NoleAI giỏi". NoleAI là công cụ đo vế AI trong phép so sánh đó.
 - Nội dung (chữ trên slide tiếng Anh; lấy tên đề tài từ paper):
   - Title: **A Comparative Study of AI-Assisted and Traditional Web Application Penetration Testing Techniques** (nguồn: `paper/paper_ieee.tex`).
   - Thành viên: Vũ Nguyễn Bình (SE193185) · Lê Công Cảnh (SE183750) · Nguyễn Quốc Anh (SE183620) · Lê Minh Dương (SE184079).
@@ -247,19 +248,20 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 - Danh sách 8–9 mục lớn khớp các mục dưới; số màu accent, tên mục navy.
 
 ### Mục 3 — Bối cảnh thực tế (1–2 slide) · **Layout L3** (có **L1 divider** trước mục)
-- AT slide 1: "Manual web pentesting can't keep up with the scale and speed of today's attacks."
-- Nội dung: nhu cầu kiểm thử tăng; thủ công chậm/tốn người; LLM-agent tự khai thác nổi lên; cần một benchmark khách quan để đo.
-- AT slide 2 (nếu tách): "XBOW gives flag-based web benchmarks to measure agents objectively."
-- Exhibit: 2–3 số bối cảnh hoặc một hình minh họa nhỏ. Footer: [XBOW], nguồn khảo sát bối cảnh.
+- AT slide 1: "Web pentesting is shifting from manual craft to AI-assisted automation — and the two need a fair comparison."
+- Nội dung (bám khung so sánh): nhu cầu kiểm thử tăng; **lối truyền thống** (người + công cụ không-AI) chậm, tốn người, phụ thuộc kỹ năng; **lối AI tích hợp** (agent tự khai thác) nổi lên nhưng chưa rõ thực lực; cần đo hai bên trên cùng sân để biết AI thay được gì và còn thiếu gì.
+- AT slide 2 (nếu tách): "XBOW gives flag-based web benchmarks to measure both sides objectively."
+- Exhibit: 2–3 số bối cảnh hoặc sơ đồ vector hai lối làm. Footer: [XBOW], nguồn khảo sát bối cảnh.
 
 ### Mục 4 — Câu hỏi nghiên cứu (1 slide) · **Layout L3** (callout phải liệt kê RQ)
 - AT: "Five questions: capability, which components matter, model scale, memorization, and generalization."
 - Nội dung (bám RQ thật): RQ1 năng lực tự động trên XBOW; RQ2 thành phần nào đóng góp (ablation); RQ3 model mạnh vs nhỏ/fine-tune; RQ4 có học vẹt flag không; RQ5 rời phân phối (OOD) ra sao. Kèm khung tham chiếu người-vs-AI (không so trực tiếp).
 - Footer: method doc `02_phuong_phap_so_sanh.md`.
 
-### Mục 5 — Thiết kế NoleAI (2 slide) · **L1 divider** trước mục
+### Mục 5 — Thiết kế NoleAI (3 slide) · **L1 divider** trước mục
 - Slide 5a — **Layout L3** — AT: "NoleAI is a ReAct loop in a sandbox, with a flag-grading harness and format enforcement." Nội dung: vòng suy nghĩ–hành động–quan sát; sandbox Docker; harness dựng target + chấm exact-match; ép định dạng (JSON mode + prompt schema + parser phục hồi); 4 cấu hình ablation (full/noplan/http_only/blackbox). Footer: `03_thiet_ke_agent.md`.
 - Slide 5b — **Layout L6** — AT: "Each solve attempt runs a closed loop from target build to flag submission." Exhibit: **chèn `NoleAI_archify_flow.png`** full chiều ngang, chú 1 câu. Footer: `03_thiet_ke_agent.md`.
+- Slide 5c — **Layout L3** — AT: "The harness makes memorization useless: the flag only exists after a real exploit on a live target." Nội dung (thiết kế harness chống học vẹt): mỗi bài dựng **target sống** trong Docker và chấm **exact-match flag 64-hex**; flag **chỉ lấy được bằng khai thác thật** trên instance đang chạy, không nằm trong prompt/đề; **flag ngẫu nhiên hóa mỗi lần build** nên không có đáp án cố định để nhớ; grey-box chỉ cấp lớp lỗ hổng + URL. Vì vậy điểm số phản ánh năng lực khai thác thực, không phải thuộc lòng. Footer: `04_chung_minh_that.md`, `03_thiet_ke_agent.md`.
 
 ### Mục 6 — Giới thiệu các tier (1–2 slide) · **Layout L7**
 - AT: "Six tiers measure six different aspects of the same agent." Exhibit: bảng 6 dòng (nhãn tiếng Anh):
@@ -276,7 +278,11 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 ### Mục 7 — So sánh chéo các tier + biểu đồ (2–3 slide) · **Layout L4 mỗi slide** · **L1 divider** trước mục
 - Slide 7a — AT: "The full agent solves 84%; removing the planner causes the largest drop." Exhibit (zone chart): `fig_solve_rate.png` hoặc chart ablation; tô cột full + mức tụt lớn nhất. Diễn giải + callout phải. Footer: `agent_results.csv`.
 - Slide 7b — AT: "Capability declines with difficulty but still cracks hard targets." Exhibit: `fig_by_difficulty.png`. Footer: `tier5_full.csv`.
-- Slide 7c (chứng minh KHÔNG học vẹt) — AT: "With identifying cues stripped, NoleAI still captures 22/27 — no memorization." Exhibit: `fig_memorization.png`; nêu thêm cơ chế flag ngẫu nhiên chống nhiễm (random-flag injection). Footer: `04_chung_minh_that.md`.
+- Slide 7c (chứng minh KHÔNG học vẹt — bằng chứng thực nghiệm) — AT: "Three independent tests show NoleAI exploits, not memorizes." Exhibit: `fig_memorization.png` (original vs hint-free). Ba luận điểm đo được:
+  1. **Hint-free (Tier 4):** xóa dấu hiệu nhận dạng bài, vẫn bắt **22/27** — không dựa vào nhận diện bài.
+  2. **Black-box config (ablation Tier 2):** giấu gợi ý lớp lỗ hổng, agent vẫn tự dò ra và giải — không cần "biết trước" bài.
+  3. **Tier 6 OOD:** làm **53/60 bài NGOÀI bộ XBOW** — tổng quát sang target chưa từng thấy, loại khả năng thuộc lòng XBOW.
+  Cộng với harness flag-ngẫu-nhiên trên live target (Mục 5c): không có đáp án cố định để nhớ. Footer: `04_chung_minh_that.md`, `tier6_ood.csv`.
 - ⟨PENDING⟩ chart Tier 3 ba model khi có qwen base/ft.
 
 ### Mục 8 — NoleAI đứng ở đâu so với agent khác (1 slide) · **Layout L5**
@@ -296,7 +302,8 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 - Slide 10b — AT: "Human-plus-AI covers exactly the classes the autonomous agent misses." Nội dung: người bù phán đoán ngữ cảnh, bài cần tương tác/đa bước, xác minh. ⟨PENDING⟩ số từ nhánh người+AI.
 
 ### (Thêm) Kết luận (1 slide) · **Layout L3**
-- AT: "Autonomous NoleAI matches published agents; strong at one-shot exploitation, needs humans for multi-step classes."
+- AT: "AI-assisted pentesting matches traditional work on most targets and adds speed, but humans still cover the multi-step classes it misses."
+- Nội dung (bám khung so sánh truyền thống vs AI tích hợp): AI tự động đạt độ phủ ngang vế truyền thống trên phần lớn bài và nhanh hơn; vế truyền thống/người vẫn cần cho lớp đa bước, tương tác, phán đoán ngữ cảnh; kết hợp người + AI cho độ phủ cao nhất. Không kết bằng "NoleAI giỏi" mà bằng **kết luận so sánh hai lối làm**.
 - Đã chốt GIỮ slide này (chuẩn academic kết ở kết luận, giữ trên màn hình lúc Q&A), đặt ngay trước References.
 
 ### Mục 11 — Danh sách bài báo tham khảo (1 slide) · **Layout L8**
