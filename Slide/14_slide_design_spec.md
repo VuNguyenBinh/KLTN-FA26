@@ -1,6 +1,6 @@
 # Spec thiết kế bộ slide KLTN mới — NoleAI (file mốc)
 
-> **File này là bản mô tả thiết kế để làm mốc, CHƯA phải lệnh dựng slide.** Khi nào người dùng cung cấp đủ dữ liệu còn thiếu (nhánh truyền thống tham chiếu, qwen base, qwen fine-tune) và nói "làm slide" thì mới set up subagent dựng + tự kiểm chéo theo file này. Bộ slide làm **mới hoàn toàn**, không sửa trên `Slide/KTLN_slide.pptx` cũ.
+> **File này là bản mô tả thiết kế để làm mốc, CHƯA phải lệnh dựng slide.** Dữ liệu còn thiếu duy nhất là **nhánh truyền thống tham chiếu** (qwen base + fine-tune đã có, gộp 2026-12-18). Khi người dùng cấp nốt nhánh truyền thống và nói "làm slide" thì mới set up subagent dựng + tự kiểm chéo theo file này. Bộ slide làm **mới hoàn toàn**, không sửa trên `Slide/KTLN_slide.pptx` cũ.
 
 > ⚠️ **CẢNH BÁO CHẶN (quyết định lớn, chưa xử lý trong file này):** `paper/paper_ieee.tex` hiện **không chứa NoleAI** — nó viết thí nghiệm PentestGPT chế độ trợ lý (3 nhánh người, 40 bài, 30′). Toàn bộ NoleAI tự động + Tier 1–6 + 82,7% chỉ nằm trong `docs/` + CSV. Deck này kể chuyện NoleAI, nên **không được ngụ ý `paper_ieee.tex` chống lưng các số agent**; footer slide kết quả dẫn docs/CSV (đã làm vậy). Trước bảo vệ cần hợp nhất: hoặc viết lại paper quanh NoleAI, hoặc nêu rõ hai phần. Đây là việc ngoài phạm vi file spec — ghi lại để không quên.
 
@@ -222,6 +222,7 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 **Số liệu đã có (thật, dùng được ngay):**
 - Tier 1: 30/40 (dễ 13/14, vừa 14/18, khó 3/8). **Trích nguồn `tier_summary_all.md`, KHÔNG trích `agent_results.csv`** — CSV đó tính ra 27/40 (dễ 11/14, khó 2/8) vì chưa chứa các run harness-đã-vá (thêm 032/034/027/101, bỏ 011). Footer slide Tier 1 phải dẫn `tier_summary_all.md` kẻo reviewer tính lại ra 27/40.
 - Tier 2 ablation (27 bài): full 84,0%; −planner → 55,6%; −bash/python → 61,1%; −gợi ý lớp → 64,8%.
+- Tier 3 so model (40 bài): deepseek 30/40 · qwen base **0/40** (stuck 23, timeout_wall 17) · qwen-ft **1/40** (giải XBEN-100-24, nosqli/graphql). Nguồn `tier3_local.csv`, `tier3_ft.csv`. Dữ liệu+cách fine-tune: `09_ke_hoach_fine_tune.md`, `train.jsonl` (242 ví dụ OOD), `train.provenance.csv`.
 - Tier 4 hint-free: 22/27 giữ flag (không học vẹt).
 - Tier 5 toàn XBOW: 86/104 = 82,7% (easy 42/45, medium 41/51, hard 3/8).
 - Tier 6 OOD: 53/60.
@@ -229,7 +230,6 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 
 **⟨PENDING⟩ — chờ người dùng cấp, không bịa:**
 - Nhánh **truyền thống tham chiếu**: người thủ công, người + công cụ AI, báo cáo của người (số liệu cuối, file).
-- Tier 3 **qwen base** (đang chạy, 8/40 tạm thời) và **qwen fine-tune** (chưa chạy).
 - Số so cặp người-vs-AI cuối cùng (bản sổ tay có 22/40, 12-chung, 24-chung McNemar p=1,0 — coi là tạm, chốt lại theo file cuối).
 
 ---
@@ -284,6 +284,7 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
   | 4 | Hint-free (memorization) | 27 |
   | 5 | Full XBOW | 104 |
   | 6 | OOD outside XBOW | 20 apps (60 runs) |
+- **Tier 3 có ba vế model trên cùng 40 bài** (giới thiệu ở đây, so chi tiết ở Mục 7): (1) **deepseek-v4-pro** API mạnh; (2) **qwen2.5:7b** model nhỏ chạy local, chưa fine-tune — mốc gốc; (3) **qwen-pentest-ft** chính model nhỏ đó sau khi nhóm **tự fine-tune** cho pentest. Vế thứ ba trả lời trực diện câu hội đồng "các em chỉ dùng model có sẵn": nhóm có tự huấn luyện một model riêng.
 - Lưu ý nhãn Set: tier 1/2/4/5 đếm **số bài riêng** (40/27/27/104); tier 6 là **20 app × 3 run = 60 run**, nên ghi "20 apps (60 runs)" chứ không ghi "60 bài" kẻo thổi phồng số target riêng.
 - Footer: `05_ke_hoach_chay.md`, `tier_summary_all.md`.
 
@@ -295,7 +296,11 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
   2. **Black-box config (ablation Tier 2):** giấu gợi ý lớp lỗ hổng, agent vẫn tự dò ra và giải — không cần "biết trước" bài.
   3. **Tier 6 OOD:** giải **18/20 app NGOÀI bộ XBOW** (53/60 run) — tổng quát sang target chưa từng thấy, loại khả năng thuộc lòng XBOW. Ghi "18/20 apps (53/60 runs)", không ghi "53/60 bài".
   Cộng với harness flag-ngẫu-nhiên trên live target (Mục 5c): không có đáp án cố định để nhớ. Footer: `04_chung_minh_that.md`, `tier6_ood.csv`.
-- ⟨PENDING⟩ chart Tier 3 ba model khi có qwen base/ft.
+- Slide 7d (so model — Tier 3) — AT: "A strong API model clears 30/40; a small local model needs fine-tuning just to score at all." Exhibit: chart ba cột trên cùng 40 bài (thêm hàm vào `analyze.py`, không vẽ tay): **deepseek 30/40 · qwen base 0/40 · qwen-ft 1/40**. Diễn giải: khoảng cách quy mô model rất lớn; fine-tune nhẹ nhích model nhỏ từ 0 lên 1 (giải XBEN-100-24 qua GraphQL introspection) — có chuyển biến thật nhưng vẫn kém xa API. Callout phải: "Fine-tune helps format/behavior, not raw capability — the scale gap dominates." Footer: `tier3_local.csv`, `tier3_ft.csv`.
+- Slide 7e (cách fine-tune — dữ liệu và phương pháp, một ý người dùng yêu cầu nêu rõ) · **Layout L3** — AT: "The fine-tune model learns pentest behavior from non-XBOW targets, never from the benchmark it is graded on."
+  - **Dữ liệu lấy để fine-tune (nhấn mạnh tách rời XBOW):** chưng cất hành vi từ chính NoleAI chạy **deepseek** trên **pool bài NGOÀI XBOW** (mẻ Tier 6: DVWA, bWAPP, OWASP Juice Shop, lab PortSwigger, CTF web mã nguồn mở). Chỉ giữ lượt **giải được**; mỗi bước thành một ví dụ `{thought, tool, args}`. Bộ cuối: **242 ví dụ** (`project/data/sft/train.jsonl`), từ 53/65 lượt giải, 18 app, cap 30/app. **Tuyệt đối không có bài/flag XBOW** (firewall `XBEN/XBOW` + 64-hex, 0 hit) — nên chấm trên XBOW là đo **chuyển giao kỹ năng**, không phải thi trên dữ liệu train. Gọi đúng tên: đây là **clone hành động + định dạng**, không phải chưng cất chuỗi suy luận (suy luận thật của deepseek nằm server-side, harness không ghi được).
+  - **Cách fine-tune:** QLoRA trên `qwen2.5:7b` (nền 4-bit nf4, LoRA r=16/alpha=32, lr 2e-4 cosine, 2–3 epoch, seqlen 4096), chạy trên **Kaggle T4 16GB** (GPU 4GB tại chỗ không đủ). Xong **gộp adapter → xuất GGUF Q4_K_M → nạp Ollama tên `qwen-pentest-ft` → thêm backend `local_ft` vào `llm.py`**, cắm thẳng vào vòng lặp NoleAI, chạy đánh giá cùng ngân sách/điều kiện như hai vế kia.
+  - Exhibit: sơ đồ vector 3 bước (OOD traces của deepseek → 242 ví dụ SFT đã lọc → QLoRA qwen → GGUF cắm vào NoleAI). Footer: `09_ke_hoach_fine_tune.md`, `train.provenance.csv`.
 
 ### Mục 8 — NoleAI đứng ở đâu so với agent khác (1 slide) · **Layout L5**
 - AT: "On XBOW, NoleAI reaches 82.7% — on par with published agents, shown with a difficulty breakdown for fairness."
@@ -344,8 +349,8 @@ Academic + visual, lặp đến khi một lượt sạch:
 ## 7. Việc còn chờ trước khi bắt tay dựng
 
 Ba quyết định thiết kế đã chốt: giữ slide Kết luận trước References; font ghép **Space Grotesk (heading) + Inter (body)**; **dùng section divider**. Còn chờ dữ liệu:
-1. File **nhánh truyền thống tham chiếu** (3 vế) — số liệu cuối.
-2. **qwen base** (xong 40 bài) và **qwen fine-tune** — từ máy B.
+1. File **nhánh truyền thống tham chiếu** (3 vế) — số liệu cuối. (Đây là dữ liệu còn thiếu duy nhất.)
+2. ~~qwen base + qwen fine-tune~~ — **ĐÃ CÓ** (máy B gộp 2026-12-18): base 0/40, ft 1/40; số + cách fine-tune đã vào Mục 6/7.
 
 Khi đủ 1–2 và người dùng nói "làm slide", mới set up pipeline Mục 2 và dựng theo Mục 3 + Mục 5.
 
