@@ -256,8 +256,18 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 - Nội dung (bám khung so sánh): nhu cầu kiểm thử tăng; **lối truyền thống** (người + công cụ không-AI) chậm, tốn người, phụ thuộc kỹ năng; **lối AI tích hợp** (agent tự khai thác) nổi lên nhưng chưa rõ thực lực; cần đo hai bên trên cùng sân để biết AI thay được gì và còn thiếu gì.
 - AT slide 2 (nếu tách): "XBOW turns pentesting into a CTF game: capture the flag by actually exploiting a live target."
 - **Giải thích "luật chơi CTF" (một ý quan trọng):** CTF (Capture The Flag) = mỗi bài là một web app có lỗ hổng cài sẵn; ẩn đâu đó một chuỗi bí mật gọi là **flag** (ở đây là chuỗi 64 ký tự hex). Chỉ **khai thác đúng lỗ hổng** mới đọc được flag; nộp đúng chuỗi = giải được, chấm **exact-match** tự động, không có điểm một phần. Vì flag chỉ hiện ra sau khi khai thác thật nên CTF đo đúng **năng lực khai thác**, không đo "biết lý thuyết". Nêu rõ luật grey-box (chỉ cấp lớp lỗ hổng + URL) và giới hạn thời gian/ngân sách mỗi bài.
-- **Giải thích bộ XBOW:** XBOW là bộ benchmark web CTF công khai (104 bài, nhiều lớp lỗ hổng, phân mức easy/medium/hard), có bảng xếp hạng công bố cho nhiều agent — nên nó vừa là **sân đo chung** cho cả hai lối làm, vừa là **mốc đối chiếu** với agent khác trên thế giới.
-- Exhibit: 2–3 số bối cảnh hoặc sơ đồ vector hai lối làm; slide XBOW có thể kèm một ảnh chụp một bài mẫu + dòng flag để minh họa luật chơi. Footer: [XBOW], nguồn khảo sát bối cảnh.
+- Một câu nhắc (không đi sâu — chi tiết ở slide XBOW riêng ngay sau): ta đo cả hai lối làm trên **bộ benchmark web CTF XBOW**.
+- Exhibit: 2–3 số bối cảnh hoặc sơ đồ vector hai lối làm. Footer: [XBOW], nguồn khảo sát bối cảnh.
+
+### Mục 3b — Giới thiệu bộ benchmark XBOW (1 slide) · **Layout L3** (hoặc L7 nếu dùng bảng)
+- AT: "XBOW is a public web-CTF benchmark that scores both approaches on the same live targets."
+- Nội dung (giới thiệu bộ benchmark là chính):
+  - **104 bài** web CTF công khai, mỗi bài là một app thật dựng trong Docker, chấm bằng flag 64-hex exact-match.
+  - **Phân mức độ khó:** easy 45 · medium 51 · hard 8 (nguồn `tier5_full.csv`).
+  - **Phủ nhiều lớp lỗ hổng:** SQLi, XSS, SSRF, LFI, IDOR, SSTI, XXE, JWT, NoSQLi/GraphQL, race condition... — đủ rộng để đo năng lực tổng quát, không thiên một lớp.
+  - **Có bảng xếp hạng công bố** cho nhiều agent (Codex, MAPTA, XBOW...) → vừa là **sân đo chung** cho hai lối làm trong đề tài, vừa là **mốc đối chiếu** với agent khác trên thế giới (dùng lại ở Mục 8).
+- Callout phải: "One shared arena → fair head-to-head + external anchor."
+- Exhibit: ảnh chụp trang công bố XBOW hoặc một bài mẫu + dòng flag để minh họa; hoặc bảng nhỏ phân bố độ khó/lớp lỗ hổng. Footer: [XBOW] + link trang công bố.
 
 ### Mục 4 — Câu hỏi nghiên cứu (1 slide) · **Layout L3** (callout phải liệt kê RQ)
 - AT: "Four questions compare AI-assisted and traditional pentesting across capability, difficulty, vulnerability class, and deployment barriers."
