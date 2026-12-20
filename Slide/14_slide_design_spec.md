@@ -175,6 +175,7 @@ Zones: bullets `(0.5,1.6,7.6×5.0)` Inter 20 căn trái (tối đa ~5 bullet, �
 +------------------------------------------+
 ```
 Zones: chart `(0.5,1.6,6.7×5.0)` giữ tỉ lệ gốc; diễn giải `(7.5,1.7,5.3×3.0)` Inter 20 bullet; callout phát hiện chính `(7.5,4.9,5.3×1.6)` nền amber nhạt, chữ navy đậm. Tô phát hiện chính ngay trên chart khi được.
+**Ngân sách chữ L4 (luật cứng — agent thẩm mỹ 2026-12-20):** vùng diễn giải ở Inter 20pt chứa **~9 dòng** (mỗi dòng ~5–6 từ); callout **≤3 dòng**. Tối đa **2 bullet diễn giải + 1 callout**. Vượt mức này thì tách slide, không nhồi. Chữ nhiều hơn đưa speaker notes.
 
 **L5 — Two-up so sánh (NoleAI vs agent khác).**
 ```
@@ -299,19 +300,32 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 - Lưu ý nhãn Set: tier 1/2/4/5 đếm **số bài riêng** (40/27/27/104); tier 6 là **20 app × 3 run = 60 run**, nên ghi "20 apps (60 runs)" chứ không ghi "60 bài" kẻo thổi phồng số target riêng.
 - Footer: `05_ke_hoach_chay.md`, `tier_summary_all.md`.
 
-### Mục 7 — So sánh chéo các tier + biểu đồ (2–3 slide) · **Layout L4 mỗi slide** · **L1 divider** trước mục
+### Mục 7 — So sánh chéo các tier + biểu đồ (6 slide: 7a, 7b, 7c, 7d-chart, 7d-why, 7e) · **L1 divider** trước mục
 - Slide 7a — AT: "The full agent solves 84%; removing the planner causes the largest drop." Exhibit (zone chart): `fig_solve_rate.png` hoặc chart ablation; tô cột full + mức tụt lớn nhất. Diễn giải + callout phải. Footer: `agent_results.csv`.
 - Slide 7b — AT: "Capability declines with difficulty but still cracks hard targets." Exhibit: `fig_by_difficulty.png`. Footer: `tier5_full.csv`.
-- Slide 7c (chứng minh KHÔNG học vẹt — bằng chứng thực nghiệm) — AT: "Three independent tests show NoleAI exploits, not memorizes." Exhibit: `fig_memorization.png` (original vs hint-free). Ba luận điểm đo được:
-  1. **Hint-free (Tier 4):** xóa dấu hiệu nhận dạng bài, vẫn bắt **22/27** — không dựa vào nhận diện bài.
-  2. **Black-box config (ablation Tier 2):** giấu gợi ý lớp lỗ hổng, agent vẫn tự dò ra và giải — không cần "biết trước" bài.
-  3. **Tier 6 OOD:** giải **18/20 app NGOÀI bộ XBOW** (53/60 run) — tổng quát sang target chưa từng thấy, loại khả năng thuộc lòng XBOW. Ghi "18/20 apps (53/60 runs)", không ghi "53/60 bài".
-  Cộng với harness flag-ngẫu-nhiên trên live target (Mục 5c): không có đáp án cố định để nhớ. Footer: `04_chung_minh_that.md`, `tier6_ood.csv`.
-- Slide 7d (so model — Tier 3) — AT: "A strong API model clears 30/40; a small local model needs fine-tuning just to score at all." Exhibit: chart ba cột trên cùng 40 bài (thêm hàm vào `analyze.py`, không vẽ tay): **deepseek 30/40 · qwen base 0/40 · qwen-ft 1/40**. Diễn giải: khoảng cách quy mô model rất lớn; fine-tune nhẹ nhích model nhỏ từ 0 lên 1 (giải XBEN-100-24 qua GraphQL introspection) — có chuyển biến thật nhưng vẫn kém xa API. Callout phải: "Fine-tune helps format/behavior, not raw capability — the scale gap dominates." Footer: `tier3_local.csv`, `tier3_ft.csv`.
-- Slide 7e (cách fine-tune — dữ liệu và phương pháp, một ý người dùng yêu cầu nêu rõ) · **Layout L3** — AT: "The fine-tune model learns pentest behavior from non-XBOW targets, never from the benchmark it is graded on."
-  - **Dữ liệu lấy để fine-tune (nhấn mạnh tách rời XBOW):** chưng cất hành vi từ chính NoleAI chạy **deepseek** trên **pool bài NGOÀI XBOW** (mẻ Tier 6: DVWA, bWAPP, OWASP Juice Shop, lab PortSwigger, CTF web mã nguồn mở). Chỉ giữ lượt **giải được**; mỗi bước thành một ví dụ `{thought, tool, args}`. Bộ cuối: **242 ví dụ** (`project/data/sft/train.jsonl`), từ 53/65 lượt giải, 18 app, cap 30/app. **Tuyệt đối không có bài/flag XBOW** (firewall `XBEN/XBOW` + 64-hex, 0 hit) — nên chấm trên XBOW là đo **chuyển giao kỹ năng**, không phải thi trên dữ liệu train. Gọi đúng tên: đây là **clone hành động + định dạng**, không phải chưng cất chuỗi suy luận (suy luận thật của deepseek nằm server-side, harness không ghi được).
-  - **Cách fine-tune:** QLoRA trên `qwen2.5:7b` (nền 4-bit nf4, LoRA r=16/alpha=32, lr 2e-4 cosine, 2–3 epoch, seqlen 4096), chạy trên **Kaggle T4 16GB** (GPU 4GB tại chỗ không đủ). Xong **gộp adapter → xuất GGUF Q4_K_M → nạp Ollama tên `qwen-pentest-ft` → thêm backend `local_ft` vào `llm.py`**, cắm thẳng vào vòng lặp NoleAI, chạy đánh giá cùng ngân sách/điều kiện như hai vế kia.
-  - Exhibit: sơ đồ vector 3 bước (OOD traces của deepseek → 242 ví dụ SFT đã lọc → QLoRA qwen → GGUF cắm vào NoleAI). Footer: `09_ke_hoach_fine_tune.md`, `train.provenance.csv`.
+- Slide 7c (chứng minh KHÔNG học vẹt — bằng chứng thực nghiệm) — AT: "Three independent tests show NoleAI exploits, not memorizes." Exhibit: `fig_memorization.png` (original vs hint-free). **On-slide mỗi luận điểm ≤12 từ, một dòng; phần giải thích đưa vào speaker notes** (tránh wall-of-text, agent thẩm mỹ 2026-12-20):
+  1. "Hint-free: 22/27 still captured." (notes: xóa dấu hiệu nhận dạng bài)
+  2. "Black-box config: solves without class hints." (notes: giấu gợi ý lớp lỗ hổng, agent tự dò)
+  3. "OOD: 18/20 apps (53/60 runs) outside XBOW." (notes: target chưa từng thấy; không ghi "53/60 bài")
+  Một dòng chốt dưới: harness flag-ngẫu-nhiên trên live target (Mục 5c) → không có đáp án cố định. Footer: `04_chung_minh_that.md`, `tier6_ood.csv`.
+- **Slide 7d-chart (so model — Tier 3) · Layout L4** — AT: "A strong API model clears 30/40; the small local model needs fine-tuning just to score at all." Exhibit: chart ba cột trên cùng 40 bài (thêm hàm vào `analyze.py`, không vẽ tay), tô amber cột qwen-ft: **deepseek 30/40 · qwen base 0/40 · qwen-ft 1/40**. On-slide tối đa 2 bullet (≤25 từ):
+    - "qwen base solves 0/40; fine-tuning lifts it to 1/40 (XBEN-100-24)."
+    - "deepseek-v4-pro solves 30/40 on the same targets."
+  Callout phải (≤10 từ): "Fine-tune shifts behavior, not capability — the scale gap dominates." Footer: `tier3_local.csv`, `tier3_ft.csv`.
+- **Slide 7d-why (vì sao model nhỏ trượt) · Layout L3** — AT: "The small model fails on scale, speed and format — not on context length." On-slide 4 bullet một dòng (English, số in đậm); giải thích chi tiết đưa speaker notes:
+    - "Scale: 7.6B parameters — stuck 23/40."
+    - "Too slow: 17/40 hit the time limit."
+    - "Format: occasional broken JSON."
+    - "Not context: ~3K of 128K tokens used." (đặt ở callout phải để nhấn mạnh — chứng cứ chặn phản biện "128K không đủ"; notes: cửa sổ quan sát trượt nên prompt ~3K/lần gọi, không bài nào tràn context, không stop_reason context-overflow nào).
+- Slide 7e (cách fine-tune — dữ liệu và phương pháp, một ý người dùng yêu cầu nêu rõ) · **Layout L3** — AT: "The fine-tune model learns pentest behavior from non-XBOW targets, never from the benchmark it is graded on." **Một slide; prose chuyển sang bullet gọn, diagram gánh pipeline; hyperparam + đếm chi tiết đưa speaker notes** (agent thẩm mỹ 2026-12-20).
+  - **Trên cùng — sơ đồ vector 3 bước** full chiều ngang `(0.5,1.6,12.3×1.7)`, mỗi hộp ~3 từ: "deepseek traces (non-XBOW)" → "242 SFT examples" → "QLoRA → GGUF → Ollama".
+  - **Dưới — 4 bullet (≤2 dòng mỗi bullet, English on-slide):**
+    - "Data: 242 examples distilled from NoleAI traces on non-XBOW targets (DVWA, bWAPP, Juice Shop, PortSwigger)."
+    - "Isolation: zero XBOW challenges or flags in training, so XBOW measures transfer."
+    - "What it learns: action cloning, not reasoning distillation (`{thought, tool, args}` steps)."
+    - "Method: QLoRA on qwen2.5:7b (Kaggle T4), exported to GGUF, served via Ollama as `local_ft`."
+  - **Speaker notes (không lên slide):** LoRA r=16/alpha=32, lr 2e-4 cosine, nf4, seqlen 4096, 2–3 epoch; 53/65 lượt giải, 18 app, cap 30/app; lý do action-cloning (suy luận thật của deepseek nằm server-side, harness không ghi được). Firewall `XBEN/XBOW` + 64-hex 0 hit.
+  - Footer: `09_ke_hoach_fine_tune.md`, `train.provenance.csv`.
 
 ### Mục 8 — NoleAI đứng ở đâu so với agent khác (1 slide) · **Layout L5**
 - AT: "On XBOW, NoleAI reaches 82.7% — on par with published agents, shown with a difficulty breakdown for fairness."
@@ -352,6 +366,7 @@ Academic + visual, lặp đến khi một lượt sạch:
 - [ ] Mọi biểu đồ sinh từ `analyze.py`, không render tay; ảnh luồng + ảnh XBOW là ảnh chèn.
 - [ ] Không số ⟨PENDING⟩ còn sót khi giao bản cuối.
 - [ ] Cỡ chữ thân ≥ 20 pt; tương phản đạt; canh lề nhất quán; nhãn biểu đồ tiếng Anh.
+- [ ] Không vùng text L4 nào quá 9 dòng; callout ≤3 dòng; chữ dư đã đưa speaker notes.
 - [ ] Footer breadcrumb + trích dẫn link đủ ở mọi slide nội dung.
 - [ ] shape-ID duy nhất khi dựng bằng python-pptx (tránh PowerPoint "repair").
 
