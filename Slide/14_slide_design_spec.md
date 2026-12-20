@@ -295,6 +295,7 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
   | 5 | Full XBOW | 104 |
   | 6 | OOD outside XBOW | 20 apps (60 runs) |
 - **Tier 3 có ba vế model trên cùng 40 bài** (giới thiệu ở đây, so chi tiết ở Mục 7): (1) **deepseek-v4-pro** API mạnh; (2) **qwen2.5:7b** model nhỏ chạy local, chưa fine-tune — mốc gốc; (3) **qwen-pentest-ft** chính model nhỏ đó sau khi nhóm **tự fine-tune** cho pentest. Vế thứ ba trả lời trực diện câu hội đồng "các em chỉ dùng model có sẵn": nhóm có tự huấn luyện một model riêng.
+- **Thông số model nhỏ (qwen2.5:7b, nền của cả vế 2 và vế fine-tune):** 7,61 tỷ tham số (6,53 tỷ không tính embedding); context tối đa **131.072 token (~128K)**, sinh tối đa **8.192 token**. Nêu một dòng gọn trên slide để thấy nó là model 7B chạy được trên GPU nhỏ (sau lượng tử Q4), tương phản với deepseek API — làm rõ "model nhỏ local" nghĩa là gì về quy mô.
 - Lưu ý nhãn Set: tier 1/2/4/5 đếm **số bài riêng** (40/27/27/104); tier 6 là **20 app × 3 run = 60 run**, nên ghi "20 apps (60 runs)" chứ không ghi "60 bài" kẻo thổi phồng số target riêng.
 - Footer: `05_ke_hoach_chay.md`, `tier_summary_all.md`.
 
