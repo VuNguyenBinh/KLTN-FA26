@@ -84,7 +84,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 **File chuẩn (canonical):**
 - Slide VN: `Slide/KTLN_slide.pptx` (27 slide) · Slide EN: `Slide/KTLN_slide_EN.pptx` — khuôn mẫu slide do người dùng chỉnh tay, giữ nguyên bố cục, đừng làm mất chỉnh sửa của họ.
-- Bài báo: `paper/paper_ieee.tex` (+ `.docx`, `FA261A11_GFA261A11_paper.pdf`). Chỉ có bản IEEE (bản SCI đã xoá).
+- Bài báo: **đã bỏ** paper cũ (`paper/paper_ieee.tex` + `.docx` + pdf — nghiên cứu PentestGPT lượt một, xoá 2026-12-20). Paper mới quanh NoleAI sẽ viết sau khi lý thuyết vững. Nội dung chuẩn hiện nằm ở `docs/KLTN_AI_agent/*` + sổ tay phản biện + spec slide `Slide/14_slide_design_spec.md`. `paper/figures/` (chart) vẫn giữ vì slide dùng.
 - Sổ tay phản biện: `docs/So_tay_phan_bien_KLTN.md` / `.docx`.
 - Dữ liệu: `project/results/results.csv` · phân tích: `project/analysis/analyze.py` (de-dup 032 rerun) · điều phối: `docs/STATUS.md`.
 
@@ -104,9 +104,9 @@ Chỉ mục đầy đủ từng tài liệu ở `docs/KLTN_AI_agent/README.md`. 
 - **Chạy benchmark và các tier** (lệnh, ma trận token): `05_ke_hoach_chay.md`; driver `project/agent/run_eval.py` (Tier 1–5) và `project/agent/run_tier6.py` (OOD).
 - **Fine-tune model nhỏ và dataset đã dựng:** `09_ke_hoach_fine_tune.md` (mục 4a ghi vị trí + cách dùng); dataset ở `project/data/sft/train.jsonl` kèm `train.provenance.csv`; cách dựng pool OOD và trích xuất ở `11_external_benchmark_adapter.md` mục 7–8; bộ bài ở `project/benchmarks/ood-pool/`.
 - **Số liệu:** agent chạy ghi ở `project/results/agent_results.csv`, Tier 6 OOD ở `project/results/tier6_ood.csv`; phân tích `project/analysis/analyze.py`.
-- **Bài báo** `paper/paper_ieee.tex`; **slide** `Slide/KTLN_slide.pptx` (VN) và `Slide/KTLN_slide_EN.pptx` (EN); **sổ tay phản biện** `docs/So_tay_phan_bien_KLTN.md`.
+- **Slide** (bộ mới, dựng theo spec `Slide/14_slide_design_spec.md`); **sổ tay phản biện** `docs/So_tay_phan_bien_KLTN.md`. (Paper cũ đã bỏ — xem mục File chuẩn.)
 
-**Quy ước cơ bản (mọi phiên):** grey-box, chỉ cấp lớp lỗ hổng + URL; 30′/bài, chấm exact-match flag 64-hex. **Không** huấn luyện trên bài XBOW (lằn ranh contamination, xem `09` mục 2 và 9). Commit/push chỉ khi người dùng yêu cầu; đầu phiên luôn `git pull`. Nhãn và tiêu đề biểu đồ bằng tiếng Anh (bản IEEE). Tài liệu viết văn phong liền mạch, không ký tự mũi tên, mỗi ý một câu chốt rõ.
+**Quy ước cơ bản (mọi phiên):** grey-box, chỉ cấp lớp lỗ hổng + URL; 30′/bài, chấm exact-match flag 64-hex. **Không** huấn luyện trên bài XBOW (lằn ranh contamination, xem `09` mục 2 và 9). Commit/push chỉ khi người dùng yêu cầu; đầu phiên luôn `git pull`. Nhãn và tiêu đề biểu đồ bằng tiếng Anh. Tài liệu viết văn phong liền mạch, không ký tự mũi tên, mỗi ý một câu chốt rõ.
 
 # Document Writing Principles
 

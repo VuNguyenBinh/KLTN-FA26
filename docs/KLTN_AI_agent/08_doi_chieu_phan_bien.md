@@ -251,6 +251,12 @@ Ngoài việc bắt được flag hay không, Thầy Đỉnh gợi ý so thêm v
 
 NoleAI đã xuất một báo cáo pentest cho mỗi lượt chạy, cả bản PDF lẫn Markdown, nên có thể đặt báo cáo của agent cạnh báo cáo của người để so độ rõ ràng, độ đầy đủ và tính hành động được. Khả năng giải thích thì đọc được ngay trong trace, vì mỗi bước agent đều ghi lý do chọn hành động, nhờ đó đánh giá được nó lập luận mạch lạc tới đâu so với phần thuyết minh của người. Hai trục này kéo đề tài về gần công việc pentest thật, đúng ý thầy, thay vì chỉ dừng ở một con số giải được.
 
+## 7b. Chấm nhị phân "giải / không giải" có mất độ chính xác và false negative không?
+
+Thầy nêu: chỉ ghi giải được / không giải được là mất yếu tố độ chính xác, false negative như trong phân loại. Đúng nếu đây là bài toán phân loại; nhưng tác vụ của nhóm là **khai thác (capture-the-flag), không phải phân loại**, nên tỉ lệ giải được là thước đo đúng của lĩnh vực (XBOW, Codex, MAPTA, NYU CTF Bench đều dùng solve rate / pass@k).
+
+Ba ý bảo vệ: (1) chấm exact-match flag 64-hex nên **false positive gần như bằng 0** — không thể báo thành công giả; (2) mọi bài đều có lỗ hổng cài sẵn, nên "không giải được" chính là **false negative** mà nhóm đo trực tiếp; (3) ngoài nhị phân, nhóm đã đo phát hiện-vs-khai thác (nhánh công cụ: 27,5% phát hiện / 5% bắt flag), lý do thất bại (stop_reason), số bước/thời gian/token, pass@k, và phân tầng độ khó + lớp lỗ hổng. Chi tiết và câu chốt ở `So_tay_phan_bien_KLTN.md` mục 3C; biểu đồ phân rã lý do miss ở `fig_miss_breakdown.png` (`project/analysis/fig_miss_analysis.py`). Giới hạn trung thực: tín hiệu "phát hiện" chỉ đo ở nhánh công cụ; tách phát-hiện-vs-khai-thác cho agent cần phân loại trace thủ công. Một bằng chứng sống củng cố ý (1): khi demo nhánh local, model nhỏ **bịa flag** (`FLAG{...}` chỉ 32 hex trong khi flag thật 64 hex) thay vì khai thác, và harness gắn MISMATCH ngay — hallucination không ăn được điểm; chi tiết ở `So_tay_phan_bien_KLTN.md` mục 3C.2b.
+
 ## 8. Việc kéo theo trong tài liệu
 
 - `02_phuong_phap_so_sanh.md`: đổi trục chính từ người-với-agent sang khung nhiều vế ở mục 2, thêm phần định nghĩa các vế, bỏ trục chi phí dựa trên thời gian người.
