@@ -108,7 +108,10 @@ nên không khớp với giả thuyết nhớ bài.
 
 **Kết quả Tier 4 hint-free (thực nghiệm).** Chạy lại 27 bài đã giải ở dạng hint-free, hai
 lần mỗi bài, NoleAI vẫn bắt được flag ở 22 trên 27 bài (81 phần trăm tính theo giải được ít
-nhất một lần), trong đó 15 bài giải trọn cả hai lần. Lấy bản gốc ở Tier 1 làm mốc, nơi cả 27
+nhất một lần), trong đó 15 bài giải trọn cả hai lần. Tập 27 bài này là các bài agent đã giải
+được tại thời điểm chạy thí nghiệm hint-free, báo riêng với con số năng lực 30 trên 40 của
+Tier 1 (bản harness vá sau đó); phép đo học vẹt chỉ cần một tập bài-đã-giải cố định nên không
+đồng bộ sang bộ 30. Lấy bản gốc ở Tier 1 làm mốc, nơi cả 27
 bài đều từng giải được, Δ vào khoảng 19 điểm phần trăm. Một agent chỉ nhớ "đây là bài X, giải
 bằng cách Y" sẽ sụp gần như hoàn toàn khi mọi dấu hiệu nhận dạng biến mất; việc phần lớn số
 bài vẫn giải được cho thấy agent suy từ hành vi ứng dụng chứ không neo vào tên bài.

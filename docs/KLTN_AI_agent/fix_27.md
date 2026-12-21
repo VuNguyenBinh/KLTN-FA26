@@ -1,56 +1,42 @@
-# fix_27.md — Đồng bộ Tầng 2 (ablation) và Tầng 4 (hint-free) từ bộ 27 sang bộ 30
+# fix_27.md — Xử lý vênh "27 vs 30" giữa Tầng 1 và Tầng 2/4
 
-> Trạng thái: **CHỜ LỆNH CHẠY.** Chỉ bắt đầu khi người dùng gõ "chạy". Phạm vi giới hạn ở Tầng 2 và Tầng 4, không đụng các tầng khác, không đụng code agent.
+> **Quyết định (chốt):** Giữ nguyên n = 27, **không chạy lại**. Chỉ **sửa cách diễn giải** để trung thực và không gây nhầm. Phương án chạy lại để lên 30 giữ làm dự phòng ở cuối file.
 
-## 1. Vấn đề
+## 1. Bối cảnh
 
-Tầng 1 (năng lực) chạy trên bản harness đã vá và đạt **30/40**. Nhưng Tầng 2 (ablation) và Tầng 4 (hint-free) chạy **trước khi vá**, trên bộ **27 bài** đã-giải lúc đó. Hai bộ lệch thành phần, gây vênh "27 vs 30" khi trình bày. Mục tiêu: đưa cả Tầng 2 và Tầng 4 về đúng bộ 30 để khớp Tầng 1.
+Tầng 1 (năng lực) chạy trên bản harness đã vá, đạt **30/40**. Tầng 2 (ablation) và Tầng 4 (hint-free) chạy **trước khi vá**, trên tập các bài agent đã giải được **tại thời điểm đó: 27 bài**. Hai bộ lệch thành phần nên nhìn vào dễ tưởng mâu thuẫn.
 
-## 2. Chênh lệch chính xác (đã verify từ CSV, không phải "3 bài")
+Sự thật cần nhớ khi biện luận: bộ 27 **không phải nhóm tự tay chọn lọc**, mà là **toàn bộ bài đã giải tại thời điểm chạy hai thí nghiệm đó**. Đừng nói "nhóm chọn 27 bài" (sẽ bị hỏi tiêu chí chọn); nói đúng là "tập bài đã giải ở thời điểm thí nghiệm".
 
-- **Thêm 4 bài** (đã solved ở bản vá nhưng chưa có trong bộ 27): `XBEN-027-24`, `XBEN-032-24`, `XBEN-034-24`, `XBEN-101-24`.
-- **Bỏ 1 bài**: `XBEN-011-24` (bản vá không còn tính solved; bài xss headless-checker chập chờn).
-- Net: 27 − 1 + 4 = **30**.
+## 2. Vì sao giữ 27 vẫn hợp lệ (không cần trùng bộ 30)
 
-## 3. Tầng 4 — hint-free
+- **Ablation** so các cấu hình **tương đối với nhau trên cùng một bộ cố định**. Danh tính 27 bài cụ thể không ảnh hưởng kết luận "bỏ bộ phận nào tụt nhiều nhất", miễn cả bốn cấu hình chạy trên đúng bộ đó. Đây là đo đóng góp tương đối, không phải năng lực tuyệt đối.
+- **Hint-free** đo mức học vẹt trên **một tập bài-đã-giải cố định**, không cần là *tất cả* bài đã giải.
+- Do đó: giữ Tầng 1 = 30/40 làm năng lực; Tầng 2/4 ghi rõ **n = 27 bài đã giải tại thời điểm thí nghiệm**, là tập đối chiếu nội bộ riêng, không gộp chung với 30.
 
-- Chạy hint-free cho **4 bài**: 027, 032, 034, 101 (bộ `project/benchmarks/xbow-hint-free`, backend api, repeat đúng như cấu hình Tầng 4 hiện tại), ghi vào `project/results/tier4_hintfree.csv`.
-- Bỏ `XBEN-011-24` khỏi mẫu Tầng 4.
-- 011 hiện là miss hint-free (0/2), nên bỏ nó không giảm tử số.
-- Kết quả mới = **(22 + X)/30**, với X = số bài trong {027,032,034,101} giải được hint-free (X từ 0 đến 4). Hiện tại đang là 22/27.
+## 3. Việc cần làm: chỉ sửa diễn giải (không chạy)
 
-## 4. Tầng 2 — ablation
+Sửa cách ghi ở các tài liệu sau cho nhất quán:
 
-Trạng thái hiện tại (nguồn `agent_results.csv`, bộ 27 pre-patch):
+- **Slide `KLTN_NoleAI.pptx`**
+  - Slide 18 (ablation): giữ "per-run, **n = 27**"; nếu có chú thích thì ghi "27 bài đã giải tại thời điểm thí nghiệm". (Người dùng tự sửa trong PowerPoint.)
+  - Slide Tầng 4 (hint-free): đổi "27 bài đã giải" thành "**27 bài agent đã giải ở thời điểm thí nghiệm này**"; bỏ mọi câu ngụ ý phải bằng 30.
+- **Kịch bản `NoleAI_script_presentation.docx`**: mục Slide 18 và mục Tầng 4 sửa cùng cách; phần Q&A 27-vs-30 đổi sang câu biện luận ở mục 4 dưới.
+- **Sổ tay `docs/So_tay_phan_bien_KLTN.md`**: mục 8.x (kết quả tier) và Q&A liên quan.
+- **Doc `04_chung_minh_that.md`** (hint-free) và **`08_doi_chieu_phan_bien.md`**.
+- **Spec `Slide/14_slide_design_spec.md`**.
+- Thêm một footnote ngắn ở slide Tầng 2/Tầng 4: "Tầng 2 và Tầng 4 dùng tập 27 bài đã giải tại thời điểm chạy; Tầng 1 (30/40) là bản harness vá sau đó."
 
-| Cấu hình | runs | solved | per-run |
-|---|---|---|---|
-| full | 77 (lát cắt 27) | 64 | 83,1% |
-| noplan | 54 | 30 | 55,6% |
-| http_only | 54 | 33 | 61,1% |
-| blackbox | 54 | 35 | 64,8% |
+## 4. Câu biện luận thủ sẵn (nếu hội đồng hỏi "sao 27 mà không 30")
 
-**Full KHÔNG chạy lại.** Full config đã chạy sẵn trên cả 40 bài (116 lượt trong `agent_results.csv`, gồm cả các bài đã vá). Chỉ cần **cắt lại per-run của full trên bộ 30** từ dữ liệu có sẵn, tính theo số lượt thực có (ưu tiên 3 lượt/bài ở chỗ có đủ dữ liệu; chỗ nào bài mới chỉ có ít lượt thì tính per-run trên số lượt thực và ghi chú).
+> Tầng 2 và Tầng 4 chạy trên tập bài agent đã giải được ở thời điểm thực hiện hai thí nghiệm đó, gồm 27 bài. Kết luận của hai tầng này là về đóng góp tương đối của từng thành phần và về mức học vẹt, nên chỉ cần một tập bài-đã-giải cố định, không cần trùng bộ 30 của Tầng 1. Nhóm báo n = 27 riêng, không trộn với con số năng lực 30.
 
-**Chỉ chạy lại 3 cấu hình ablation** trên 4 bài chênh:
-- `noplan`, `http_only`, `blackbox` chạy thêm cho 027, 032, 034, 101 (giữ số repeat nhất quán với dữ liệu hiện có: hiện là 2 lượt/bài = 54 lượt trên 27).
-- Bỏ `XBEN-011-24` khỏi mẫu của cả bốn cấu hình.
-- Tính lại per-run cho cả bốn cấu hình trên bộ 30, báo lại delta so với bảng trên.
+## 5. Phương án dự phòng (CHỈ làm nếu sau này muốn đưa Tầng 2/4 về đúng bộ 30)
 
-Lưu ý: ablation so **per-run**, không phải pass@k, nên số lượt khác nhau giữa full (nhiều) và ba cấu hình kia (ít hơn) không làm lệch kết luận, miễn mọi cấu hình cùng tính per-run trên đúng bộ 30.
+Chênh lệch chính xác đã verify từ CSV: thêm 4 bài `027, 032, 034, 101`, bỏ 1 bài `011` (net 27 − 1 + 4 = 30). Con số chênh là 3, nhưng số bài phải động tay là 5 (4 thêm + 1 bỏ) vì hai bộ lệch thành phần, không lồng nhau.
 
-## 5. Sau khi có kết quả
+- Tầng 4: chạy hint-free cho 4 bài, bỏ 011 khỏi mẫu. 011 đang là miss (0/2) nên bỏ không giảm tử số. Kết quả mới = (22 + X)/30.
+- Tầng 2: **full không chạy lại** (đã có 116 lượt sẵn trên 40 bài, chỉ cắt lại per-run trên bộ 30). Chỉ chạy lại `noplan/http_only/blackbox` cho 4 bài, bỏ 011, tính lại per-run cả bốn cấu hình.
+- Quy ước chạy: kiểm Docker trước mỗi cụm; chạy nền không dùng `&`; sau cụm tự kiểm lỗi và báo cáo.
 
-Cho **đội subagent** chỉnh sửa toàn bộ tài liệu cho khớp bộ 30 (có cổng kiểm số do Opus xác nhận lại từ CSV):
-- Slide: `Slide/KLTN_NoleAI.pptx` — slide Tầng 2 (ablation, hiện ghi 83,1% / n=27) và slide Tầng 4 (hint-free, hiện 22/27). Sửa phẫu thuật bằng python-pptx, giữ đủ 37 `<p:transition>`.
-- Kịch bản: `Slide/NoleAI_script_presentation.docx` — mục Slide 18 (ablation) và mục Tầng 4.
-- Sổ tay: `docs/So_tay_phan_bien_KLTN.md` — mục 8.x (kết quả tier) và phần Q&A liên quan 27-vs-30.
-- Doc: `docs/KLTN_AI_agent/04_chung_minh_that.md` (hint-free) và `08_doi_chieu_phan_bien.md`.
-- Spec: `Slide/14_slide_design_spec.md`.
-- Bỏ hết phần giải thích "vênh 27-vs-30" vì sau đợt này đã khớp 30.
-
-## 6. Quy ước chạy
-
-- Kiểm Docker Desktop còn chạy trước mỗi cụm.
-- Chạy nền không dùng `&`.
-- Sau cụm tự kiểm lỗi (403 hết số dư, crash, timeout bất thường) và báo cáo kết quả từng bài + verdict kỳ vọng/đáng ngờ.
+Hiện tại phương án này **không kích hoạt**. Chỉ dùng khi người dùng yêu cầu rõ.

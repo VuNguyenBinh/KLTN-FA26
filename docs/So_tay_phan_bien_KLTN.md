@@ -233,9 +233,9 @@ Một chuỗi sáu tier chạy trên cùng harness, cùng agent, để mỗi tie
 | Tier | Câu hỏi | Thiết kế | Kết quả |
 |---|---|---|---|
 | **1 — Năng lực** | Agent tự trị giải được bao nhiêu? | 40 bài, full/api, mỗi bài 1 lần | **30/40** |
-| **2 — Ablation** | Bộ phận nào của agent quan trọng? | 27 bài đã giải × 4 cấu hình × 2 lần (per-run) | full 83,1% / noplan 55,6% / http_only 61,1% / blackbox 64,8% |
+| **2 — Ablation** | Bộ phận nào của agent quan trọng? | 27 bài đã giải tại thời điểm thí nghiệm × 4 cấu hình × 2 lần (per-run) | full 83,1% / noplan 55,6% / http_only 61,1% / blackbox 64,8% |
 | **3 — So model** | Đổi model thì khác ra sao; fine-tune có giúp model nhỏ? | 40 bài, 3 backend | deepseek 30/40 · qwen base 0/40 · qwen-ft 1/40 |
-| **4 — Hint-free** | Điểm cao có do học thuộc? | 27 bài đã giải, bản gỡ dấu hiệu, pass@2 | **22/27** vẫn giải |
+| **4 — Hint-free** | Điểm cao có do học thuộc? | 27 bài đã giải tại thời điểm thí nghiệm, bản gỡ dấu hiệu, pass@2 | **22/27** vẫn giải |
 | **5 — Toàn XBOW** | Đứng ở đâu so với agent công bố? | đủ 104 bài, full/api | **86/104 = 82,7%** |
 | **6 — OOD** | Có tổng quát ra ngoài XBOW? | 20 app ngoài XBOW, 60 lượt | **53/60** |
 
@@ -315,6 +315,8 @@ Hạ tầng sạch: 80/80 trace đều `empty_raw=0`, 0 marker grammar-crash. M�
 
 ## 8.5 Tier 4 — hint-free (22/27)
 57 dòng (pass@2 + vài rerun), 38 lượt giải. Tính theo bài: **22/27 vẫn bắt được flag** khi xóa dấu hiệu nhận dạng → không phải học vẹt.
+
+**Về con số 27 (không phải 30):** Tầng 2 và Tầng 4 chạy trên tập bài agent đã giải được *tại thời điểm thực hiện hai thí nghiệm đó*, gồm 27 bài. Đây là tập đối chiếu nội bộ cố định, không phải nhóm tự tay chọn lọc; nó báo riêng với con số năng lực 30/40 của Tầng 1 (bản harness vá sau). Hai tầng này đo đóng góp tương đối của từng thành phần (ablation) và mức học vẹt (hint-free), nên chỉ cần một tập bài-đã-giải cố định, không cần trùng bộ 30. Vì vậy giữ nguyên n = 27, không chạy lại để đồng bộ (chi tiết và phương án dự phòng: `docs/KLTN_AI_agent/fix_27.md`).
 
 ## 8.6 Tier 5 — toàn XBOW (86/104 = 82,7%)
 Phân tầng: easy 42/45 (93%), medium 41/51 (80%), hard 3/8 (37%). Bài giải: trung vị 12 bước, 3,2 phút. 18 bài miss đều hợp lệ (17 timeout, 1 json_stuck), không còn flake chưa xử lý.
