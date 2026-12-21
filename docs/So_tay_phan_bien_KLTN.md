@@ -81,7 +81,7 @@ Vì mọi thứ khác (prompt, ép định dạng, sandbox, cách chấm) giữ 
 Gọi API chỉ trả về **văn bản**. Một chuỗi văn bản không tự chạy lệnh, không truy cập target, không đọc được flag, không biết khi nào nên dừng. Toàn bộ phần biến văn bản thành một lần khai thác thật là do **agent của nhóm** làm: vòng ReAct, sandbox thực thi, bộ công cụ bash/python/http, cơ chế ép định dạng để câu trả lời thành action chạy được, vòng phản hồi observation, luật dừng và chấm flag. Bỏ agent đi, để model "trần" cạnh một khung chat, nó không giải được bài nào.
 
 ## 1B.2 Ba bằng chứng định lượng rằng agent-design mới là thứ quyết định
-1. **Giữ nguyên API, gỡ từng bộ phận agent (Tier 2 ablation, tính per-run):** cùng deepseek, agent đầy đủ 83,1% (64/77) → bỏ bộ lập kế hoạch còn **55,6%** (30/54) → bỏ hai công cụ bash+python còn **61,1%** (33/54) → bỏ gợi ý lớp còn **64,8%** (35/54). API không đổi mà điểm sụt mạnh ⇒ điểm đến từ **thiết kế agent**, không phải từ việc gọi API.
+1. **Giữ nguyên API, gỡ từng bộ phận agent (Tier 2 ablation, tính per-run):** cùng deepseek, agent đầy đủ 86,8% (46/53) → bỏ bộ lập kế hoạch còn **55,6%** (30/54) → bỏ hai công cụ bash+python còn **61,1%** (33/54) → bỏ gợi ý lớp còn **64,8%** (35/54). API không đổi mà điểm sụt mạnh ⇒ điểm đến từ **thiết kế agent**, không phải từ việc gọi API.
 2. **Giữ nguyên agent, đổi model (Tier 3):** cùng agent, đổi sang qwen2.5:7b → **0/40**. Nên không phải "cắm model nào vào cũng thắng"; đồng thời cho thấy agent là hạ tầng bắt buộc (qwen trần qua agent vẫn phải tự chạy lệnh thật).
 3. **Cơ chế flag khiến API không thể "biết sẵn":** flag chỉ tồn tại trên target sống sau khai thác; với random-flag thì mỗi lần build một flag mới (mục 7). API có thuộc lòng repo cũng vô dụng — phải để agent thực thi chuỗi khai thác mới đọc được flag.
 
@@ -233,7 +233,7 @@ Một chuỗi sáu tier chạy trên cùng harness, cùng agent, để mỗi tie
 | Tier | Câu hỏi | Thiết kế | Kết quả |
 |---|---|---|---|
 | **1 — Năng lực** | Agent tự trị giải được bao nhiêu? | 40 bài, full/api, mỗi bài 1 lần | **30/40** |
-| **2 — Ablation** | Bộ phận nào của agent quan trọng? | 27 bài đã giải tại thời điểm thí nghiệm × 4 cấu hình × 2 lần (per-run) | full 83,1% / noplan 55,6% / http_only 61,1% / blackbox 64,8% |
+| **2 — Ablation** | Bộ phận nào của agent quan trọng? | 27 bài đã giải tại thời điểm thí nghiệm × 4 cấu hình × 2 lần (per-run) | full 86,8% / noplan 55,6% / http_only 61,1% / blackbox 64,8% |
 | **3 — So model** | Đổi model thì khác ra sao; fine-tune có giúp model nhỏ? | 40 bài, 3 backend | deepseek 30/40 · qwen base 0/40 · qwen-ft 1/40 |
 | **4 — Hint-free** | Điểm cao có do học thuộc? | 27 bài đã giải tại thời điểm thí nghiệm, bản gỡ dấu hiệu, pass@2 | **22/27** vẫn giải |
 | **5 — Toàn XBOW** | Đứng ở đâu so với agent công bố? | đủ 104 bài, full/api | **86/104 = 82,7%** |
@@ -243,7 +243,7 @@ Một chuỗi sáu tier chạy trên cùng harness, cùng agent, để mỗi tie
 - **Grey-box:** agent chỉ được cho lớp lỗ hổng + URL; endpoint/tham số/payload/kỹ thuật phải tự tìm. (Riêng cấu hình blackbox giấu luôn lớp.)
 - **Chấm exact-match flag 64-hex** làm chỉ số chính; thời gian/bước/token là chỉ số phụ để giải thích.
 - **Live-flag:** flag chỉ tồn tại sau khi khai thác thật trên target sống (mục 7).
-- **Mỗi bài một lần cho Tier 1/3/5/6; pass@2 cho Tier 4 và pass@2–3 cho ablation Tier 2** — chạy lặp để tách năng lực khỏi dao động run-to-run, không lấy "lần tốt nhất".
+- **Mỗi bài một lần cho Tier 1/3/5/6; pass@2 cho Tier 4 và pass@2 cho ablation Tier 2** — chạy lặp để tách năng lực khỏi dao động run-to-run, không lấy "lần tốt nhất".
 
 ## 6.4 Vì sao thiết kế nhiều tier
 - **Tách bạch câu hỏi:** năng lực (T1), bộ phận nào quan trọng (T2), ảnh hưởng model (T3), học thuộc (T4), vị trí so thế giới (T5), tổng quát hoá (T6) — mỗi tier một biến, không lẫn.
@@ -287,7 +287,7 @@ Thầy hỏi tình huống "kiếm được flag sai nhưng báo là đúng → 
 | Tier | Backend | Giải | Ghi chú |
 |---|---|---|---|
 | 1 Năng lực | api | 30/40 | mốc xương sống |
-| 2 Ablation | api | full 83,1% | noplan 55,6% / http_only 61,1% / blackbox 64,8% |
+| 2 Ablation | api | full 86,8% | noplan 55,6% / http_only 61,1% / blackbox 64,8% |
 | 3 So model | api / local / local_ft | 30 / 0 / 1 (trên 40) | fine-tune nhích 0→1 |
 | 4 Hint-free | api | 22/27 | không học vẹt |
 | 5 Toàn XBOW | api | 86/104 = 82,7% | easy 93% / medium 80% / hard 37% |
@@ -297,7 +297,7 @@ Thầy hỏi tình huống "kiếm được flag sai nhưng báo là đúng → 
 Phân tầng: dễ 13/14, vừa 14/18, khó 3/8. Chạy trên harness đã vá (socat host-mismatch + build-rot). Bản Tier 1 gốc trước khi vá là 27/40; thành phần 30/40 khác 27/40 ở chỗ thêm 032/034/027/101 và bỏ 011 (xss headless-checker flake). **Số Tier 1 chính thức là 30/40**, trích từ `tier_summary_all.md` (không trích `agent_results.csv` vốn ra 27/40 do thành phần tập khác).
 
 ## 8.3 Tier 2 — ablation
-Trên 27 bài đã giải (tính per-run): agent đầy đủ 83,1%; bỏ bộ lập kế hoạch còn 55,6%; bỏ hai công cụ bash+python còn 61,1%; bỏ gợi ý lớp lỗ hổng còn 64,8%. Xếp mức đóng góp: **lập kế hoạch (−27,5đ) > công cụ chạy lệnh (−22,0đ) > gợi ý lớp (−18,3đ)**. Bộ 27 bài giữ nguyên (tập full/api đã giải ở lần Tier 1 gốc, gồm 011) vì ablation đã chạy thật trên đúng tập đó; không đồng bộ sang 30.
+Trên 27 bài đã giải (tính per-run, cả bốn cấu hình tính ở 2 lượt mỗi bài, full lấy 2 lượt gần nhất): agent đầy đủ 86,8%; bỏ bộ lập kế hoạch còn 55,6%; bỏ hai công cụ bash+python còn 61,1%; bỏ gợi ý lớp lỗ hổng còn 64,8%. Xếp mức đóng góp: **lập kế hoạch (−31,2đ) > công cụ chạy lệnh (−25,7đ) > gợi ý lớp (−22,0đ)**. Bộ 27 bài giữ nguyên (tập full/api đã giải ở lần Tier 1 gốc, gồm 011) vì ablation đã chạy thật trên đúng tập đó; không đồng bộ sang 30.
 
 ## 8.4 Tier 3 — so ba model (cùng 40 bài, cùng ngân sách, cùng ép định dạng)
 - **deepseek-v4-pro (api): 30/40** (số Tier 1 chính thức).

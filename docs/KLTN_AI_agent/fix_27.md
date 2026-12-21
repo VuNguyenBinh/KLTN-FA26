@@ -2,6 +2,8 @@
 
 > **Quyết định (chốt):** Giữ nguyên n = 27, **không chạy lại**. Chỉ **sửa cách diễn giải** để trung thực và không gây nhầm. Phương án chạy lại để lên 30 giữ làm dự phòng ở cuối file.
 
+Cập nhật 2026-12-21: full đã cắt còn 2 lượt cuối mỗi bài (46/53 = 86,8%) để cân số lượt với ba cấu hình ablation (đều 2 lượt); không còn chênh 3-vs-2 lượt.
+
 ## 1. Bối cảnh
 
 Tầng 1 (năng lực) chạy trên bản harness đã vá, đạt **30/40**. Tầng 2 (ablation) và Tầng 4 (hint-free) chạy **trước khi vá**, trên tập các bài agent đã giải được **tại thời điểm đó: 27 bài**. Hai bộ lệch thành phần nên nhìn vào dễ tưởng mâu thuẫn.
