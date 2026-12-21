@@ -83,7 +83,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Redirect C1→C2 giảm 2,0 → 0,6 (model mạnh tự lái, ít cần điều hướng).
 
 **File chuẩn (canonical):**
-- Slide VN: `Slide/KTLN_slide.pptx` (27 slide) · Slide EN: `Slide/KTLN_slide_EN.pptx` — khuôn mẫu slide do người dùng chỉnh tay, giữ nguyên bố cục, đừng làm mất chỉnh sửa của họ.
+- Slide: `Slide/KLTN_NoleAI.pptx` (37 slide, thiết kế cyber) — bộ slide chuẩn hiện tại, có hiệu ứng chuyển cảnh người dùng tự thêm, giữ nguyên bố cục + hiệu ứng, sửa text thì dùng python-pptx chỉnh phẫu thuật (xác minh đủ 37 `<p:transition>` sau mỗi sửa). Spec dựng ở `Slide/14_slide_design_spec.md` + hệ màu `Slide/15_visual_design_cyber.md`; kịch bản thuyết trình `Slide/NoleAI_script_presentation.docx`. (Deck cũ `KTLN_slide.pptx`/`_EN.pptx` đã bỏ 2026-12-21.)
 - Bài báo: **đã bỏ** paper cũ (`paper/paper_ieee.tex` + `.docx` + pdf — nghiên cứu PentestGPT lượt một, xoá 2026-12-20). Paper mới quanh NoleAI sẽ viết sau khi lý thuyết vững. Nội dung chuẩn hiện nằm ở `docs/KLTN_AI_agent/*` + sổ tay phản biện + spec slide `Slide/14_slide_design_spec.md`. `paper/figures/` (chart) vẫn giữ vì slide dùng.
 - Sổ tay phản biện: `docs/So_tay_phan_bien_KLTN.md` / `.docx`.
 - Dữ liệu: `project/results/results.csv` · phân tích: `project/analysis/analyze.py` (de-dup 032 rerun) · điều phối: `docs/STATUS.md`.
