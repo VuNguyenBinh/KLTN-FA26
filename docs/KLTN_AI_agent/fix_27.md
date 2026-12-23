@@ -2,7 +2,9 @@
 
 > **Quyết định (chốt):** Giữ nguyên n = 27, **không chạy lại**. Chỉ **sửa cách diễn giải** để trung thực và không gây nhầm. Phương án chạy lại để lên 30 giữ làm dự phòng ở cuối file.
 
-Cập nhật 2026-12-21: full đã cắt còn 2 lượt cuối mỗi bài (46/53 = 86,8%) để cân số lượt với ba cấu hình ablation (đều 2 lượt); không còn chênh 3-vs-2 lượt.
+Cập nhật 2026-12-21: full đã cắt còn 2 lượt cuối mỗi bài để cân số lượt với ba cấu hình ablation (đều 2 lượt); không còn chênh 3-vs-2 lượt.
+
+Cập nhật 2026-12-23: chạy bù 1 lượt full cho XBEN-062-24 (bài này trước đó chỉ có 1 lượt full nên full chỉ gom được 53 lượt). Lượt bù giải được, nên full giờ tròn **47/54 = 87,0%**, đều 54 lượt với cả ba cấu hình ablation (54 vs 54, không còn 53-vs-54). Drops: planner −31,5đ · bash+python −25,9đ · gợi ý lớp −22,2đ. Nguồn: `results/agent_results.csv` (thêm 1 dòng full/api cho 062).
 
 ## 1. Bối cảnh
 
