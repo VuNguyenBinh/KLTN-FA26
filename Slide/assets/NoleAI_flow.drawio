@@ -1,0 +1,87 @@
+<mxfile host="Electron">
+  <diagram id="noleai-flow" name="NoleAI operating flow">
+    <mxGraphModel dx="2275" dy="2000" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="500" background="#0B1220" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg" parent="1" style="rounded=0;fillColor=#0B1220;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="500" width="1600" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#E6EDF5;fontSize=18;fontStyle=1;" value="NoleAI operating flow (one solve attempt)" vertex="1">
+          <mxGeometry height="30" width="700" x="40" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#8aa0bd;fontSize=11;" value="Autonomous ReAct loop: pick an action, run it against the live target, scan the reply for the flag, repeat until captured or the budget runs out." vertex="1">
+          <mxGeometry height="22" width="980" x="40" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="build" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#111A2E;strokeColor=#38BDF8;fontColor=#E6EDF5;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Build target&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:9px;color:#8aa0bd&#39;&gt;Docker + inject random flag&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="150" x="30" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="receive" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#111A2E;strokeColor=#38BDF8;fontColor=#E6EDF5;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Receive target&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:9px;color:#8aa0bd&#39;&gt;URL + vuln class (grey-box)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="180" x="220" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="pick" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#0F2A2A;strokeColor=#2DD4BF;fontColor=#E6EDF5;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Agent picks action&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:9px;color:#8aa0bd&#39;&gt;{thought, tool, args}&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="185" x="440" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="run" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#111A2E;strokeColor=#60A5FA;fontColor=#E6EDF5;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Run tool &amp;#183; sandbox&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:9px;color:#8aa0bd&#39;&gt;http / bash / python / submit&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="180" x="665" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="live" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#2A1F08;strokeColor=#F59E0B;fontColor=#E6EDF5;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Live target&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:9px;color:#8aa0bd&#39;&gt;runs the exploit, replies over HTTP&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="185" x="885" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="observe" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#0F2A2A;strokeColor=#2DD4BF;strokeWidth=2;fontColor=#E6EDF5;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Observe &amp;amp; scan result&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:9px;color:#8aa0bd&#39;&gt;flag in the response?&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="195" x="1110" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="solved" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#0E2A16;strokeColor=#22C55E;fontColor=#E6EDF5;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Solved&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:9px;color:#8aa0bd&#39;&gt;exact-match flag&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="160" x="1370" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="failed" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#2A1113;strokeColor=#EF4444;fontColor=#E6EDF5;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Failed&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:9px;color:#8aa0bd&#39;&gt;budget spent / stuck 4x / json_stuck 8x&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="195" x="1110" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="record" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#111A2E;strokeColor=#94A3B8;fontColor=#E6EDF5;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Record result&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:9px;color:#8aa0bd&#39;&gt;CSV + JSON trace + PDF&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="160" x="1370" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="loopband" parent="1" style="rounded=1;arcSize=6;fillColor=none;strokeColor=#2DD4BF;strokeWidth=1;dashed=1;dashPattern=2 4;opacity=50;" value="" vertex="1">
+          <mxGeometry height="180" width="905" x="420" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="looplabel" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#2DD4BF;fontSize=10;fontStyle=1;" value="Exploit loop" vertex="1">
+          <mxGeometry height="18" width="120" x="432" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="e-build-receive" edge="1" parent="1" source="build" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#5B6B82;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="receive" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-receive-pick" edge="1" parent="1" source="receive" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#5B6B82;labelBackgroundColor=#0B1220;fontColor=#C7D2E0;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="pick" value="enter loop">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pick-run" edge="1" parent="1" source="pick" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#5B6B82;labelBackgroundColor=#0B1220;fontColor=#C7D2E0;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="run" value="tool + args">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-run-live" edge="1" parent="1" source="run" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#F59E0B;strokeWidth=2;labelBackgroundColor=#0B1220;fontColor=#F3C078;fontSize=10;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="live" value="exploit request">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-live-observe" edge="1" parent="1" source="live" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#60A5FA;labelBackgroundColor=#0B1220;fontColor=#9EC2F5;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="observe" value="response + result">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-observe-pick" edge="1" parent="1" source="observe" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#2DD4BF;labelBackgroundColor=#0B1220;fontColor=#8FE3D6;fontSize=10;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="pick" value="no flag, budget left">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1207.5" y="141.5" />
+              <mxPoint x="532.5" y="141.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-observe-solved" edge="1" parent="1" source="observe" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#22C55E;labelBackgroundColor=#0B1220;fontColor=#86E8A6;fontSize=10;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="solved" value="flag found">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-observe-failed" edge="1" parent="1" source="observe" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#EF4444;labelBackgroundColor=#0B1220;fontColor=#F3A3A3;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="failed" value="budget spent / stuck">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-solved-record" edge="1" parent="1" source="solved" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#5B6B82;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="record" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-failed-record" edge="1" parent="1" source="failed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#5B6B82;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="record" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
