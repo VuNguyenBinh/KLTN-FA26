@@ -12,7 +12,7 @@ Gom toàn bộ skill Claude Code dùng cho đề tài: phần **đã cài** (tá
 - `writing-clearly-and-concisely` — quy tắc Strunk: câu chủ động, cụ thể, bỏ chữ thừa. *(nguồn: github richyuh/claude-skills)*
 - `humanizer` — gỡ văn phong AI: not-X-but-Y, câu chốt sáo, triad gượng, gạch ngang tràn, sáo ngữ, nhãn bôi đậm thừa. *(nguồn: github blader/humanizer)*
   - Cài lại: `npx skills add blader/humanizer --agent claude-code --global` (bỏ `--global` để cài theo dự án và commit chung); hoặc plugin: `/plugin marketplace add blader/humanizer` rồi `/plugin install humanizer@humanizer`. Cài xong mở phiên mới hoặc reload skill.
-- `doc-coauthoring` — quy trình viết tài liệu có cấu trúc (proposal, spec, decision doc). *(nguồn: github anthropics/skills)*
+- `paper-no-ai` — viết/soát paper tránh lỗi AI và tránh bị nhận ra văn AI: phần A gỡ lỗi nội dung (trích dẫn bịa, DOI/metadata sai, tortured phrases, nội dung trôi chảy nhưng vô căn cứ), phần B gỡ dấu hiệu lộ AI (từ vựng lạm dụng, not-X-but-Y, rule of three, gạch ngang, nhãn bôi đậm, thổi phồng tầm quan trọng, markdown/placeholder sót, text chatbot sót), phần C checklist trước khi nộp. Nguyên tắc gốc: không câu/trích dẫn nào dùng khi chưa kiểm với nguồn thật. Tổng hợp từ Wikipedia:Signs of AI writing + nghiên cứu về hallucinated citations/tortured phrases. *(tự dựng 2026-12-29; commit trong repo tại `.claude/skills/paper-no-ai/` nên pull repo là có, không chỉ nằm ở `~/.claude/skills/`)*
 - `brand-guidelines` — áp màu + kiểu chữ thương hiệu Anthropic cho artifact. *(nguồn: github anthropics/skills)*
 - `internal-comms` — mẫu văn bản nội bộ: status report, update, FAQ, incident report. *(nguồn: github anthropics/skills)*
 
