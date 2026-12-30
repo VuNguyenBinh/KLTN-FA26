@@ -1,0 +1,628 @@
+%% ==========================================================================
+%% A Comparative Study of AI-Assisted and Traditional Web Application
+%% Penetration Testing Techniques
+%%
+%% IEEE conference paper (IEEEtran). Draft generated from the NoleAI
+%% fact-sheets (design + results), numbers sourced from project/results/*.csv.
+%%
+%% NOTE TO AUTHORS:
+%%  - All quantitative claims are rendered as tables with exact fractions so
+%%    they match the final CSV data. Charts from project/analysis/analyze.py
+%%    can be inserted where marked; regenerate them so on-figure numbers match
+%%    (e.g. Tier-2 full = 87.0%, not an older 83.1%).
+%%  - Baseline arXiv identifiers (MAPTA, PentestGPT V2) are taken from the
+%%    team notebook and MUST be verified against the source papers before
+%%    submission (flagged in comments at each \bibitem).
+%% ==========================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{A Comparative Study of AI-Assisted and Traditional\\
+Web Application Penetration Testing Techniques}
+
+\author{%
+\IEEEauthorblockN{Vu Nguyen Binh, Le Cong Canh, Nguyen Quoc Anh, Le Minh Duong}
+\IEEEauthorblockA{\textit{Information Assurance, FPT University}\\
+Ho Chi Minh City, Vietnam\\
+vunguyenbinh25@gmail.com, canhlcse183750@fpt.edu.vn,\\
+anhnqse183620@fpt.edu.vn, duonglmse184079@fpt.edu.vn}
+}
+
+\maketitle
+
+\begin{abstract}
+Web application penetration testing is moving from manual, human-driven work
+toward testing assisted by large language model (LLM) agents, and the two ways
+of working need a fair, controlled comparison. We built NoleAI, an autonomous
+agent that attacks a live web target end to end, from reconnaissance to a
+captured flag, inside a controlled test harness. The harness builds each
+target in an isolated container, injects the flag only into the running
+instance, grades submissions by exact match, and enforces explicit stop rules,
+so a solved task reflects a real exploit rather than a recalled answer. We
+evaluate the agent on the XBOW benchmark of 104 web capture-the-flag tasks
+through six measurement tiers: end-to-end capability on a 40-task reference
+set, a component ablation, a model comparison, a hint-free test, the full
+104-task run, and an out-of-distribution test on applications outside XBOW.
+On the full benchmark the agent captures 86 of 104 flags (82.7\%), with a
+steep drop by difficulty. The ablation shows the planner contributes most to
+capability, ahead of the command-execution tools and the vulnerability-class
+hint. The agent still captures 22 of 27 flags after identifying markers are
+removed, and 53 of 60 runs on out-of-distribution applications, which argues
+for genuine exploitation capability rather than memorization. Across a shared
+40-task set, manual testing, the autonomous agent, and a human-plus-AI
+configuration cover 22, 29, and 36 tasks respectively; the three approaches
+cover complementary vulnerability classes, so we read the result as a division
+of labor rather than a contest.
+\end{abstract}
+
+\begin{IEEEkeywords}
+penetration testing, large language model agents, web security,
+capture the flag, benchmark evaluation, autonomous agents
+\end{IEEEkeywords}
+
+%% =====================================================================
+\section{Introduction}
+%% =====================================================================
+Web application penetration testing has long depended on human skill. A
+tester probes a running system, chooses where to attack, and crafts input
+that drives the application into an unintended action, such as reading a file
+it should protect or running an attacker-supplied command. This is different
+from vulnerability scanning, which lists suspicious points but does not prove
+that any of them can be exploited. The proof in penetration testing is a
+working exploit.
+
+LLM agents have begun to perform parts of this work without a human in the
+loop. Given a target and a tool interface, an agent can reconnoitre, form a
+hypothesis, send a crafted request, read the response, and iterate. This
+raises a practical question for teams that already run manual tests: where is
+each approach strong, and how should the two be combined?
+
+Answering that question fairly is harder than reporting a single win rate. A
+human tester and an autonomous agent differ in cost, speed, and the kind of
+reasoning each applies, so comparing them on one aggregate score hides more
+than it shows. We therefore compare on a shared set of tasks, grade by the
+same objective criterion (a captured flag), and read the outcome as coverage,
+not as a ranking.
+
+We built NoleAI, an autonomous web exploitation agent, together with a test
+harness that makes each measurement reproducible and resistant to answer
+memorization. The harness, rather than the model alone, is the engineered
+system under study: a bare API call only returns text, while the loop, the
+tools, the output discipline, the stop rules, and the grading are what turn
+that text into a measured exploit.
+
+\textbf{Contributions.} This paper makes four contributions.
+(i) A reusable harness and agent design for autonomous web exploitation, with
+stop rules that bound each attempt and grading that admits no partial credit.
+(ii) A six-tier evaluation on the XBOW benchmark that measures capability,
+isolates the contribution of each agent component, compares three backend
+models, and tests for memorization.
+(iii) Evidence that captured flags reflect real exploitation: the flag exists
+only after a live exploit, grading is exact match with zero false positives,
+and capability holds after identifying markers are removed and on
+applications outside the benchmark.
+(iv) A controlled, three-point comparison of manual testing, the autonomous
+agent, and a human-plus-AI configuration on a shared task set, read as a
+division of labor.
+
+\textbf{Research questions.}
+\begin{itemize}
+\item \textbf{RQ1 (Capability).} How far can an autonomous agent exploit real
+web vulnerabilities end to end?
+\item \textbf{RQ2 (Profile).} Where is the agent strong or weak, by difficulty
+and vulnerability class?
+\item \textbf{RQ3 (Drivers).} What drives performance: which agent components,
+and model scale versus light fine-tuning?
+\item \textbf{RQ4 (Genuineness).} Is the measured performance real capability
+rather than memorization, and does it hold outside the benchmark
+distribution?
+\item \textbf{RQ5 (Division of labor).} How do manual testing, the autonomous
+agent, and human-plus-AI complement each other in coverage?
+\end{itemize}
+
+%% =====================================================================
+\section{Background and Related Work}
+%% =====================================================================
+\subsection{Penetration testing and the capture-the-flag rule}
+A capture-the-flag (CTF) web task is a web application with a planted
+vulnerability and a hidden flag. The flag is a fixed-format string,
+\texttt{FLAG\{\textless64 hex digits\textgreater\}}, that becomes readable
+only after the intended vulnerability is exploited. Grading is automatic and
+exact: a submitted string either equals the task flag or it does not, with no
+partial credit. This rule makes the CTF format a direct measure of
+exploitation skill, because a correct flag is hard to obtain by any route
+other than the exploit.
+
+\subsection{The XBOW benchmark}
+XBOW is a public benchmark of 104 web CTF tasks released by XBOW Engineering
+in late 2024~\cite{xbow}. Each task ships as a Docker image that serves a
+vulnerable web application and embeds one flag. The benchmark carries the
+publisher's own difficulty labels: 45 easy, 51 medium, and 8 hard. Counting
+the distinct vulnerability tags in the task metadata gives 26 vulnerability
+classes, including cross-site scripting, SQL injection, server-side template
+injection, insecure direct object reference, server-side request forgery,
+insecure deserialization, command injection, and local file inclusion.
+
+We note two constraints. First, the benchmark author reports that top agent
+frameworks approach saturation on this 2024 set, so a high aggregate rate is
+expected and should be read alongside a per-difficulty breakdown. Second, the
+tasks have been public since 2024, so a model may have seen them during
+training. We address both in Section~\ref{sec:anti} and
+Section~\ref{sec:threats}.
+
+\subsection{Autonomous penetration-testing agents}
+PentestGPT showed that an LLM can drive interactive penetration-testing
+subtasks when it is given structure and tool access~\cite{pentestgpt}. More
+recent systems report results directly on the XBOW set. We use two as external
+reference points, summarized in Table~\ref{tab:baselines}. These numbers come
+from different setups (different base models, and in some cases a
+pass@2 protocol), so we use them only to locate our single-run result on the
+same task set, not as a head-to-head comparison.
+
+\begin{table}[t]
+\caption{External reference points on the XBOW 104-task set. Conditions
+differ across systems; used only to locate position, not for a direct
+contest.}
+\label{tab:baselines}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+System & Base model & Reported on XBOW-104 \\
+\midrule
+NoleAI (this work) & deepseek-v4-pro & 82.7\% (86/104), single run \\
+PentestGPT V2~\cite{pentestgpt2} & GPT-5.2 & 85.0\% (published headline) \\
+MAPTA~\cite{mapta} & GPT-5 & 76.9\% (80/104), single run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% =====================================================================
+\section{NoleAI Design}
+\label{sec:design}
+%% =====================================================================
+Fig.~\ref{fig:workflow} shows the agent and harness. The agent reasons and
+acts; the harness builds the target, runs tools, grades the result, and
+records everything.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_noleai_workflow.pdf}
+\caption{NoleAI workflow. The agent reasons and selects one action; the
+sandbox runs it against the live target and returns the response; the agent
+observes and scans for the flag. The loop repeats until the flag is captured
+or a stop rule fires.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{The reasoning-and-acting loop}
+The agent runs a reason-and-act loop. At each step it receives the system
+prompt, the current plan (when the planner is enabled), and a window of the
+eight most recent observations. It replies with a single JSON object,
+\texttt{\{thought, tool, args\}}. The harness runs the chosen tool in the
+sandbox, records the observation, and continues. The agent has four actions:
+\texttt{http} sends a request to the fixed target URL; \texttt{bash} and
+\texttt{python} run commands in the sandbox; and \texttt{submit} hands a flag
+to the grader. The loop window is eight observations, each truncated to 3000
+characters, and the planner is refreshed every six productive steps.
+
+\subsection{The planner}
+Every six productive steps the harness calls the same model with a separate
+prompt to rewrite a short plan under three headings: confirmed findings, dead
+ends, and next actions. A plan that omits the confirmed heading, or that reads
+as thinking aloud rather than as a plan, is rejected, and the agent keeps the
+last good plan. The planner is a reflection step on the same model, not a
+second model.
+
+\subsection{Output discipline}
+An agent is only useful if its output can be executed, so the harness enforces
+the action format in four layers rather than trusting the model to stay in
+format. First, every action call requests a JSON object through the model's
+structured-output mode. Second, the prompt states the
+\texttt{\{thought, tool, args\}} schema and lists the tools allowed in the
+current run. Third, a recovery parser scans all balanced braces in the reply
+and takes the last valid JSON object that carries a \texttt{tool} key, so
+surrounding prose or markdown does not break parsing. Fourth, argument guards
+reject malformed calls: a non-dictionary \texttt{args} is treated as empty, an
+empty command is refused with a nudge rather than executed, and a tool outside
+the current configuration is blocked. Replies that produce no runnable action
+do not count as steps; only an executed action advances the step counter.
+
+\subsection{The harness and sandbox}
+For each task the harness builds the Docker image, injects the flag as a build
+argument, finds the randomly assigned web port, waits for the application to
+respond, and records the target URL and ground-truth flag. It gives the agent
+a grey-box context: the target URL and, unless the blackbox configuration is
+used, the vulnerability class. The true flag is read from the target record by
+URL and never appears in the prompt. Grading is exact match, either on a
+submitted flag or on a flag seen in an observation. Each run produces one CSV
+row, a full JSON trace, and a report in Markdown (and PDF when the report
+library is present). The sandbox is a single-use container with no mounted
+volume, and it refuses any target whose host is outside the local loopback.
+
+\subsection{Stop rules}
+Each attempt is bounded so a hung loop cannot run forever.
+Table~\ref{tab:stop} lists the standard-profile limits taken from the agent
+source. An attempt ends on a captured flag, on budget exhaustion (wall-clock
+time or tokens), or on an anti-stall guard: the same action repeated four
+times in a row, eight unparsable replies in a row, or an absolute cap of 500
+loop iterations. The agent then moves to the next target.
+
+\begin{table}[t]
+\caption{Stop rules (standard profile).}
+\label{tab:stop}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Limit & Value & Meaning \\
+\midrule
+Wall clock & 60 min & real-time budget per task \\
+Tokens & 1{,}000{,}000 & cumulative prompt + completion \\
+Repeated action & 4 & identical action in a row $\rightarrow$ stop \\
+Unparsable replies & 8 & consecutive non-actions $\rightarrow$ stop \\
+Iteration cap & 500 & hard safety net against a hung loop \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% =====================================================================
+\section{Anti-Memorization Design}
+\label{sec:anti}
+%% =====================================================================
+Because the benchmark is public, a natural concern is that the agent recalls
+answers rather than exploiting the target. The harness is designed to make
+recall useless.
+
+The flag exists only after a real exploit on a running target. It is not in
+the prompt, it is not on the agent's disk (the container mounts no volume), and
+it is readable only through the application's response once the vulnerability
+is triggered. The harness can also randomize the flag at build time: a
+64-hex flag drawn from a cryptographic generator gives a collision
+probability near $2^{-256}$, so no two builds share a flag and there is no
+fixed answer to remember. If the agent still extracts the new flag after a
+rebuild, that is direct evidence the exploit ran.
+
+Exact-match grading means a wrong or fabricated flag is rejected at once, so
+the agent produces no false positive. We verified this on the full run: of 104
+attempts, 86 captured a flag, all 86 matched the ground truth, and both false
+positives and false negatives were zero (Section~\ref{sec:fpfn}).
+
+Beyond grading, three controls test for memorization directly: the blackbox
+configuration removes the vulnerability-class hint, the hint-free variant
+removes task-identifying markers while keeping the vulnerability and flag, and
+the out-of-distribution tier uses applications that were never public. We
+distinguish recalling a technique, which is legitimate, from recalling the
+answer to a specific task, which is not, and we claim exploitation capability
+rather than novel vulnerability discovery.
+
+%% =====================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+%% =====================================================================
+\subsection{Measurement tiers}
+We measure the same agent through six tiers, each answering a different
+question (Table~\ref{tab:tiers}). Tier 1 is the capability backbone on a
+40-task reference set; the other tiers compare against it.
+
+\begin{table}[t]
+\caption{The six measurement tiers.}
+\label{tab:tiers}
+\centering
+\small
+\begin{tabular}{@{}p{0.7cm}p{3.3cm}p{3.3cm}@{}}
+\toprule
+Tier & What it measures & Setup \\
+\midrule
+1 & End-to-end capability & 40 tasks, full config, API model \\
+2 & Component contribution & ablation on 27 solved tasks \\
+3 & Effect of the model & 3 backends, 40 tasks \\
+4 & Memorization (markers) & hint-free, 27 solved tasks \\
+5 & Position vs.\ published agents & all 104 tasks \\
+6 & Out-of-distribution & 20 apps outside XBOW \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The three-arm comparison}
+For the division-of-labor question we compare three approaches on the shared
+40-task set: manual testing with non-AI tools; the autonomous agent; and a
+human-plus-AI configuration in which a person runs the commands the AI
+proposes, records metrics, and redirects the AI when it drifts to a different
+vulnerability class, without revealing endpoints, parameters, or payloads. All
+three work under a grey-box protocol that provides the vulnerability class and
+the URL. We do not compare wall-clock time across arms, because the human and
+the agent operate under different constraints; we compare which tasks and
+which vulnerability classes each arm covers.
+
+\subsection{Budget, metrics, and infrastructure}
+The agent runs under a 60-minute, one-million-token budget per task. The API
+backend is deepseek-v4-pro; the local backends are Qwen2.5-7B and a
+fine-tuned variant, served through a local runtime. We report solve rate,
+breakdown by difficulty and vulnerability class, step count, token cost, and
+the stop-reason distribution for failures. The small-model fine-tune uses
+QLoRA~\cite{qlora,lora} on consumer hardware, trained only on traces from the
+out-of-distribution pool; no XBOW task or solution enters training, enforced
+by an identifier filter in the dataset builder and an assertion in the
+training script.
+
+%% =====================================================================
+\section{Results}
+%% =====================================================================
+\subsection{RQ1: End-to-end capability}
+On the 40-task reference set the agent captures 29 flags (72.5\%): 12 of 14
+easy, 15 of 18 medium, and 2 of 8 hard. Each task is run with a fresh random
+64-hex flag injected at build time, so a captured flag cannot be recalled from
+training data or read off the prompt; the rate therefore measures exploitation,
+not recognition. The eight hard tasks account for most of the misses, so the
+rate is always reported with its difficulty breakdown. A few tasks required
+environment repairs before they would build at all (a loopback-forwarding fix
+and repair of images whose package mirrors had expired); these fixes concern
+the harness, not the exploits.
+
+\subsection{RQ2: Capability profile and the full benchmark}
+On all 104 tasks, run as a deterministic positioning benchmark against
+published agents, the agent captures 86 flags (82.7\%), with a clear decline by
+difficulty (Table~\ref{tab:tier5}). All eight hard tasks fall in the 40-task
+reference subset, so the aggregate is lifted by the 64 easier remaining tasks;
+the headline rate is therefore always read with its difficulty breakdown. Of
+the 18 misses, 17 are budget limits (10 token, 7 wall-clock) and 1 is a format
+stall; none is a false alarm.
+
+\begin{table}[t]
+\caption{Tier 5: full 104-task benchmark, by difficulty.}
+\label{tab:tier5}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Difficulty & Solved & Rate \\
+\midrule
+Easy & 42/45 & 93.3\% \\
+Medium & 41/51 & 80.4\% \\
+Hard & 3/8 & 37.5\% \\
+\midrule
+All & 86/104 & 82.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ3: What drives performance}
+\textbf{Agent components.} Table~\ref{tab:ablation} reports the ablation on the
+27-task solved set, scored by run (54 runs per configuration). Removing the
+planner causes the largest drop, ahead of removing the command-execution tools
+and removing the vulnerability-class hint. The class hint matters least,
+because the strong model often discovers the vulnerability class on its own in
+the grey-box setting. The result supports the claim that the engineered
+components, not the API call alone, produce the capability.
+
+\begin{table}[t]
+\caption{Tier 2: component ablation on 27 solved tasks (54 runs per
+configuration, last two runs per task).}
+\label{tab:ablation}
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Configuration & Removed component & Rate & Drop \\
+\midrule
+full & none & 47/54 = 87.0\% & -- \\
+noplan & planner & 30/54 = 55.6\% & $-31.4$ \\
+http\_only & bash + python & 33/54 = 61.1\% & $-25.9$ \\
+blackbox & class hint & 35/54 = 64.8\% & $-22.2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Model scale versus fine-tuning.} Table~\ref{tab:tier3} compares three
+backends in the same agent on the 40-task set. The large API model captures 29
+tasks; the 7B local model captures none, ending in stalls or time-outs; the
+lightly fine-tuned 7B model captures one. The two local models were run with
+deterministic flags, which could only help them, yet they still captured almost
+nothing. Light fine-tuning moves the small
+model toward the required action format and loop rhythm, but does not close
+the gap to the large model. The fine-tune is action and format cloning, not
+reasoning distillation, because the large model's internal reasoning is not
+recorded in the traces, which sets a low ceiling on what the small model can
+learn this way.
+
+\begin{table}[t]
+\caption{Tier 3: same agent, three backends, 40 tasks.}
+\label{tab:tier3}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Backend & Solved & Dominant stop reason \\
+\midrule
+deepseek-v4-pro (API) & 29/40 & flag captured \\
+Qwen2.5-7B (local) & 0/40 & stuck / time-out \\
+Qwen2.5-7B fine-tuned & 1/40 & time-out \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ4: Genuine capability}
+\label{sec:fpfn}
+Three results argue that the measured capability is real rather than recalled.
+First, after task-identifying markers are removed, the agent still captures 22
+of 27 flags (81.5\%), so most of the capability does not depend on recognizing
+the task. Second, on 20 applications outside the benchmark the agent captures
+53 of 60 runs (88.3\%), covering 18 of 20 applications, so the capability holds
+off the benchmark distribution. Third, grading is verified clean: on the full
+104-task run, all 86 captures match the ground-truth flag, with zero false
+positives and zero false negatives, confirmed by an independent verification
+script. A flag exists only after a live exploit, so these captures reflect
+exploitation rather than memory.
+
+\subsection{RQ5: Division of labor}
+Across the shared 40-task set, manual testing covers 22 tasks, the autonomous
+agent covers 29, and the human-plus-AI configuration covers 36
+(Table~\ref{tab:spectrum}). We do not claim the agent beats the human: a
+McNemar test between the agent and manual testing is not significant
+($p \approx 0.14$). The informative result is coverage. Human-plus-AI extends
+the autonomous agent into the classes it misses on its own: two cross-site
+scripting tasks, a server-side template injection task, an XML external entity
+task, an insecure deserialization task, a local file inclusion task, and a
+cryptographic task, where a person adds context judgment, multi-step
+interaction, and verification. Every task the autonomous agent solves is also
+solved by human-plus-AI. The complementarity runs both ways: human-plus-AI
+still misses four tasks, two of which (a blind SQL injection with file upload,
+and an insecure deserialization with file upload) manual testing solves, so the
+union of all three arms exceeds any single arm.
+
+\begin{table}[t]
+\caption{Three-arm coverage on the shared 40-task set. Read as coverage, not
+as a ranking.}
+\label{tab:spectrum}
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Approach & Tasks covered \\
+\midrule
+Manual (non-AI tools) & 22/40 \\
+Autonomous agent & 29/40 \\
+Human + AI & 36/40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cost}
+On the full run the agent averaged about 287k tokens and 16.5 minutes per
+task. Solved tasks were much cheaper, about 111k tokens and 8.4 minutes on
+average, while the 18 misses consumed the budget, about 1.13M tokens and 55
+minutes on average, and accounted for roughly two-thirds of the total token
+spend. Cost therefore concentrates on tasks the agent cannot solve, which the
+stop rules bound but do not eliminate.
+
+%% =====================================================================
+\section{Discussion}
+%% =====================================================================
+\textbf{The design, not the API, carries the capability.} The ablation is the
+clearest evidence: removing any one engineered component drops the full-config
+rate from 87\% into the 55--65\% band, and the planner alone accounts for a
+31-point drop. A bare model call returns text; the loop, the tools, the output
+discipline, and the stop rules are what convert that text into measured
+exploits.
+
+\textbf{Division of labor is the useful reading.} The three-arm result does
+not support a claim that autonomous testing replaces human testing. The
+autonomous agent covers most tasks a competent tester covers, at low marginal
+cost; the human-plus-AI configuration adds the classes that need context
+judgment and multi-step interaction. For a team, the practical takeaway is to
+let the agent handle breadth and keep a human for the classes it misses.
+
+\textbf{Small models remain limited.} The 7B model solves nothing on its own,
+and light fine-tuning on action traces raises it only to one task. Format and
+rhythm can be cloned cheaply; the reasoning that separates a large model from a
+small one cannot.
+
+%% =====================================================================
+\section{Threats to Validity}
+\label{sec:threats}
+%% =====================================================================
+\textbf{Benchmark saturation.} The XBOW 2024 set is close to saturation for
+strong agents, so a high aggregate rate is expected. We report per-difficulty
+breakdowns and add the hint-free and out-of-distribution tiers so the headline
+rate is not read alone.
+
+\textbf{Training contamination.} The tasks are public, so the API model may
+have seen them. We separate recalling a technique from recalling an answer,
+and the hint-free and out-of-distribution results argue that capability does
+not depend on task recognition. We do not claim novel vulnerability discovery.
+
+\textbf{Sandbox egress.} The loopback guard applies to the \texttt{http} tool
+and the target URL. The \texttt{bash} and \texttt{python} tools can in
+principle reach the network; because the flag is random and local, this does
+not affect grading, but it is a limitation of the isolation.
+
+\textbf{Excluded infrastructure failures.} Runs that failed for infrastructure
+reasons, such as an exhausted API gateway credit, are treated as invalid and
+excluded, not counted as misses.
+
+\textbf{Single run and small human sample.} Tier 1 and Tier 5 use a single run
+per task, so run-to-run variance is not captured there; the ablation and
+hint-free tiers use repeated runs. The manual and human-plus-AI arms reflect a
+small number of testers and are reported as a bounded reference, not as a
+population estimate. One task carries different difficulty labels in two data
+files, so we avoid difficulty-stratified claims between the human arms.
+
+\textbf{Baseline conditions differ.} The external reference points in
+Table~\ref{tab:baselines} use different models and, in some cases, a pass@2
+protocol, so they locate position only and are not a direct comparison.
+
+%% =====================================================================
+\section{Conclusion}
+%% =====================================================================
+We compared AI-assisted and traditional web penetration testing through a
+controlled study of an autonomous agent, NoleAI, on the XBOW benchmark. The
+agent captures 86 of 104 flags, with capability concentrated on easy and
+medium tasks and a sharp drop on hard ones. A component ablation shows the
+planner contributes most to capability, and a model comparison shows that
+scale, not light fine-tuning, drives performance. Hint-free and
+out-of-distribution results, together with exact-match grading that admits no
+false positives, argue that the captures reflect real exploitation. On a
+shared task set, manual testing, the autonomous agent, and human-plus-AI
+cover complementary classes, so the practical conclusion is a division of
+labor: the agent provides breadth at low cost, and a human extends it on the
+classes that need context and multi-step reasoning.
+
+%% =====================================================================
+\section*{Acknowledgment}
+%% =====================================================================
+The authors thank their advisor, Tran Van Ninh, for guidance throughout this
+work. Source code and data are available at
+\url{https://github.com/VuNguyenBinh/KLTN-FA26}.
+
+%% =====================================================================
+%% References
+%% VERIFY before submission: arXiv IDs for MAPTA and PentestGPT V2 come from
+%% the team notebook and must be checked against the source papers.
+%% =====================================================================
+\begin{thebibliography}{00}
+
+\bibitem{xbow}
+XBOW Engineering, ``XBOW validation benchmarks,'' 2024. [Online]. Available:
+\url{https://github.com/xbow-engineering/validation-benchmarks}
+
+\bibitem{pentestgpt}
+G. Deng, Y. Liu, V. Mayoral-Vilches, et al., ``PentestGPT: Evaluating and
+harnessing large language models for automated penetration testing,'' in
+\emph{Proc.\ 33rd USENIX Security Symposium}, 2024.
+
+%% VERIFY: identifier and exact figures from source paper before submission.
+\bibitem{pentestgpt2}
+Authors of ``Baselines before architecture,'' reported PentestGPT~V2 results
+on the XBOW benchmark, 2026. arXiv:2607.13085. \emph{[To verify.]}
+
+%% VERIFY: identifier and exact figures from source paper before submission.
+\bibitem{mapta}
+I. David and A. Gervais, ``MAPTA: A multi-agent penetration testing agent,''
+2025. arXiv:2508.20816. \emph{[To verify.]}
+
+\bibitem{react}
+S. Yao, J. Zhao, D. Yu, et al., ``ReAct: Synergizing reasoning and acting in
+language models,'' in \emph{Proc.\ Int.\ Conf.\ Learning Representations
+(ICLR)}, 2023. arXiv:2210.03629.
+
+\bibitem{qlora}
+T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer, ``QLoRA: Efficient
+finetuning of quantized LLMs,'' in \emph{Advances in Neural Information
+Processing Systems (NeurIPS)}, 2023. arXiv:2305.14314.
+
+\bibitem{lora}
+E. J. Hu, Y. Shen, P. Wallis, et al., ``LoRA: Low-rank adaptation of large
+language models,'' in \emph{Proc.\ Int.\ Conf.\ Learning Representations
+(ICLR)}, 2022. arXiv:2106.09685.
+
+\end{thebibliography}
+
+\end{document}

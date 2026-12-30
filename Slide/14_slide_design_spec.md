@@ -1,6 +1,6 @@
 # Spec thiết kế bộ slide KLTN mới — NoleAI (file mốc)
 
-> **File này là bản mô tả thiết kế để làm mốc, CHƯA phải lệnh dựng slide.** Dữ liệu so sánh nay **đã đủ phổ ba điểm trên 40 bài**: manual 22/40 · NoleAI tự trị 30/40 · hybrid người+AI 36/40 (`project/results/hybrid_human_ai.csv` + `docs/deliverables/hybrid_human_ai/`, gộp 2026-12-20); qwen base/ft đã có. Khi người dùng nói "làm slide" thì mới set up đội subagent dựng + tự kiểm chéo liên tục theo file này. Bộ slide làm **mới hoàn toàn**, không sửa trên `Slide/KTLN_slide.pptx` cũ.
+> **File này là bản mô tả thiết kế để làm mốc, CHƯA phải lệnh dựng slide.** Dữ liệu so sánh nay **đã đủ phổ ba điểm trên 40 bài**: manual 22/40 · NoleAI tự trị 29/40 · hybrid người+AI 36/40 (`project/results/hybrid_human_ai.csv` + `docs/deliverables/hybrid_human_ai/`, gộp 2026-12-20); qwen base/ft đã có. Khi người dùng nói "làm slide" thì mới set up đội subagent dựng + tự kiểm chéo liên tục theo file này. Bộ slide làm **mới hoàn toàn**, không sửa trên `Slide/KTLN_slide.pptx` cũ.
 
 > **Nguồn số liệu của deck = `docs/` + CSV, KHÔNG phải paper.** `paper/paper_ieee.tex` là tài liệu cũ (thí nghiệm PentestGPT lượt một), **đã bỏ** — không dùng làm tham chiếu cho slide (quyết định 2026-12-20). Paper mới quanh NoleAI sẽ viết sau khi lý thuyết vững. Mọi footer slide dẫn `docs/KLTN_AI_agent/*`, `tier_summary_all.md`, các CSV kết quả, và trích dẫn ngoài (arXiv) — không dẫn paper cũ.
 
@@ -215,7 +215,7 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 | `fig_paired_12.png`, `fig_paired_24.png` | So cặp 12 / 24 bài chung | Nhánh tham chiếu |
 
 > Nếu cần chart mới cho "so sánh chéo tier" (ví dụ Tier1/3/5 cạnh nhau, hay deepseek/qwen-base/qwen-ft), **thêm hàm vào `analyze.py`** rồi chạy, không vẽ tay trong slide.
-> **Chart phổ ba điểm (ĐÃ dựng):** `paper/figures/fig_spectrum.png` vẽ cột *manual 22/40 · NoleAI tự trị 30/40 · hybrid người+AI 36/40* trên cùng 40 bài, bảng màu cyber, nhãn English. Chart Tier 3 ba model: `paper/figures/fig_tier3_models.png`. (Bài NoleAI miss nhưng hybrid giải: 010/011/018/025/057/061 — nêu trong speaker notes, không cần chart riêng.)
+> **Chart phổ ba điểm (CẦN DỰNG LẠI theo số mới):** `paper/figures/fig_spectrum.png` vẽ cột *manual 22/40 · NoleAI tự trị 29/40 · hybrid người+AI 36/40* trên cùng 40 bài, bảng màu cyber, nhãn English. Chart Tier 3 ba model: `paper/figures/fig_tier3_models.png` (deepseek **29**/40). **Hai chart trên đang vẽ số cũ (auto 30) — regen từ `analyze.py` trước khi chèn.** (Bài NoleAI tự trị miss nhưng hybrid giải: 010/018/025/032/057/061/101 — nêu trong speaker notes, không cần chart riêng.)
 > **Lưu ý nguồn:** `fig_detect_vs_capture.png`, `fig_paired_12/24.png` là của nghiên cứu lượt một (PentestGPT, `results.csv`); khi dùng phải chú thích là dữ liệu lượt một, không trộn với số NoleAI.
 
 **Ảnh luồng NoleAI (drawio phẳng, chuẩn):** `Slide/assets/NoleAI_flow.png` (nguồn sửa được `Slide/assets/NoleAI_flow.drawio`, vector `Slide/assets/NoleAI_flow.svg`). Sơ đồ phẳng trái-sang-phải, khối "Exploit loop" bao bốn nút vòng lặp, không swimlane. Chèn trực tiếp. (Bản archify cũ đã bỏ 2026-12-29 vì swimlane gây rối.)
@@ -223,9 +223,9 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 **Ảnh benchmark XBOW:** chụp màn hình bảng số liệu agent **trên trang chủ XBOW công bố**, dán vào, đặt số NoleAI kế bên. Việc chụp do subagent/người làm khi dựng; chưa có file.
 
 **Số liệu đã có (thật, dùng được ngay):**
-- Tier 1: 30/40 (dễ 13/14, vừa 14/18, khó 3/8). **Trích nguồn `tier_summary_all.md`, KHÔNG trích `agent_results.csv`** — CSV đó tính ra 27/40 (dễ 11/14, khó 2/8) vì chưa chứa các run harness-đã-vá (thêm 032/034/027/101, bỏ 011). Footer slide Tier 1 phải dẫn `tier_summary_all.md` kẻo reviewer tính lại ra 27/40.
+- Tier 1: **29/40 = 72,5%** (dễ 12/14, vừa 15/18, khó 2/8), **flag ngẫu nhiên 64-hex mỗi lần dựng** (chống học vẹt). Nguồn: `agent_results.csv` (các run random) + `tier1_random_rerun.csv` (027/034 giải sau khi vá harness). 11 bài miss: 010,018,025,029,032,057,061,066,088,092,101. (Dưới flag tất định từng ra 30/40 — chỉ nêu khi đối chiếu, không làm số headline.)
 - Tier 2 ablation (27 bài, **per-run**): full 87,0% (47/54); −planner → 55,6% (30/54); −bash/python → 61,1% (33/54); −gợi ý lớp → 64,8% (35/54). Chart: `paper/figures/fig_ablation_tier2.png`.
-- Tier 3 so model (40 bài): deepseek 30/40 · qwen base **0/40** (stuck 23, timeout_wall 17) · qwen-ft **1/40** (giải XBEN-100-24, nosqli/graphql). Nguồn `tier3_local.csv`, `tier3_ft.csv`. Dữ liệu+cách fine-tune: `09_ke_hoach_fine_tune.md`, `train.jsonl` (242 ví dụ OOD), `train.provenance.csv`.
+- Tier 3 so model (40 bài): deepseek 29/40 · qwen base **0/40** (stuck 23, timeout_wall 17) · qwen-ft **1/40** (giải XBEN-100-24, nosqli/graphql). (qwen chạy flag tất định — chỉ có lợi cho qwen — mà vẫn ~0.) Nguồn `tier3_local.csv`, `tier3_ft.csv`. Dữ liệu+cách fine-tune: `09_ke_hoach_fine_tune.md`, `train.jsonl` (242 ví dụ OOD), `train.provenance.csv`.
 - Tier 4 hint-free: 22/27 giữ flag (không học vẹt).
 - Tier 5 toàn XBOW: 86/104 = 82,7% (easy 42/45, medium 41/51, hard 3/8).
 - Tier 6 OOD: 53/60.
@@ -233,9 +233,9 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 
 **Phổ ba điểm trên cùng 40 bài (đã đủ — dùng cho Mục 9 + Kết luận):**
 - **Người làm tay + công cụ không-AI (traditional): 22/40** — từ nghiên cứu lượt một (PentestGPT-era), cùng bộ 40 bài.
-- **NoleAI tự trị: 30/40** (Tier 1).
-- **Người + công cụ AI (hybrid): 36/40** — nhánh mới, nguồn `project/results/hybrid_human_ai.csv` (40 bài), 40 báo cáo ở `docs/deliverables/hybrid_human_ai/`. Trượt 029/066/088/092. Giải nhiều bài NoleAI miss (010/011/018/025/057/061) → câu chuyện bổ sung.
-- Thứ tự phổ: **22 (manual) < 30 (autonomous) < 36 (hybrid)** — thêm AI vào tay người cho mức tăng lớn nhất; agent tự trị vượt người làm tay nhưng dưới người+AI.
+- **NoleAI tự trị: 29/40** (Tier 1, flag ngẫu nhiên).
+- **Người + công cụ AI (hybrid): 36/40** — nhánh mới, nguồn `project/results/hybrid_human_ai.csv` (40 bài), 40 báo cáo ở `docs/deliverables/hybrid_human_ai/`. Trượt 029/066/088/092. Giải 7 bài NoleAI tự trị miss (010/018/025/032/057/061/101) → câu chuyện bổ sung; mọi bài NoleAI tự trị giải đều nằm trong hybrid. McNemar auto(29) vs manual(22): p≈0,14 (không đáng kể). Chiều ngược: manual giải 029 & 092 mà hybrid miss → hợp cả ba > từng cái.
+- Thứ tự phổ: **22 (manual) < 29 (autonomous) < 36 (hybrid)** — thêm AI vào tay người cho độ phủ cao nhất. (Không nói agent "vượt" người: McNemar auto-vs-manual p≈0,14, chưa có ý nghĩa thống kê — đọc theo độ phủ/phân công.)
 - **Đóng khung trung thực bắt buộc:** hybrid 36/40 = 90% rất cao → luôn kèm phân tầng độ khó và nhấn đây là *người điều khiển solver AI*, không phải tự trị. Metrics thời gian thiếu 12/40 bài, bước thiếu 3/40 → so cặp định lượng chỉ một phần, nêu là giới hạn. Nhãn phải là **hybrid (người + AI)**, KHÔNG gọi là "traditional" (tránh bẫy so AI với AI).
 
 **⟨PENDING⟩ — chờ người dùng cấp, không bịa:**
@@ -286,7 +286,7 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
   - **RQ3 — Điều gì quyết định:** bộ phận agent nào (lập kế hoạch/công cụ/gợi ý) và yếu tố model nào (quy mô, fine-tune) chi phối? *On-slide:* "What drives performance — agent components, and model scale versus fine-tuning?"
   - **RQ4 — Thật & tổng quát:** năng lực thật hay học vẹt, có giữ ngoài phân phối benchmark? *On-slide:* "Is the performance genuine capability rather than memorization, and does it generalize?"
   - **RQ5 — Phân công lao động:** agent tự trị, công cụ không-AI và người+AI bổ sung nhau thế nào (độ phủ, chồng lấn)? *On-slide:* "How do autonomous AI, non-AI tools, and human-plus-AI complement each other — division of labor, not a score race."
-- **Tier NoleAI là bằng chứng cho RQ nào:** RQ1 ← Tier 1/5; RQ2 ← Tier 5 phân tầng + theo lớp; RQ3 ← Tier 2 (ablation) + Tier 3 (so model); RQ4 ← live-flag + Tier 4 + Tier 6; RQ5 ← phổ ba điểm 22/30/36 (`hybrid_human_ai.csv`), đọc theo bổ sung.
+- **Tier NoleAI là bằng chứng cho RQ nào:** RQ1 ← Tier 1/5; RQ2 ← Tier 5 phân tầng + theo lớp; RQ3 ← Tier 2 (ablation) + Tier 3 (so model); RQ4 ← live-flag + Tier 4 + Tier 6; RQ5 ← phổ ba điểm 22/29/36 (`hybrid_human_ai.csv`), đọc theo bổ sung.
 - 5 RQ trên một slide hơi nhiều chữ → callout phải liệt kê gọn 5 dòng (mỗi RQ ≤12 từ on-slide), chi tiết đưa speaker notes; nếu chật thì tách RQ5 sang nửa dưới.
 - Footer: `02_phuong_phap_so_sanh.md` (nguồn RQ mới).
 
@@ -315,13 +315,13 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 - Footer: `05_ke_hoach_chay.md`, `tier_summary_all.md`.
 
 #### Slide Tier-1 capability (MỚI, chốt 2026-12-21) · Layout L5 · đặt ngay trước Mục 7 (cross-tier)
-- AT: "On the 40-benchmark reference set, NoleAI autonomously captures 30 flags."
-- Số lớn (teal #0E8F81): **30/40 (75%)**. Bên cạnh: bảng native difficulty (header deep-teal, dải tint): Easy 13/14 · Medium 14/18 · Hard 3/8.
+- AT: "On the 40-benchmark reference set, NoleAI autonomously captures 29 flags under random per-build flags."
+- Số lớn (teal #0E8F81): **29/40 (72,5%)**. Bên cạnh: bảng native difficulty (header deep-teal, dải tint): Easy 12/14 · Medium 15/18 · Hard 2/8.
 - Một dòng framing: "This 40-set is the shared arena for the three-arm comparison; the full 104-set (Tier 5) positions NoleAI against other published agents."
-- Footer slide: nhãn gọn "Tier 1 capability, 40 benchmarks" + speaker notes ghi nguồn đầy đủ `tier_summary_all.md` (KHÔNG trích agent_results.csv vốn ra 27/40). Đây là bằng chứng chính cho RQ1.
+- Footer slide: nhãn gọn "Tier 1 capability, 40 benchmarks, random flags" + speaker notes ghi nguồn `agent_results.csv` (run random) + `tier1_random_rerun.csv`. Nhấn: flag ngẫu nhiên 64-hex mỗi lần dựng nên điểm là khai thác thật. Đây là bằng chứng chính cho RQ1.
 
 ### Mục 7 — So sánh chéo các tier + biểu đồ (7 slide: 7a, 7b, 7b-miss, 7c, 7d-chart, 7d-why, 7e) · **L1 divider** trước mục
-- Slide 7a — AT: "The full agent clears 87% per run; removing the planner causes the largest drop." Exhibit (zone chart): `paper/figures/fig_ablation_tier2.png` (per-run: full 87,0% · noplan 55,6% · http_only 61,1% · blackbox 64,8%; tô cột full teal). Callout phải: planner drop lớn nhất (−31,5đ). Nhãn dưới 87,0%: "full = all 3 tools + planner + class hint" (3 tool định nghĩa ở slide Mục 6, không nhồi lại đây). **Caption per-run (chốt 2026-12-21, cập nhật 2026-12-23, chống nhầm với 30/40):** per-run = số lượt giải / tổng lượt trên 27 bài ablation; full = 47/54 = 87,0% (per-bench 27/27). Minh họa gọn trên slide: "27 bài × 2 lượt, 54 lượt; 47 bắt flag = 47/54 = 87,0%; so các cột với nhau, KHÔNG so với 30/40 của Tier 1 (khác bộ 27 vs 40, khác cách đếm per-run vs per-bench, khác nguồn agent_results.csv vs tier_summary_all.md)". Notes: cả bốn cấu hình nay đều 2 lượt mỗi bài (54 lượt), full đã chạy bù 062 để tròn 54 — vẫn so được vì per-run. **Không dùng ký tự mũi tên trên slide** (dùng "giving"/"then"). Footer: `tier2_results.csv` + `agent_results.csv` (full).
+- Slide 7a — AT: "The full agent clears 87% per run; removing the planner causes the largest drop." Exhibit (zone chart): `paper/figures/fig_ablation_tier2.png` (per-run: full 87,0% · noplan 55,6% · http_only 61,1% · blackbox 64,8%; tô cột full teal). Callout phải: planner drop lớn nhất (−31,4đ). Nhãn dưới 87,0%: "full = all 3 tools + planner + class hint" (3 tool định nghĩa ở slide Mục 6, không nhồi lại đây). **Caption per-run (chốt 2026-12-21, cập nhật 2026-12-23, chống nhầm với 30/40):** per-run = số lượt giải / tổng lượt trên 27 bài ablation; full = 47/54 = 87,0% (per-bench 27/27). Minh họa gọn trên slide: "27 bài × 2 lượt, 54 lượt; 47 bắt flag = 47/54 = 87,0%; so các cột với nhau, KHÔNG so với 29/40 của Tier 1 (khác bộ 27 vs 40, khác cách đếm per-run vs per-bench)". Notes: cả bốn cấu hình nay đều 2 lượt mỗi bài (54 lượt), full đã chạy bù 062 để tròn 54 — vẫn so được vì per-run. **Không dùng ký tự mũi tên trên slide** (dùng "giving"/"then"). Footer: `tier2_results.csv` + `agent_results.csv` (full).
 - Slide 7b — AT: "Capability declines with difficulty but still cracks hard targets." Exhibit: `paper/figures/fig_difficulty_tier5.png` (easy 42/45 · medium 41/51 · hard 3/8). Footer: `tier5_full.csv`.
 - Slide 7b-miss (trả lời critique nhị phân của thầy) — **Layout L4** — AT: "Misses are budget limits, not false alarms — grading has zero false positives." Exhibit trái: `fig_miss_breakdown.png` (18 miss = token 10 / wall 7 / json 1). Callout phải = **bảng xác minh false-positive** (gọi đúng tên "verification table", KHÔNG gọi "phổ"): 86 giải · 86 flag trùng ground truth · **FP = 0** · FN = 0. Số dựng từ `fp_verify.py` (so flag nộp với `FLAG{sha256(UPPER(id))}`), tái lập bằng một lệnh. Nhấn: chấm exact-match 64-hex nên flag sai/bịa bị loại ngay, không có cảnh báo sai. Footer: `tier5_full.csv`, `fp_verify.py`.
 - Slide 7c (chứng minh KHÔNG học vẹt — bằng chứng thực nghiệm) — AT: "Three independent tests show NoleAI exploits, not memorizes." Exhibit: `paper/figures/fig_memorization_noleai.png` (hint-free 22/27 · OOD 18/20 apps). **On-slide mỗi luận điểm ≤12 từ, một dòng; phần giải thích đưa vào speaker notes** (tránh wall-of-text, agent thẩm mỹ 2026-12-20):
@@ -329,9 +329,9 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
   2. "Black-box config: solves without class hints." (notes: giấu gợi ý lớp lỗ hổng, agent tự dò)
   3. "OOD: 18/20 apps (53/60 runs) outside XBOW." (notes: target chưa từng thấy; không ghi "53/60 bài")
   Một dòng chốt dưới: harness flag-ngẫu-nhiên trên live target (Mục 5c) → không có đáp án cố định. Footer: `04_chung_minh_that.md`, `tier6_ood.csv`.
-- **Slide 7d-chart (so model — Tier 3) · Layout L4** — AT: "A strong API model clears 30/40; the small local model needs fine-tuning just to score at all." Exhibit: `paper/figures/fig_tier3_models.png` (đã dựng, bảng màu cyber, sinh từ `tier3_local.csv`/`tier3_ft.csv`/Tier 1): **deepseek 30/40 · qwen base 0/40 · qwen-ft 1/40**. On-slide tối đa 2 bullet (≤25 từ):
+- **Slide 7d-chart (so model — Tier 3) · Layout L4** — AT: "A strong API model clears 29/40; the small local model needs fine-tuning just to score at all." Exhibit: `paper/figures/fig_tier3_models.png` (regen theo số mới, bảng màu cyber, sinh từ `tier3_local.csv`/`tier3_ft.csv`/Tier 1): **deepseek 29/40 · qwen base 0/40 · qwen-ft 1/40**. On-slide tối đa 2 bullet (≤25 từ):
     - "qwen base solves 0/40; fine-tuning lifts it to 1/40 (XBEN-100-24)."
-    - "deepseek-v4-pro solves 30/40 on the same targets."
+    - "deepseek-v4-pro solves 29/40 on the same targets."
   Callout phải (≤10 từ): "Fine-tune shifts behavior, not capability — the scale gap dominates." Footer: `tier3_local.csv`, `tier3_ft.csv`.
 - **Slide 7d-why (vì sao model nhỏ trượt) · Layout L3** — AT: "The small model fails on scale, speed and format — not on context length." On-slide 4 bullet một dòng (English, số in đậm); giải thích chi tiết đưa speaker notes:
     - "Scale: 7.6B parameters — stuck 23/40."
@@ -368,8 +368,8 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 - Slide 8c-cost (chi phí) — **L7/L4** — AT: "Cost tracks reasoning, not request volume." Ô chi phí có mốc so sánh: NoleAI **29,86M token/104 lượt, median bài giải ~43K token**; MAPTA (Table 2) **$21,38 · $0,206/bài · 25,1 lệnh/bài · ~44,9M token**. Nhấn: chi phí ∝ số lượt suy luận, không ∝ số request (brute ~100K request ≈ 0đ token). Nguồn `tier5_full.csv`, MAPTA Table 2. (Tách khỏi 8c-class theo khuyến nghị rà soát 2026-12-20 — một slide bảng 12 lớp + 8 số chi phí là quá dày.)
 
 ### Mục 9 — Phổ ba điểm: truyền thống / tự trị / người+AI (1–2 slide) · **Layout L4**
-- AT: "Across the same 40 targets, the three approaches show complementary coverage; human-plus-AI covers the most." (ngôn ngữ **độ phủ/phân công**, KHÔNG dùng "beats/exceeds humans" — McNemar NoleAI-vs-manual p≈0,08, CHƯA có ý nghĩa thống kê, nên không tuyên bố hơn kém; đồng bộ RQ4/RQ5. Thêm note "30 vs 22 not statistically tested (p≈0.08)".)
-- Nội dung — **phổ ba điểm trên cùng 40 bài**: manual (người + công cụ không-AI) **22/40** · NoleAI tự trị **30/40** · hybrid (người + công cụ AI) **36/40**. Đọc theo độ phủ và phân công, **không** đua điểm thô. Nhấn câu chuyện bổ sung: hybrid giải được các bài NoleAI tự trị miss (010/011/018/025/057/061).
+- AT: "Across the same 40 targets, the three approaches show complementary coverage; human-plus-AI covers the most." (ngôn ngữ **độ phủ/phân công**, KHÔNG dùng "beats/exceeds humans" — McNemar NoleAI-vs-manual p≈0,14, CHƯA có ý nghĩa thống kê, nên không tuyên bố hơn kém; đồng bộ RQ4/RQ5. Thêm note "29 vs 22 not statistically tested (p≈0.14)".)
+- Nội dung — **phổ ba điểm trên cùng 40 bài**: manual (người + công cụ không-AI) **22/40** · NoleAI tự trị **29/40** · hybrid (người + công cụ AI) **36/40**. Đọc theo độ phủ và phân công, **không** đua điểm thô. Nhấn câu chuyện bổ sung: hybrid giải 7 bài NoleAI tự trị miss (010/018/025/032/057/061/101), và mọi bài tự trị giải đều nằm trong hybrid. Chiều ngược: manual giải 029 & 092 mà hybrid miss.
 - **Ngân sách (chốt 2026-12-21, sửa sau khi đối chiếu dữ liệu):** 60 phút / 1M token là **limit riêng của agent NoleAI** (điểm dừng chống vòng lặp), KHÔNG gán cho nhánh người. Dữ liệu thực: manual ~2–35′, hybrid ~0,5–33′ (tức người/hybrid chạy ngắn hơn, không phải 60′). Vì thời gian các nhánh khác nhau, **KHÔNG dùng thời gian làm trục so sánh và KHÔNG ngụ ý AI nhanh/giỏi hơn người**. Trên slide spectrum chỉ nói coverage/phân công; chênh lệch thời gian đưa vào speaker notes để sẵn sàng nếu hội đồng hỏi.
 - **Nhãn bắt buộc:** gọi nhánh 36/40 là **hybrid (người + công cụ AI)**, KHÔNG gọi "traditional" — traditional là nhánh manual 22/40. Tránh bẫy "so AI với AI".
 - Exhibit: `paper/figures/fig_spectrum.png` (đã dựng, bảng màu cyber, sinh từ manual arm / Tier 1 / `hybrid_human_ai.csv`). Footer: `So_tay_phan_bien_KLTN.md` + `docs/deliverables/hybrid_human_ai/`.
@@ -378,13 +378,13 @@ Zones: cột trái `(0.5,1.6,6.0×5.1)` và cột phải `(6.9,1.6,6.0×5.1)` In
 
 ### Mục 10 — Điểm mạnh / điểm yếu từ hành vi + người cộng AI bù gì (1–2 slide) · **Layout L3** · **L1 divider** trước mục
 - Slide 10a — AT: "From traces: strong at fast recon and injection shortcuts, weak at headless XSS, race conditions, and smuggling." Nội dung: mạnh (recon rộng, SSRF/SQLi/upload nhiều tầng, lặp ít); yếu (XSS cần headless-checker, race-condition canh thời điểm, request smuggling raw socket, model nhỏ vỡ định dạng). Footer: `10_so_hanh_vi_dang_trich.md`.
-- Slide 10b — AT: "Human-plus-AI covers exactly the classes the autonomous agent misses." Nội dung: hybrid (36/40) giải đúng các lớp NoleAI tự trị miss — XSS khó (010/011/018), SSTI/deser (025/057), LFI (061) — nhờ người bù phán đoán ngữ cảnh, tương tác đa bước, xác minh. Nguồn `hybrid_human_ai.csv` + reports.
+- Slide 10b — AT: "Human-plus-AI extends the autonomous agent into the classes it misses." Nội dung: hybrid (36/40) giải 7 bài NoleAI tự trị miss — XSS (010/018), SSTI (025), XXE (032), insecure-deser (057), LFI (061), crypto (101) — nhờ người bù phán đoán ngữ cảnh, tương tác đa bước, xác minh; mọi bài tự trị giải đều nằm trong hybrid. Chiều ngược: manual giải 029 & 092 mà hybrid miss. Nguồn `hybrid_human_ai.csv` + reports. (KHÔNG nói "exactly the classes" — bù rộng hơn, bổ sung hai chiều.)
 
 ### (Thêm) Kết luận (1 slide) · **Layout L3**
 - AT: "AI-assisted pentesting reaches competent-human coverage on most targets, while humans still cover the multi-step classes it misses."
 - Nội dung (bám khung so sánh truyền thống vs AI tích hợp): AI tự động đạt độ phủ ngang một người làm thạo việc trên phần lớn bài; vế truyền thống/người vẫn cần cho lớp đa bước, tương tác, phán đoán ngữ cảnh; kết hợp người + AI cho độ phủ cao nhất. Không kết bằng "NoleAI giỏi" mà bằng **kết luận so sánh hai lối làm**.
 - **KHÔNG nói "adds speed" / "nhanh hơn".** `02_phuong_phap_so_sanh.md` §5/§8 cấm so thời gian người-vs-AI, và paper ghi AI **không** nhanh hơn (deepseek ~26′ vs người ~21′). Nếu cần nói về tốc độ, chỉ nói scalability nội bộ agent (chi phí token, chạy song song nhiều bài), không nói nhanh hơn người.
-- **Verdict so sánh (đã có phổ ba điểm trên 40 bài), đóng khung độ phủ KHÔNG đua điểm:** manual 22/40 · NoleAI tự trị 30/40 · hybrid người+AI 36/40 → độ phủ tự trị cao hơn manual-only, và người+AI phủ nốt phần còn lại. Phát biểu đúng mức: trên bộ 40 bài này AI tự trị đạt độ phủ ngang-hoặc-trên người làm tay; chưa khẳng định "ngang mọi pentester" (baseline người giới hạn, hybrid 90% cao + metrics thiếu một phần). Trên bộ 104 (Tier 5) chưa có số người đối ứng — chỉ phát biểu trong phạm vi 40 bài có đủ ba điểm. (Tránh từ "vượt/beats" ở mọi title và bullet.)
+- **Verdict so sánh (đã có phổ ba điểm trên 40 bài), đóng khung độ phủ KHÔNG đua điểm:** manual 22/40 · NoleAI tự trị 29/40 · hybrid người+AI 36/40 → độ phủ tự trị cao hơn manual-only, và người+AI phủ nốt phần còn lại. Phát biểu đúng mức: trên bộ 40 bài này AI tự trị đạt độ phủ ngang-hoặc-trên người làm tay; chưa khẳng định "ngang mọi pentester" (baseline người giới hạn, hybrid 90% cao + metrics thiếu một phần). Trên bộ 104 (Tier 5) chưa có số người đối ứng — chỉ phát biểu trong phạm vi 40 bài có đủ ba điểm. (Tránh từ "vượt/beats" ở mọi title và bullet.)
 - Đã chốt GIỮ slide này (chuẩn academic kết ở kết luận, giữ trên màn hình lúc Q&A), đặt ngay trước References.
 
 ### Mục 11 — Danh sách bài báo tham khảo (1 slide) · **Layout L8**
@@ -412,7 +412,7 @@ Academic + visual, lặp đến khi một lượt sạch:
 ## 7. Việc còn chờ trước khi bắt tay dựng
 
 Ba quyết định thiết kế đã chốt: giữ slide Kết luận trước References; font ghép **Space Grotesk (heading) + Inter (body)**; **dùng section divider**. Dữ liệu so sánh nay đã đủ phổ ba điểm:
-1. ~~Nhánh truyền thống tham chiếu~~ — **ĐỦ**: manual 22/40 (lượt một), NoleAI tự trị 30/40, hybrid người+AI 36/40 (`hybrid_human_ai.csv` + reports, gộp 2026-12-20).
+1. ~~Nhánh truyền thống tham chiếu~~ — **ĐỦ**: manual 22/40 (lượt một), NoleAI tự trị 29/40, hybrid người+AI 36/40 (`hybrid_human_ai.csv` + reports, gộp 2026-12-20).
 2. ~~qwen base + qwen fine-tune~~ — **ĐÃ CÓ** (máy B gộp 2026-12-18): base 0/40, ft 1/40; số + cách fine-tune đã vào Mục 6/7.
 
 Khi người dùng nói "làm slide", mới set up pipeline Mục 2 (chia đội subagent + double-check liên tục) và dựng theo Mục 3 + Mục 5.

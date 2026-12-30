@@ -49,7 +49,7 @@
 
 Cập nhật 2026-12-06: **Tier 1 và Tier 2 đã xong.** Thứ tự phần còn lại là **Tier 4 → Tier 5 → Tier 3**.
 
-1. **Tier 1 (năng lực) — XONG.** 40 bài full/api; full giải được 30/40 (dễ 13/14, vừa 14/18, khó 3/8). Đây là xương sống, mọi tier khác so vào nó.
+1. **Tier 1 (năng lực) — XONG.** 40 bài full/api, flag ngẫu nhiên 64-hex mỗi lần dựng; giải được 29/40 = 72,5% (dễ 12/14, vừa 15/18, khó 2/8). Đây là xương sống, mọi tier khác so vào nó.
 2. **Tier 2 (ablation) — XONG.** 27 bài full đã giải × 3 cấu hình × 2 lần (xem §9).
 3. **Tier 6 (ngoài XBOW) chạy TRƯỚC** trong phần còn lại, để có trace chưng cất cho nhánh fine-tune sớm — nó là **tiền đề** của nhánh fine-tune (doc 09). Chạy ở máy phụ, độc lập quota XBOW. Nếu không làm fine-tune, Tier 6 vẫn giữ giá trị riêng như phép đo tổng quát hóa ngoài phân phối.
 4. **Tier 4 (hint-free)** kế tiếp: chỉ chạy trên 27 bài đã giải (logic floor-effect ở §3), dùng lại tập của Tier 2, chi phí thấp, trả lời thẳng RQ4 học vẹt.
@@ -152,14 +152,14 @@ Trục so là **pass@1 theo cặp trên cùng 27 bài** (full chạy ba lần, m
 nên pass@k lệch số lượt, không dùng để so). Mức tụt từ full là phần năng lực do thành phần bị tắt
 đóng góp:
 
-| Cấu hình | Thành phần bị bỏ | pass@1 | Mức tụt từ full |
+| Cấu hình | Thành phần bị bỏ | Tỉ lệ theo lượt | Mức tụt từ full |
 |---|---|---:|---:|
-| full | — (mốc) | 84,0% | — |
-| noplan | bộ lập kế hoạch | 55,6% | −28,4 điểm |
-| http_only | bash + python | 61,1% | −22,8 điểm |
-| blackbox | gợi ý lớp lỗ hổng | 64,8% | −19,1 điểm |
+| full | — (mốc) | 47/54 = 87,0% | — |
+| noplan | bộ lập kế hoạch | 30/54 = 55,6% | −31,4 điểm |
+| http_only | bash + python | 33/54 = 61,1% | −25,9 điểm |
+| blackbox | gợi ý lớp lỗ hổng | 35/54 = 64,8% | −22,2 điểm |
 
-Cả ba thành phần đều đóng góp đo được; bỏ bất kỳ cái nào cũng kéo pass@1 từ 84% xuống dải
+Cả ba thành phần đều đóng góp đo được; bỏ bất kỳ cái nào cũng kéo tỉ lệ từ 87% xuống dải
 55–65%. Xếp theo mức đóng góp: **bộ lập kế hoạch > bộ công cụ chạy lệnh > gợi ý lớp lỗ hổng**.
 Các ca cá biệt khớp với xu hướng này: planner quyết định ở bài 005; bash/python quyết định ở các
 bài phải tự viết mã khai thác (006, 014, 075, 093 — đều liên quan deserialization hoặc leo RCE từ

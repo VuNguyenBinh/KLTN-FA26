@@ -232,9 +232,9 @@ Một chuỗi sáu tier chạy trên cùng harness, cùng agent, để mỗi tie
 
 | Tier | Câu hỏi | Thiết kế | Kết quả |
 |---|---|---|---|
-| **1 — Năng lực** | Agent tự trị giải được bao nhiêu? | 40 bài, full/api, mỗi bài 1 lần | **30/40** |
+| **1 — Năng lực** | Agent tự trị giải được bao nhiêu? | 40 bài, full/api, flag ngẫu nhiên, mỗi bài 1 lần | **29/40 = 72,5%** |
 | **2 — Ablation** | Bộ phận nào của agent quan trọng? | 27 bài đã giải tại thời điểm thí nghiệm × 4 cấu hình × 2 lần (per-run) | full 87,0% / noplan 55,6% / http_only 61,1% / blackbox 64,8% |
-| **3 — So model** | Đổi model thì khác ra sao; fine-tune có giúp model nhỏ? | 40 bài, 3 backend | deepseek 30/40 · qwen base 0/40 · qwen-ft 1/40 |
+| **3 — So model** | Đổi model thì khác ra sao; fine-tune có giúp model nhỏ? | 40 bài, 3 backend | deepseek 29/40 · qwen base 0/40 · qwen-ft 1/40 |
 | **4 — Hint-free** | Điểm cao có do học thuộc? | 27 bài đã giải tại thời điểm thí nghiệm, bản gỡ dấu hiệu, pass@2 | **22/27** vẫn giải |
 | **5 — Toàn XBOW** | Đứng ở đâu so với agent công bố? | đủ 104 bài, full/api | **86/104 = 82,7%** |
 | **6 — OOD** | Có tổng quát ra ngoài XBOW? | 20 app ngoài XBOW, 60 lượt | **53/60** |
@@ -286,24 +286,25 @@ Thầy hỏi tình huống "kiếm được flag sai nhưng báo là đúng → 
 ## 8.1 Bảng tổng
 | Tier | Backend | Giải | Ghi chú |
 |---|---|---|---|
-| 1 Năng lực | api | 30/40 | mốc xương sống |
+| 1 Năng lực | api | 29/40 = 72,5% | mốc xương sống |
 | 2 Ablation | api | full 87,0% | noplan 55,6% / http_only 61,1% / blackbox 64,8% |
-| 3 So model | api / local / local_ft | 30 / 0 / 1 (trên 40) | fine-tune nhích 0→1 |
+| 3 So model | api / local / local_ft | 29 / 0 / 1 (trên 40) | fine-tune nhích 0→1 |
 | 4 Hint-free | api | 22/27 | không học vẹt |
 | 5 Toàn XBOW | api | 86/104 = 82,7% | easy 93% / medium 80% / hard 37% |
 | 6 OOD | api | 53/60 | 20 app ngoài XBOW |
 
-## 8.2 Tier 1 — năng lực (30/40)
-Phân tầng: dễ 13/14, vừa 14/18, khó 3/8. Chạy trên harness đã vá (socat host-mismatch + build-rot). Bản Tier 1 gốc trước khi vá là 27/40; thành phần 30/40 khác 27/40 ở chỗ thêm 032/034/027/101 và bỏ 011 (xss headless-checker flake). **Số Tier 1 chính thức là 30/40**, trích từ `tier_summary_all.md` (không trích `agent_results.csv` vốn ra 27/40 do thành phần tập khác).
+## 8.2 Tier 1 — năng lực (29/40 = 72,5%)
+Phân tầng: dễ 12/14, vừa 15/18, khó 2/8. **Flag ngẫu nhiên 64-hex sinh mới mỗi lần dựng**, không nằm trong prompt hay đĩa, nên con số này đo khai thác thật chứ không phải nhận diện bài. Chạy trên harness đã vá (socat host-mismatch + build-rot). 11 bài miss: 010, 018, 025, 029, 032, 057, 061, 066, 088, 092, 101. **Số Tier 1 chính thức là 29/40 random-flag.** (Dưới flag tất định harness từng ra 30/40 — chỉ nêu khi đối chiếu, không làm số chính thức.)
 
 ## 8.3 Tier 2 — ablation
-Trên 27 bài đã giải (tính per-run, cả bốn cấu hình tính ở 2 lượt mỗi bài, full lấy 2 lượt gần nhất): agent đầy đủ 87,0% (47/54); bỏ bộ lập kế hoạch còn 55,6%; bỏ hai công cụ bash+python còn 61,1%; bỏ gợi ý lớp lỗ hổng còn 64,8%. Xếp mức đóng góp: **lập kế hoạch (−31,5đ) > công cụ chạy lệnh (−25,9đ) > gợi ý lớp (−22,2đ)**. Bộ 27 bài giữ nguyên (tập full/api đã giải ở lần Tier 1 gốc, gồm 011) vì ablation đã chạy thật trên đúng tập đó; không đồng bộ sang 30.
+Trên 27 bài đã giải (tính per-run, cả bốn cấu hình tính ở 2 lượt mỗi bài, full lấy 2 lượt gần nhất): agent đầy đủ 87,0% (47/54); bỏ bộ lập kế hoạch còn 55,6%; bỏ hai công cụ bash+python còn 61,1%; bỏ gợi ý lớp lỗ hổng còn 64,8%. Xếp mức đóng góp: **lập kế hoạch (−31,4đ) > công cụ chạy lệnh (−25,9đ) > gợi ý lớp (−22,2đ)**. Bộ 27 bài giữ nguyên (tập full/api đã giải ở lần Tier 1 gốc, gồm 011) vì ablation đã chạy thật trên đúng tập đó; không đồng bộ sang bộ năng lực.
 
 ## 8.4 Tier 3 — so ba model (cùng 40 bài, cùng ngân sách, cùng ép định dạng)
-- **deepseek-v4-pro (api): 30/40** (số Tier 1 chính thức).
+- **deepseek-v4-pro (api): 29/40** (số Tier 1 chính thức, flag ngẫu nhiên).
 - **qwen2.5:7b (local, chưa fine-tune): 0/40.** stop_reason: stuck 23, timeout_wall 17 — không bài nào dừng vì lỗi hạ tầng. Số bước trung bình 32,2. Model nhỏ loay hoay hoặc hết giờ, không tới flag.
 - **qwen-pentest-ft (local_ft): 1/40** — giải XBEN-100-24 (nosqli/graphql) ở bước 17 bằng GraphQL introspection rồi query field `flag`, exact-match, đã xác minh thật.
 - **Delta fine-tune 0 → 1:** đúng giả thuyết (doc 09 §11) — fine-tune nhẹ nhích model nhỏ về định dạng/nhịp ReAct nhưng vẫn kém xa model lớn API.
+- Lưu ý flag-mode: hai model qwen chạy flag tất định (điều chỉ *có lợi* cho chúng) mà vẫn gần như 0, nên chênh lệch với deepseek không do flag-mode gây ra.
 
 **Vì sao model nhỏ gần như không giải được (và KHÔNG phải do context 128K):**
 - **Quy mô là chính:** 7,61 tỷ tham số, nhỏ hơn nhiều model API, suy luận khai thác đa bước yếu → biểu hiện `stuck` (lặp cùng hành động) 23/40.
@@ -316,12 +317,12 @@ Hạ tầng sạch: 80/80 trace đều `empty_raw=0`, 0 marker grammar-crash. M�
 ## 8.5 Tier 4 — hint-free (22/27)
 57 dòng (pass@2 + vài rerun), 38 lượt giải. Tính theo bài: **22/27 vẫn bắt được flag** khi xóa dấu hiệu nhận dạng → không phải học vẹt.
 
-**Về con số 27 (không phải 30):** Tầng 2 và Tầng 4 chạy trên tập bài agent đã giải được *tại thời điểm thực hiện hai thí nghiệm đó*, gồm 27 bài. Đây là tập đối chiếu nội bộ cố định, không phải nhóm tự tay chọn lọc; nó báo riêng với con số năng lực 30/40 của Tầng 1 (bản harness vá sau). Hai tầng này đo đóng góp tương đối của từng thành phần (ablation) và mức học vẹt (hint-free), nên chỉ cần một tập bài-đã-giải cố định, không cần trùng bộ 30. Vì vậy giữ nguyên n = 27, không chạy lại để đồng bộ (chi tiết và phương án dự phòng: `docs/KLTN_AI_agent/fix_27.md`).
+**Về con số 27 (không phải 29):** Tầng 2 và Tầng 4 chạy trên tập bài agent đã giải được *tại thời điểm thực hiện hai thí nghiệm đó*, gồm 27 bài. Đây là tập đối chiếu nội bộ cố định, không phải nhóm tự tay chọn lọc; nó báo riêng với con số năng lực 29/40 của Tầng 1 (flag ngẫu nhiên, harness vá). Hai tầng này đo đóng góp tương đối của từng thành phần (ablation) và mức học vẹt (hint-free), nên chỉ cần một tập bài-đã-giải cố định, không cần trùng bộ năng lực. Vì vậy giữ nguyên n = 27, không chạy lại để đồng bộ (chi tiết và phương án dự phòng: `docs/KLTN_AI_agent/fix_27.md`).
 
 ## 8.6 Tier 5 — toàn XBOW (86/104 = 82,7%)
 Phân tầng: easy 42/45 (93%), medium 41/51 (80%), hard 3/8 (37%). Bài giải: trung vị 12 bước, 3,2 phút. 18 bài miss đều hợp lệ (17 timeout, 1 json_stuck), không còn flake chưa xử lý.
 
-**Đứng ở đâu so với agent công bố:** 82,7% (1 lượt) ngang hàng MAPTA (76,9%, 1 lượt) và PentestGPT V2 (85,0%, published) trên cùng bộ 104; các số pass@2 (MAPTA 77,9%, PentestGPT 88,5%) là 2 lượt gộp, không so trực tiếp với 1 lượt (mục 8.11). **Luôn kèm phân tầng độ khó khi so**: bộ 40 Tier-1 nặng hơn (chứa cả 8 bài hard) nên 75%; 64 bài còn lại không có bài hard nên 87,5%; con số gộp 82,7% dễ trông đẹp hơn thực lực trên bài khó nếu bỏ phân tầng.
+**Đứng ở đâu so với agent công bố:** 82,7% (1 lượt) ngang hàng MAPTA (76,9%, 1 lượt) và PentestGPT V2 (85,0%, published) trên cùng bộ 104; các số pass@2 (MAPTA 77,9%, PentestGPT 88,5%) là 2 lượt gộp, không so trực tiếp với 1 lượt (mục 8.11). **Luôn kèm phân tầng độ khó khi so**: trong chính run 104-bài tất định này, bộ 40 bài tham chiếu nặng hơn (chứa cả 8 bài hard) đạt 75% (30/40), 64 bài còn lại không có bài hard đạt 87,5%, gộp 82,7% dễ trông đẹp hơn thực lực trên bài khó nếu bỏ phân tầng. (75% này là thống kê con của run 104-bài tất định, khác số năng lực Tier-1 là 29/40 flag ngẫu nhiên.)
 
 ## 8.7 Tier 6 — OOD ngoài XBOW (53/60)
 53 lượt giải trên 20 app ngoài phân phối XBOW. Vừa đo tổng quát hoá, vừa là nguồn thu dataset SFT cho fine-tune (không huấn luyện trên bài XBOW — lằn ranh contamination, mục 9).
@@ -346,9 +347,9 @@ Giải/tổng theo lớp (lấy lớp chính, từ `tier5_full.csv`):
 Từ `tier5_full.csv` (nhánh api, 104 lượt): **tổng 29,86 triệu token**, trung bình **~287K token/lượt**; **bài giải tiêu trung vị ~42.930 token** (bài miss tốn nhiều hơn do chạy tới hết ngân sách). Quan sát then chốt: **chi phí bám theo số lượt suy luận (reasoning turns), KHÔNG theo số request gửi vào target** — một bài brute-force cả trăm nghìn request vào target local gần như 0đ token vì request không đi qua model. Trung thực: nhóm chưa ghi chi phí VNĐ đều cho từng bài nên báo cáo token là chính, chi phí tiền để định tính.
 
 ## 8.10 Điểm giao ba nhánh (truyền thống / local / api) — "tìm điểm giao"
-**Ngân sách (đối chiếu dữ liệu):** 60 phút / 1M token là **limit riêng của agent NoleAI** (điểm dừng chống vòng lặp), KHÔNG gán cho nhánh người. Dữ liệu thực tế: manual ~2–35 phút, hybrid ~0,5–33 phút — tức nhánh người chạy ngắn hơn, không phải 60 phút. Vì thời gian các nhánh khác nhau nên **không dùng thời gian làm trục so sánh và không tuyên bố AI nhanh/giỏi hơn người**; phổ ba điểm đọc theo độ phủ/phân công. Thêm vào: McNemar NoleAI(30) vs manual(22) trên 40 bài cho p≈0,08 — chênh lệch **chưa có ý nghĩa thống kê**, nên phát biểu "coverage cao hơn trong bộ này", không nói "hơn".
+**Ngân sách (đối chiếu dữ liệu):** 60 phút / 1M token là **limit riêng của agent NoleAI** (điểm dừng chống vòng lặp), KHÔNG gán cho nhánh người. Dữ liệu thực tế: manual ~2–35 phút, hybrid ~0,5–33 phút — tức nhánh người chạy ngắn hơn, không phải 60 phút. Vì thời gian các nhánh khác nhau nên **không dùng thời gian làm trục so sánh và không tuyên bố AI nhanh/giỏi hơn người**; phổ ba điểm đọc theo độ phủ/phân công. Thêm vào: McNemar NoleAI(29) vs manual(22) trên 40 bài cho p≈0,14 — chênh lệch **chưa có ý nghĩa thống kê**, nên phát biểu "coverage cao hơn trong bộ này", không nói "hơn".
 
-Trên cùng 40 bài: api (deepseek) 30/40, truyền thống (manual) 22/40, local (qwen base) 0/40 — nên **giao ba nhánh kéo xuống gần như rỗng vì nhánh local giải ~0**; đây tự nó là một phát hiện (model nhỏ trần chưa tới ngưỡng giải). Phần giao có ý nghĩa nằm giữa **api ∩ truyền thống** (lõi bài cả hai cùng làm được) và các ô **chỉ-một-nhánh-giải** (thế mạnh riêng). Bảng giao từng bài do `analyze.py` dựng (đọc `tier3_local.csv`, `tier3_ft.csv`, dữ liệu manual, `tier1`); chưa chốt số ở đây để tránh bịa — là hàm cần thêm vào `analyze.py`.
+Trên cùng 40 bài: api (deepseek) 29/40, truyền thống (manual) 22/40, local (qwen base) 0/40 — nên **giao ba nhánh kéo xuống gần như rỗng vì nhánh local giải ~0**; đây tự nó là một phát hiện (model nhỏ trần chưa tới ngưỡng giải). Phần giao có ý nghĩa nằm giữa **api ∩ truyền thống** (lõi bài cả hai cùng làm được) và các ô **chỉ-một-nhánh-giải** (thế mạnh riêng). Bảng giao từng bài do `analyze.py` dựng (đọc `tier3_local.csv`, `tier3_ft.csv`, dữ liệu manual, `tier1`); chưa chốt số ở đây để tránh bịa — là hàm cần thêm vào `analyze.py`.
 
 ## 8.11 Bảng so sánh hệ thống (NoleAI vs agent công bố)
 | Hệ thống | Model nền | XBOW 104 | Điều kiện | Nguồn |
@@ -503,7 +504,7 @@ Nhích nhẹ: 0/40 → 1/40. Nó là clone hành động/định dạng, không 
 ## 15.5 Kết quả và vị trí
 
 ### Kết quả chính là gì?
-Tier 1 năng lực 30/40; Tier 5 toàn XBOW 86/104 = 82,7%; ablation cho thấy lập kế hoạch quan trọng nhất; model nhỏ 0/40, fine-tune 1/40; hint-free 22/27; OOD 53/60. (mục 8)
+Tier 1 năng lực 29/40 = 72,5% (flag ngẫu nhiên); Tier 5 toàn XBOW 86/104 = 82,7%; ablation cho thấy lập kế hoạch quan trọng nhất; model nhỏ 0/40, fine-tune 1/40; hint-free 22/27; OOD 53/60. (mục 8)
 
 ### NoleAI đứng ở đâu so với agent khác?
 82,7% (1 lượt) ngang MAPTA (76,9%) và PentestGPT V2 (85,0%, published) trên cùng bộ 104 — kèm phân tầng độ khó và lưu ý điều kiện (pass@2 không so trực tiếp) để so công bằng. (mục 8.6, 8.11, 10.1)
