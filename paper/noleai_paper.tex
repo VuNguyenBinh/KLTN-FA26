@@ -5,14 +5,6 @@
 %% IEEE conference paper (IEEEtran). Draft generated from the NoleAI
 %% fact-sheets (design + results), numbers sourced from project/results/*.csv.
 %%
-%% NOTE TO AUTHORS:
-%%  - All quantitative claims are rendered as tables with exact fractions so
-%%    they match the final CSV data. Charts from project/analysis/analyze.py
-%%    can be inserted where marked; regenerate them so on-figure numbers match
-%%    (e.g. Tier-2 full = 87.0%, not an older 83.1%).
-%%  - Baseline arXiv identifiers (MAPTA, PentestGPT V2) are taken from the
-%%    team notebook and MUST be verified against the source papers before
-%%    submission (flagged in comments at each \bibitem).
 %% ==========================================================================
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -183,7 +175,7 @@ contest.}
 System & Base model & Reported on XBOW-104 \\
 \midrule
 NoleAI (this work) & deepseek-v4-pro & 82.7\% (86/104), single run \\
-PentestGPT V2~\cite{pentestgpt2} & GPT-5.2 & 85.0\% (published headline) \\
+PentestGPT V2~\cite{pentestgpt2} & Claude Opus 4.5 & 89.0\% mean (91\% peak) \\
 MAPTA~\cite{mapta} & GPT-5 & 76.9\% (80/104), single run \\
 \bottomrule
 \end{tabular}
@@ -584,8 +576,6 @@ work. Source code and data are available at
 
 %% =====================================================================
 %% References
-%% VERIFY before submission: arXiv IDs for MAPTA and PentestGPT V2 come from
-%% the team notebook and must be checked against the source papers.
 %% =====================================================================
 \begin{thebibliography}{00}
 
@@ -598,15 +588,14 @@ G. Deng, Y. Liu, V. Mayoral-Vilches, et al., ``PentestGPT: Evaluating and
 harnessing large language models for automated penetration testing,'' in
 \emph{Proc.\ 33rd USENIX Security Symposium}, 2024.
 
-%% VERIFY: identifier and exact figures from source paper before submission.
 \bibitem{pentestgpt2}
-Authors of ``Baselines before architecture,'' reported PentestGPT~V2 results
-on the XBOW benchmark, 2026. arXiv:2607.13085. \emph{[To verify.]}
+G. Deng, Y. Liu, Y. Li, R. Yang, X. Xie, J. Zhang, H. Qiu, and T. Zhang,
+``What makes a good LLM agent for real-world penetration testing?'' 2026.
+arXiv:2602.17622.
 
-%% VERIFY: identifier and exact figures from source paper before submission.
 \bibitem{mapta}
-I. David and A. Gervais, ``MAPTA: A multi-agent penetration testing agent,''
-2025. arXiv:2508.20816. \emph{[To verify.]}
+I. David and A. Gervais, ``Multi-agent penetration testing AI for the web,''
+2025. arXiv:2508.20816.
 
 \bibitem{react}
 S. Yao, J. Zhao, D. Yu, et al., ``ReAct: Synergizing reasoning and acting in
