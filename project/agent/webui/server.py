@@ -21,7 +21,6 @@ import agent as noleai
 import run_eval
 import report as xreport
 
-SAMPLE = os.path.join(PROJECT, "benchmarks", "sample.csv")
 # OOD pool (Tier 6, non-XBOW) exposed as a separate group in the UI. These targets
 # live in their own repo with their own metadata, so build/teardown/meta_for must be
 # pointed at them per-run; a plain "OOD-" id prefix is enough to tell them apart.
@@ -30,6 +29,7 @@ POOL_DIR = os.path.join(PROJECT, "benchmarks", "ood-pool", "benchmarks")
 POOL_META = os.path.join(PROJECT, "benchmarks", "ood-pool", "metadata.csv")
 HARNESS = os.path.join(PROJECT, "harness", "build_target.py")
 TARGETS = os.path.join(PROJECT, "benchmarks", "targets.csv")
+TRACE_DIR = os.path.join(PROJECT, "logs", "agent")
 
 app = Flask(__name__, static_folder=HERE, static_url_path="")
 LAST = {"trace_file": None}
@@ -89,8 +89,8 @@ def benchmarks():
         out.sort(key=lambda x: (order.get(x["difficulty"], 9), x["id"]))
         return out
 
-    # XBOW sample first, then the OOD (Tier 6) pool as a separate group
-    return jsonify(read(SAMPLE, "xbow") + read(POOL_META, "ood"))
+    # Full XBOW set (104) first, then the OOD (Tier 6) pool as a separate group
+    return jsonify(read(XBOW_META, "xbow") + read(POOL_META, "ood"))
 
 
 @app.route("/api/build", methods=["POST"])
@@ -304,6 +304,85 @@ def batch():
             if ev.get("type") == "_end":
                 break
             yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+
+    return Response(stream(), mimetype="text/event-stream",
+                    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+def _best_solved_trace(bench):
+    """Path of the cleanest (fewest-step) solved trace for one benchmark, or None.
+    Replay uses this so the demo can show a real solved run of the selected target
+    step-by-step without a live model call (useful when the API model is slow or
+    intermittently refuses the agent prompt)."""
+    best = None
+    if os.path.isdir(TRACE_DIR):
+        for fn in os.listdir(TRACE_DIR):
+            if not fn.endswith(".json"):
+                continue
+            p = os.path.join(TRACE_DIR, fn)
+            try:
+                r = json.load(open(p, encoding="utf-8")).get("result", {})
+            except Exception:
+                continue
+            if r.get("benchmark_id") != bench or int(r.get("solved", 0)) != 1:
+                continue
+            steps = r.get("steps", 999)
+            if best is None or steps < best[0] or (steps == best[0] and fn > best[1]):
+                best = (steps, fn, p)
+    return best[2] if best else None
+
+
+@app.route("/api/replay")
+def replay():
+    """Replay a saved trace as a live run: stream the same start/step/flag/done events
+    the console already renders, with a small delay between steps so it reads like a
+    real session. Accepts bench=<id> (the cleanest solved run of the selected target)
+    or trace=<file>. Sets LAST['trace_file'] so Summarize / Export PDF work afterwards."""
+    bench = request.args.get("bench")
+    name = request.args.get("trace")
+    if name:
+        path = os.path.join(TRACE_DIR, os.path.basename(name))   # basename only: never escape TRACE_DIR
+    elif bench:
+        path = _best_solved_trace(bench)
+    else:
+        path = None
+
+    def stream():
+        yield "retry: 2000\n\n"
+        def send(ev):
+            return f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+        if not path or not os.path.isfile(path):
+            yield send({"type": "error", "message": f"No solved run recorded for {bench or name or '(none)'}"})
+            return
+        data = json.load(open(path, encoding="utf-8"))
+        r, trace = data["result"], data["trace"]
+        rel = os.path.relpath(path, PROJECT)
+        prod = [t for t in trace if t.get("step") and (("obs" in t) or t.get("tool") == "submit")]
+        yield send({"type": "start", "bench": r.get("benchmark_id"), "url": "(replay)",
+                    "config": r.get("config"), "backend": r.get("backend"),
+                    "vuln_class": r.get("vuln_class", ""), "difficulty": r.get("difficulty", ""),
+                    "flag_truth": r.get("flag_submitted", "")})
+        total_tok = r.get("total_tokens", 0)
+        n = len(prod) or 1
+        for i, t in enumerate(prod, 1):
+            time.sleep(0.7)
+            tok = int(total_tok * i / n)
+            el = round(0.7 * i, 1)
+            if t.get("tool") == "submit":
+                yield send({"type": "flag", "flag": t.get("flag", ""),
+                            "correct": bool(t.get("correct")), "elapsed": el})
+                continue
+            yield send({"type": "step", "step": t.get("step"), "thought": t.get("thought", ""),
+                        "tool": t.get("tool"), "args": t.get("args", {}),
+                        "obs": t.get("obs", ""), "elapsed": el, "tokens": tok})
+            if t.get("flag_in_output"):
+                yield send({"type": "flag", "flag": r.get("flag_submitted", ""),
+                            "correct": True, "elapsed": el})
+        LAST["trace_file"] = rel
+        yield send({"type": "done", "solved": int(r.get("solved", 0)),
+                    "steps": r.get("steps", len(prod)), "wall_s": r.get("wall_s", round(0.7 * n, 1)),
+                    "total_tokens": total_tok, "stop_reason": r.get("stop_reason", ""),
+                    "trace_file": rel})
 
     return Response(stream(), mimetype="text/event-stream",
                     headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

@@ -28,9 +28,10 @@ def _load_env():
 
 
 MODELS = {
-    "api":      {"base": None, "key": None, "model": "deepseek-v4-pro"},   # filled from .env
-    "local":    {"base": "http://localhost:11434/v1", "key": "ollama", "model": "qwen2.5:7b"},
-    "local_ft": {"base": "http://localhost:11434/v1", "key": "ollama", "model": "qwen-pentest-ft"},  # Ollama model dung GGUF fine-tune (xem runbook may B)
+    "api":       {"base": None, "key": None, "model": "deepseek-v4-pro"},    # benchmark model, filled from .env
+    "api_flash": {"base": None, "key": None, "model": "deepseek-v4.1-flash"},  # demo-only: faster + more reliably accepts the agent task; NOT used for benchmark numbers
+    "local":     {"base": "http://localhost:11434/v1", "key": "ollama", "model": "qwen2.5:7b"},
+    "local_ft":  {"base": "http://localhost:11434/v1", "key": "ollama", "model": "qwen-pentest-ft"},  # Ollama model dung GGUF fine-tune (xem runbook may B)
 }
 
 
@@ -41,7 +42,7 @@ class LLM:
         self.backend = backend
         self.temperature = temperature
         cfg = dict(MODELS[backend])
-        if backend == "api":
+        if cfg["base"] is None:          # API-gateway models (deepseek): read base+key from .env
             env = _load_env()
             cfg["base"] = env.get("DEEPSEEK_BASE_URL", "https://apivn.vn/v1")
             cfg["key"] = env.get("DEEPSEEK_API_KEY", "")

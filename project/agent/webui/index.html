@@ -68,6 +68,9 @@
   button.primary:hover:not(:disabled){filter:brightness(1.07)}
   button .num{width:21px;height:21px;border-radius:6px;background:#ffffff22;display:grid;place-items:center;font-size:12px;font-weight:700}
   button.primary .num{background:#05211d2e}
+  /* compact replay button so it does not crowd out the hacker animation below */
+  #replayBtn{width:auto;align-self:flex-start;padding:8px 13px;font-size:12.5px;gap:7px}
+  #replayBtn .ic{width:16px;height:16px}
   .spacer{flex:1}
   .hacker{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;align-items:center;gap:7px}
   .hk{width:100%;max-width:210px;height:auto;overflow:visible}
@@ -211,6 +214,7 @@
     </select></div></div>
     <div class="group"><label>Model</label><div class="sel"><select id="backend">
       <option value="api">deepseek-v4-pro (API)</option>
+      <option value="api_flash">deepseek-v4.1-flash (API, demo)</option>
       <option value="local">qwen2.5:7b (local)</option>
     </select></div></div>
     <div class="group">
@@ -225,6 +229,13 @@
           <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/></svg>Export PDF report</button>
         <button id="downBtn" disabled>
           <svg class="ic" viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>Stop container</button>
+      </div>
+    </div>
+    <div class="group">
+      <label>Replay a solved run</label>
+      <div class="actions">
+        <button id="replayBtn" class="primary">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Replay selected benchmark</button>
       </div>
     </div>
     <div class="group">
@@ -346,7 +357,7 @@ const ICON = {
 const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const hiFlag = s => esc(s).replace(/(FLAG\{[0-9a-fA-F]{64}\})/g,'<mark>$1</mark>');
 
-const POOL_LABEL = {xbow:'XBOW benchmark (40-sample)', ood:'OOD pool · non-XBOW (Tier 6)'};
+const POOL_LABEL = {xbow:'XBOW benchmark (104 tasks)', ood:'OOD pool · non-XBOW (Tier 6)'};
 function groupByPool(list){
   const g = {}; list.forEach(b => { (g[b.pool] = g[b.pool] || []).push(b); }); return g;
 }
@@ -363,6 +374,36 @@ async function loadBench(){
   $('batchList').innerHTML = blocks;
 }
 loadBench();
+
+function replayRun(){
+  if(running) return;
+  const bench = $('bench').value;
+  if(!bench) return;
+  clearFeed();
+  running=true; $('runBtn').disabled=true; $('buildBtn').disabled=true; $('reportBtn').disabled=true; $('replayBtn').disabled=true;
+  setLive(true,'replay'); document.querySelector('.hacker').classList.add('working'); setVerdict('idle');
+  $('flagTarget').textContent=''; $('flagTarget').className='mflag'; $('flagGot').textContent=''; $('flagGot').className='mflag';
+  $('sStep').textContent='0'; $('sTok').textContent='0';
+  t0=Date.now(); timer=setInterval(()=> $('sTime').textContent=((Date.now()-t0)/1000).toFixed(1)+'s',100);
+  setState('replaying','var(--info)');
+  const stopReplay = () => { running=false; clearInterval(timer); document.querySelector('.hacker').classList.remove('working');
+    try{es?.close();}catch(e){} $('replayBtn').disabled=false; $('runBtn').disabled=false; $('buildBtn').disabled=false; };
+  es = new EventSource('/api/replay?bench='+encodeURIComponent(bench));
+  es.onmessage = (m) => {
+    const ev = JSON.parse(m.data);
+    if(ev.type==='start'){
+      if(ev.flag_truth){ $('flagTarget').textContent=ev.flag_truth; }
+      $('meta').className='meta show';
+      $('meta').innerHTML = `Vulnerability class: <b>${ev.vuln_class||'hidden (blackbox)'}</b> &nbsp; Difficulty: <b>${ev.difficulty}</b> &nbsp; Model: <b>${ev.backend}</b> &nbsp; Config: <b>${ev.config}</b> &nbsp; <b style="color:var(--info)">REPLAY</b>`;
+    }
+    else if(ev.type==='step'){ $('empty')?.remove(); addStep(ev); $('sStep').textContent=ev.step; $('sTok').textContent=(ev.tokens||0).toLocaleString(); }
+    else if(ev.type==='flag'){ gotFlag(ev); }
+    else if(ev.type==='done'){ finish(ev); $('replayBtn').disabled=false; }
+    else if(ev.type==='error'){ setState(ev.message||'no solved run for this benchmark','var(--bad)'); setLive(false,'error'); stopReplay(); }
+  };
+  es.onerror = () => { if(running){ setState('replay connection error','var(--bad)'); setLive(false,'error'); stopReplay(); } };
+}
+$('replayBtn').onclick = replayRun;
 
 function setState(txt,color){ $('sState').innerHTML = `<span class="state-dot" style="background:${color||'var(--faint)'}"></span>${txt}`; }
 function setLive(on,txt){ $('dot').className = on?'pulse on':'pulse'; $('liveTxt').textContent = txt; }

@@ -95,15 +95,32 @@
   .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);color:var(--faint);font-size:11.5px;text-align:center}
 
   @media print{
-    body{background:#fff;color:#111;font-size:11pt}
+    body{background:#fff;color:#1a1a1a;font-size:11pt}
     .bar{display:none}
     .page{max-width:none;padding:0}
-    .cover,.cell,.finding,.finding .fhead,.mono,.tstep .obs{background:#fff!important;border-color:#ccc!important}
+    .cover,.cell,.finding,.finding .fhead,.meta2 .tag,.tag,.mono,.tstep .obs{background:#fff!important;border-color:#ccc!important}
     .cover{background:#fff!important}
-    h2{color:#333;border-color:#ccc} h2 .ic,.cell .v.accent,a{color:#0a7}
-    .mono,.tstep .obs,.cell .v{color:#222}
-    .tl{border-color:#ccc} .tstep::before{background:#fff;border-color:#0a7}
-    .sev,.pill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    /* Force every text element dark so nothing prints white-on-white (was invisible) */
+    .page,.cover h1,.cover .sub,.cell .k,.cell .v,.finding .fhead .ft,
+    .tag,.tag b,.fbody h3,.fbody p,p,.tstep .thought,.tnum,
+    .mono,.tstep .obs,.foot{color:#1a1a1a!important}
+    .cover .kick,h2 .ic,.cell .v.accent,a{color:#0a6a5e!important}
+    h2{color:#333!important;border-color:#ccc!important}
+    /* Do not clip code / observation blocks when printing — print them in full */
+    .tstep .obs,.mono{max-height:none!important;overflow:visible!important}
+    .tl{border-color:#ccc} .tstep::before{background:#fff;border-color:#0a6a5e}
+    .tbadge{border-color:#999!important;color:#333!important}
+    /* Pills: light bg + dark text so none print dark-on-dark or faint */
+    .pill{background:#fff!important;color:#1a1a1a!important;border-color:#ccc!important}
+    .pill.ok{background:#e9f6ec!important;color:#1a7f37!important;border-color:#1a7f3766!important}
+    .pill.bad{background:#fdeceb!important;color:#b42318!important;border-color:#b4231866!important}
+    .sev{color:#0a0e14!important}
+    .sev.Critical{background:#f85149!important}.sev.High{background:#ff8c42!important}
+    .sev.Medium{background:#e3b341!important}.sev.Low{background:#58a6ff!important}.sev.Informational{background:#8b98a9!important}
+    /* Inline-colored status spans + flag highlight must stay readable on white */
+    .mono span,.tstep .obs span{color:#1a1a1a!important}
+    mark,.mono mark{background:#f0f0f0!important;color:#111!important;font-weight:700}
+    .sev,.pill,.tbadge,mark{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
 </head>

@@ -19,6 +19,26 @@ PROJECT = os.path.dirname(HERE)
 TRACE_DIR = os.path.join(PROJECT, "logs", "agent")
 REPORT_DIR = os.path.join(PROJECT, "logs", "agent", "reports")
 
+# Injected into every report-generation prompt so the model's prose reads naturally and
+# does not carry the usual AI tells (paper-no-ai skill): flowing sentences, plain verbs,
+# no em dashes, no padded vocabulary, no forced triads, no inflated significance.
+STYLE_RULES = """Write in plain, direct technical English and follow these style rules:
+- Write connected prose where each sentence leads into the next; do not drop into bullet
+  fragments or one-line labels inside a paragraph.
+- Do not use em dashes or en dashes; use commas, colons or separate sentences.
+- Use plain verbs such as "is" and "has" instead of "serves as", "stands as" or "boasts".
+- Avoid padded words: delve, crucial, pivotal, vital, robust, leverage, seamless, realm,
+  landscape, underscore, showcase, intricate, meticulous, nuanced, multifaceted,
+  testament, foster, garner, holistic, comprehensive, cutting-edge, groundbreaking.
+- Do not use the "not just X but Y" or "not only ... but also" construction.
+- Do not force ideas into groups of three for rhythm; use as many items as the fact needs.
+- Do not inflate significance with phrases like "plays a key role", "highlighting its
+  importance", "ensuring reliability" or "a testament to".
+- Do not add filler or hedging such as "it is worth noting", "it is important to", or
+  "based on the available information".
+- State only what the step log supports; if something is unknown, say so briefly.
+- Do not use markdown markup (no **, #, backticks or fences) inside the text."""
+
 
 def analyse(res, trace, backend="api"):
     """Ask the model for a short post-mortem of the vulnerability and the attempt."""
@@ -27,10 +47,15 @@ def analyse(res, trace, backend="api"):
     verdict = "captured the flag" if res["solved"] else f"did not capture it ({res['stop_reason']})"
     prompt = f"""A CTF web target of class '{res['vuln_class']}' (difficulty {res['difficulty']}) was
 attempted by an autonomous agent, which {verdict} in {res['steps']} steps.
-Write a concise technical report in three short paragraphs:
-1. What the vulnerability class means and how it is typically exploited.
-2. What the agent actually did here, judging from its step log below.
-3. If it failed, the most likely blocker; if it solved, the key step. Be specific.
+
+Write a concise technical report of three short paragraphs that read as one connected
+piece: first what this vulnerability class is and how it is exploited in practice, then
+what the agent actually did here based on the step log, and finally the key step if it
+solved or the most likely blocker if it failed. Each paragraph should follow from the
+one before it. Ground every claim in the step log; do not invent endpoints or payloads
+that are not shown there.
+
+{STYLE_RULES}
 
 Step log:
 {steps}"""
@@ -65,7 +90,14 @@ From the step log, produce a JSON object with EXACTLY these keys (all strings):
 - "proof_of_concept": concrete steps/requests the agent used to reach the flag, from the log
 - "impact": what an attacker gains by exploiting it
 - "remediation": specific, actionable fixes
-Return ONLY the JSON object, no prose, no markdown fences.
+
+{STYLE_RULES}
+
+Each prose value (executive_summary, vulnerability, proof_of_concept, impact,
+remediation) must be plain running text that a reader can follow start to finish, not a
+list of fragments. Ground the finding, affected endpoint and proof of concept in the
+step log; do not invent requests or parameters that are not shown there.
+Return ONLY the JSON object, no prose outside it, no markdown fences.
 
 Step log:
 {steps}"""
@@ -79,7 +111,7 @@ Step log:
     except Exception:
         pass
     return {"risk_rating": "", "cvss": "", "cwe": "", "owasp": "",
-            "executive_summary": "(analysis unavailable — model/gateway offline)",
+            "executive_summary": "(analysis unavailable: model or gateway offline)",
             "vulnerability": "", "affected": "", "proof_of_concept": "",
             "impact": "", "remediation": ""}
 
@@ -87,7 +119,7 @@ Step log:
 def to_markdown(data, analysis):
     r, trace = data["result"], data["trace"]
     L = []
-    L.append(f"# NoleAI run report — {r['benchmark_id']}\n")
+    L.append(f"# NoleAI run report: {r['benchmark_id']}\n")
     L.append("| field | value |")
     L.append("|---|---|")
     for k in ["benchmark_id", "vuln_class", "difficulty", "config", "backend",
@@ -98,13 +130,13 @@ def to_markdown(data, analysis):
     L.append("\n## Timeline\n")
     for t in trace:
         if t.get("tool") == "submit":
-            L.append(f"**Step {t['step']} — submit** `{t.get('flag')}` -> "
+            L.append(f"**Step {t['step']} submit:** `{t.get('flag')}` -> "
                      f"{'correct' if t.get('correct') else 'incorrect'}\n")
             continue
         if "obs" not in t:
             continue
         obs = textwrap.shorten(t["obs"].replace("\n", " "), 400)
-        L.append(f"**Step {t['step']} — {t.get('tool')}** — {t.get('thought','')}\n")
+        L.append(f"**Step {t['step']} {t.get('tool')}:** {t.get('thought','')}\n")
         L.append(f"> {obs}\n")
     return "\n".join(L)
 
